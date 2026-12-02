@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { parseBBCode } from '../../utils/bbcodeParser';
+import { formatBBCodeIssue, parseBBCode } from '../../utils/bbcodeParser';
 import { SITE_URL } from '../../utils/seo/site';
 import BBCodeRenderer from '../BBCode/BBCodeRenderer';
 
@@ -81,7 +81,7 @@ function hello() {
               <h3 className="font-medium text-red-800 dark:text-red-200 mb-2">解析错误:</h3>
               <ul className="list-disc list-inside space-y-1 text-sm text-red-700 dark:text-red-300">
                 {parseResult.errors.map((error, index) => (
-                  <li key={index}>{error}</li>
+                  <li key={index}>{formatBBCodeIssue(error)}</li>
                 ))}
               </ul>
             </div>

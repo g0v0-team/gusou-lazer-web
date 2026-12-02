@@ -11,9 +11,30 @@ function et(key: string, options?: TranslationOptions): string {
 
 const errorMessageNamespace = 'profile.bbcodeEditor.validation';
 
+/** 结构错误的种类：后端 `validate_bbcode` 能报出来的全部情况 */
+export type BBCodeIssueKind =
+  | 'closingWithoutOpening'
+  | 'mismatchedClosing'
+  | 'unclosed'
+  | 'onlyQuotes'
+  | 'parsing';
+
+export interface BBCodeIssue {
+  kind: BBCodeIssueKind;
+  /** 出问题的标签名（已转小写） */
+  tag?: string;
+  /** 栈顶期望的闭合标签 */
+  expected?: string;
+  /** 解析异常信息 */
+  detail?: string;
+}
+
 export interface BBCodeParseResult {
   html: string;
-  errors: string[];
+  /** 会让后端保存失败的结构错误 */
+  errors: BBCodeIssue[];
+  /** 后端不校验、仍会保存成功的参数级提示（已本地化） */
+  warnings: string[];
   valid: boolean;
 }
 
@@ -39,9 +60,80 @@ export interface BBCodeTag {
   renderer: (content: string, param?: string) => string;
 }
 
+/** 与后端 `BBCodeService._remove_block_quotes` 对齐：去掉 [quote=…]…[/quote] 块 */
+const stripBlockQuotes = (text: string): string =>
+  text.replace(/\[quote(?:=[^\]]+)?\][\s\S]*?\[\/quote\]/gi, '').trim();
+
+/**
+ * 标签结构校验，逐条对齐 g0v0-server 的 `BBCodeService.validate_bbcode`。
+ *
+ * 后端保存时只认这一份规则：栈式匹配、报错文案、`[*]` 不参与配对。
+ * 前端如果只做「能渲染就算对」的正则解析，会放行后端拒绝的内容（嵌套 [list] 里插 [imagemap]
+ * 就是典型），保存时才 400。所以这里的判定必须和后端一字不差。
+ *
+ * 注意后端用的是 Unicode 感知的 `\w`（Python `regex` 模块），中文标签名也会被当成标签，
+ * 因此这里用 `[\p{L}\p{M}\p{N}_]` 而不是 JS 的 `\w`。
+ */
+export const validateBBCodeStructure = (content: string): BBCodeIssue[] => {
+  const issues: BBCodeIssue[] = [];
+
+  if (content.trim() && !stripBlockQuotes(content)) {
+    issues.push({ kind: 'onlyQuotes' });
+  }
+
+  const tagPattern = /\[(\/?)([\p{L}\p{M}\p{N}_]+)(?:=[^\]]+)?\]/giu;
+  const stack: string[] = [];
+
+  for (const match of content.matchAll(tagPattern)) {
+    const isClosing = match[1] === '/';
+    const tagName = (match[2] ?? '').toLowerCase();
+
+    if (isClosing) {
+      if (stack.length === 0) {
+        issues.push({ kind: 'closingWithoutOpening', tag: tagName });
+      } else if (stack[stack.length - 1] !== tagName) {
+        // 与后端一致：配对失败时不弹栈，后续错误会连带着报出来
+        issues.push({
+          kind: 'mismatchedClosing',
+          tag: tagName,
+          expected: stack[stack.length - 1],
+        });
+      } else {
+        stack.pop();
+      }
+    } else if (tagName !== '*') {
+      stack.push(tagName);
+    }
+  }
+
+  for (const unclosedTag of stack) {
+    issues.push({ kind: 'unclosed', tag: unclosedTag });
+  }
+
+  return issues;
+};
+
+/** 把结构错误渲染成当前语言的一句话，编辑器、保存失败提示、调试页共用 */
+export const formatBBCodeIssue = (issue: BBCodeIssue): string => {
+  switch (issue.kind) {
+    case 'closingWithoutOpening':
+      return et('structure.closingWithoutOpening', { tag: issue.tag });
+    case 'mismatchedClosing':
+      return et('structure.mismatchedClosing', { tag: issue.tag, expected: issue.expected });
+    case 'unclosed':
+      return et('structure.unclosed', { tag: issue.tag });
+    case 'onlyQuotes':
+      return et('structure.onlyQuotes');
+    case 'parsing':
+      return et('parsingError', { error: issue.detail ?? '' });
+    default:
+      return et('structure.unknown');
+  }
+};
+
 export class BBCodeParser {
   private readonly tags: Map<string, BBCodeTag> = new Map();
-  private readonly errors: string[] = [];
+  private readonly warnings: string[] = [];
 
   constructor() {
     this.initializeTags();
@@ -574,15 +666,20 @@ export class BBCodeParser {
 
   /**
    * 解析BBCode文本为HTML
+   *
+   * `errors` / `valid` 只反映后端 `validate_bbcode` 的结构判定，保证「前端说没问题」
+   * 与「后端能保存」是同一件事；参数级问题（颜色值、URL 协议等）后端并不校验，
+   * 这类问题进 `warnings`，只提示不拦截。
    */
   public parse(input: string): BBCodeParseResult {
-    this.errors.length = 0;
+    this.warnings.length = 0;
 
     // 空输入检查
     if (!input || input.trim() === '') {
       return {
         html: `<div class="bbcode"></div>`,
         errors: [],
+        warnings: [],
         valid: true,
       };
     }
@@ -590,16 +687,18 @@ export class BBCodeParser {
     try {
       const html = this.parseRecursive(input);
       const wrappedHtml = `<div class="bbcode">${html}</div>`;
+      const errors = validateBBCodeStructure(input);
       return {
         html: wrappedHtml,
-        errors: [...this.errors],
-        valid: this.errors.length === 0,
+        errors,
+        warnings: [...new Set(this.warnings)],
+        valid: errors.length === 0,
       };
     } catch (error) {
-      this.errors.push(et('parsingError', { error: error }));
       return {
         html: `<div class="bbcode">${this.escapeHtml(String(input))}</div>`,
-        errors: [...this.errors],
+        errors: [{ kind: 'parsing', detail: String(error) }],
+        warnings: [],
         valid: false,
       };
     }
@@ -811,14 +910,9 @@ export class BBCodeParser {
     return text.replace(regex, (match, content) => {
       if (tag.validator) {
         const result = tag.validator(undefined, content);
-
         if (!result.success) {
-          this.errors.push(
-            et('contentValidationFailed', {
-              tag: tag.name,
-              message: result.message,
-            })
-          );
+          // 后端不校验参数，这类问题只提示、不拦截，标签按原样输出
+          this.warnings.push(et('warningContent', { tag: tag.name, reason: result.message }));
           return match;
         }
       }
@@ -867,12 +961,10 @@ export class BBCodeParser {
           if (tag.validator) {
             const result = tag.validator(param, content);
             if (!result.success) {
-              this.errors.push(
-                et('paramValidationFailed', {
-                  tag: tag.name,
-                  param: param,
-                  message: result.message,
-                })
+              this.warnings.push(
+                param
+                  ? et('warningParam', { tag: tag.name, param, reason: result.message })
+                  : et('warningContent', { tag: tag.name, reason: result.message })
               );
               return match;
             }

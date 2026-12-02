@@ -30,10 +30,9 @@ import {
   User,
   Video,
 } from 'lucide-react';
-import type { BBCodeValidationResponse } from '../../types';
 import LoadingSpinner from '../UI/LoadingSpinner';
 import AnchoredPopover from '../UI/AnchoredPopover';
-import { parseBBCode } from '../../utils/bbcodeParser';
+import { formatBBCodeIssue, parseBBCode } from '../../utils/bbcodeParser';
 import BBCodeRenderer from '../BBCode/BBCodeRenderer';
 import BBCodeColorPicker from './BBCodeColorPicker';
 import BBCodeHelpPanel from './BBCodeHelpPanel';
@@ -55,6 +54,14 @@ interface BBCodeEditorProps {
   disabled?: boolean;
   /** 受控视图状态；不传时按「编辑」处理 */
   view?: BBCodeViewState;
+}
+
+/** 本地校验结果：结构错误会挡住保存，参数级问题只是提示 */
+interface LocalValidationResult {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  preview: { html: string; raw: string };
 }
 
 type ToolGroupKey = 'format' | 'insert' | 'structure';
@@ -117,7 +124,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
   const activeView = view?.value ?? 'edit';
 
   const defaultPlaceholder = placeholder || t('profile.bbcodeEditor.placeholder');
-  const [validationResult, setValidationResult] = useState<BBCodeValidationResponse | null>(null);
+  const [validationResult, setValidationResult] = useState<LocalValidationResult | null>(null);
   const [validationLoading, setValidationLoading] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [errorsExpanded, setErrorsExpanded] = useState(true);
@@ -153,7 +160,8 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
 
           setValidationResult({
             valid: localResult.valid,
-            errors: localResult.errors,
+            errors: localResult.errors.map(formatBBCodeIssue),
+            warnings: localResult.warnings,
             preview: {
               html: localResult.html,
               raw: content,
@@ -478,7 +486,9 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
   );
 
   const errorCount = validationResult?.errors.length ?? 0;
+  const warningCount = validationResult?.warnings.length ?? 0;
   const hasErrors = Boolean(validationResult && !validationResult.valid && errorCount > 0);
+  const hasIssues = errorCount > 0 || warningCount > 0;
   const ratio = maxLength > 0 ? Math.min(value.length / maxLength, 1) : 0;
 
   const renderToolButton = (tool: BBCodeTool) => {
@@ -566,12 +576,27 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
     </div>
   );
 
-  const errorList = hasErrors && errorsExpanded && (
-    <div className="max-h-28 flex-shrink-0 overflow-y-auto bg-red-500/[0.07] px-3.5 py-2">
+  const errorList = hasIssues && errorsExpanded && (
+    <div
+      className={`max-h-28 flex-shrink-0 overflow-y-auto px-3.5 py-2 ${
+        errorCount > 0 ? 'bg-red-500/[0.07]' : 'bg-amber-500/[0.08]'
+      }`}
+      role="status"
+    >
       <ul className="list-disc space-y-0.5 pl-4">
         {validationResult?.errors.map((error, index) => (
-          <li key={`${error}-${index}`} className="text-sm text-red-600 dark:text-red-400">
+          <li key={`error-${index}`} className="text-sm text-red-600 dark:text-red-400">
             {error}
+          </li>
+        ))}
+        {warningCount > 0 && errorCount > 0 && (
+          <li className="list-none pt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+            {t('profile.bbcodeEditor.validation.warningsTitle')}
+          </li>
+        )}
+        {validationResult?.warnings.map((warning, index) => (
+          <li key={`warning-${index}`} className="text-sm text-amber-600 dark:text-amber-400">
+            {warning}
           </li>
         ))}
       </ul>
@@ -583,13 +608,15 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
       <button
         type="button"
         onClick={() => setErrorsExpanded((expanded) => !expanded)}
-        disabled={!hasErrors}
+        disabled={!hasIssues}
         className={`flex min-w-0 items-center gap-1.5 text-sm ${
           hasErrors
             ? 'text-red-600 hover:text-red-700 dark:text-red-400'
-            : 'cursor-default text-text-muted'
+            : hasIssues
+              ? 'text-amber-600 hover:text-amber-700 dark:text-amber-400'
+              : 'cursor-default text-text-muted'
         }`}
-        aria-expanded={hasErrors ? errorsExpanded : undefined}
+        aria-expanded={hasIssues ? errorsExpanded : undefined}
       >
         {validationLoading ? (
           <>
@@ -601,15 +628,28 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
             <AlertCircle className="h-5 w-5 flex-shrink-0" />
             <span className="truncate">{validationError}</span>
           </>
-        ) : hasErrors ? (
+        ) : hasIssues ? (
           <>
             {errorsExpanded ? (
               <ChevronUp className="h-4 w-4 flex-shrink-0" />
             ) : (
               <ChevronRight className="h-4 w-4 flex-shrink-0" />
             )}
-            <AlertCircle className="h-5 w-5 flex-shrink-0" />
-            <span>{t('profile.bbcodeEditor.validation.errorCount', { count: errorCount })}</span>
+            {hasErrors ? (
+              <>
+                <AlertCircle className="h-5 w-5 flex-shrink-0" />
+                <span>
+                  {t('profile.bbcodeEditor.validation.errorCount', { count: errorCount })}
+                </span>
+              </>
+            ) : (
+              <>
+                <Info className="h-5 w-5 flex-shrink-0" />
+                <span>
+                  {t('profile.bbcodeEditor.validation.warningCount', { count: warningCount })}
+                </span>
+              </>
+            )}
           </>
         ) : validationResult ? (
           <>
