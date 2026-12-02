@@ -95,22 +95,18 @@ export const ProfileColorProvider: React.FC<ProfileColorProviderProps> = ({ chil
   }, [isAuthenticated, user]);
 
   // 应用颜色到DOM的CSS变量
+  //
+  // 只写个人色令牌（--profile-color / --profile-hue）。
+  // 绝不写 --osu-pink、--hue、--bg-accent-* —— 那些是品牌令牌：
+  // 一旦被用户色覆写，全站按钮、选中态、焦点环就会随每个人的个人色改变，
+  // 既无法保证对比度，也让"品牌色"这个概念不存在。
+  // 个人色应当只出现在头像环、个人页 hero、图表等明确属于"这个人"的地方。
   const applyColorToDOM = (color: string) => {
     if (typeof document === 'undefined') return;
 
     document.documentElement.style.setProperty('--profile-color', color);
-    document.documentElement.style.setProperty('--osu-pink', color);
 
-    // 将 HEX 颜色转换为 RGB 用于背景色透明度
-    const hexToRgb = (hex: string): string => {
-      const cleanHex = hex.replace('#', '');
-      const r = parseInt(cleanHex.substring(0, 2), 16);
-      const g = parseInt(cleanHex.substring(2, 4), 16);
-      const b = parseInt(cleanHex.substring(4, 6), 16);
-      return `${r}, ${g}, ${b}`;
-    };
-
-    // 将 HEX 颜色转换为 Hue 值
+    // 将 HEX 颜色转换为 Hue 值，供图表等需要色相而非具体色值的场景使用
     const hexToHue = (hex: string): number => {
       const cleanHex = hex.replace('#', '');
       const r = parseInt(cleanHex.substring(0, 2), 16) / 255;
@@ -134,15 +130,7 @@ export const ProfileColorProvider: React.FC<ProfileColorProviderProps> = ({ chil
       return Math.round(h * 360);
     };
 
-    const rgb = hexToRgb(color);
-    const hue = hexToHue(color);
-
-    // 设置 hue 值，用于 OKLCH 颜色空间的背景色
-    document.documentElement.style.setProperty('--hue', String(hue));
-
-    // 更新背景颜色相关的 CSS 变量（浅色和深色模式都会用到）
-    document.documentElement.style.setProperty('--bg-accent-light', `rgba(${rgb}, 0.05)`);
-    document.documentElement.style.setProperty('--bg-accent-medium', `rgba(${rgb}, 0.1)`);
+    document.documentElement.style.setProperty('--profile-hue', String(hexToHue(color)));
   };
 
   // 设置个人颜色并保存到服务器和本地存储
