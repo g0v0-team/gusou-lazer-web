@@ -1,6 +1,7 @@
 export const rankingsPage = {
   rankings: {
     title: 'Rankings',
+    subtitle: 'Player and country rankings by performance and total score, per game mode',
     tabs: {
       users: 'User Rankings',
       countries: 'Country Rankings',

@@ -12,6 +12,8 @@ export const auth = {
     noAccount: "Don't have an account?",
     registerNow: 'Create one',
     forgotPassword: 'Forgot password?',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
   },
   register: {
     title: 'Sign up',

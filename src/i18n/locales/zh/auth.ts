@@ -12,6 +12,8 @@ export const auth = {
     noAccount: '还没有账户？',
     registerNow: '立即注册',
     forgotPassword: '忘记密码？',
+    showPassword: '显示密码',
+    hidePassword: '隐藏密码',
   },
   register: {
     title: '注册',
