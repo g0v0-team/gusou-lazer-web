@@ -1,5 +1,10 @@
 import { forwardRef } from 'react';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type {
+  AnchorHTMLAttributes,
+  ButtonHTMLAttributes,
+  MouseEvent as ReactMouseEvent,
+  ReactNode,
+} from 'react';
 import { Link } from 'react-router-dom';
 import Spinner from './Spinner';
 import { cn } from '../../utils/cn';
@@ -70,9 +75,34 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     </>
   );
 
+  /* 链接形态的禁用：aria-disabled 与 pointer-events 只挡住鼠标，
+   * 键盘 Enter / 空格仍会触发锚点跳转 —— 这里在 click 上兜住，
+   * 保证「报出不可用」与「实际不可用」一致。 */
+  const blocked = disabled || loading;
+  const { onClick, ...restDom } = rest;
+  /* 剩下的都是 DOM 通用属性（id / title / data-* / aria-* / 各类事件），
+   * button 专属的 type、disabled 已在解构时摘掉，因此可安全落到 <a> 上；
+   * 只有事件回调的泛型参数（HTMLButtonElement → HTMLAnchorElement）需要断言。 */
+  const linkRest = restDom as unknown as AnchorHTMLAttributes<HTMLAnchorElement>;
+
+  const handleLinkClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (blocked) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    (onClick as unknown as ((event: ReactMouseEvent<HTMLAnchorElement>) => void) | undefined)?.(event);
+  };
+
   if (to) {
     return (
-      <Link to={to} className={classes} aria-disabled={disabled || loading || undefined}>
+      <Link
+        to={to}
+        {...linkRest}
+        onClick={handleLinkClick}
+        className={classes}
+        aria-disabled={blocked || undefined}
+      >
         {content}
       </Link>
     );
@@ -82,10 +112,12 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     return (
       <a
         href={href}
+        {...linkRest}
+        onClick={handleLinkClick}
         className={classes}
         target="_blank"
         rel="noreferrer noopener"
-        aria-disabled={disabled || loading || undefined}
+        aria-disabled={blocked || undefined}
       >
         {content}
       </a>
@@ -97,7 +129,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       ref={ref}
       type={type}
       className={classes}
-      disabled={disabled || loading}
+      disabled={blocked}
       aria-busy={loading || undefined}
       {...rest}
     >

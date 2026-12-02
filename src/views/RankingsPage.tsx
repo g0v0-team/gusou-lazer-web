@@ -11,7 +11,9 @@ import GameModeSelector from '../components/UI/GameModeSelector';
 import { useAvailableCountries } from '../hooks/useAvailableCountries';
 import type { GameMode, TopUsersResponse, CountryResponse, TabType, RankingType } from '../types';
 import { useSsrData } from '../contexts/useSsrData';
-import { PageShell, PageHeader, Tabs } from '../components/primitives';
+import { PageShell, PageHeader, Tabs, tabId, tabPanelId } from '../components/primitives';
+
+const RANKINGS_TABS_ID = 'rankings-scope';
 
 const RankingsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -165,6 +167,7 @@ const RankingsPage: React.FC = () => {
         {/* Tabs and filter options */}
         <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center xl:flex-1">
           <Tabs
+            id={RANKINGS_TABS_ID}
             items={[
               { value: 'users', label: t('rankings.tabs.users') },
               { value: 'countries', label: t('rankings.tabs.countries') },
@@ -197,7 +200,12 @@ const RankingsPage: React.FC = () => {
         </div>
         </div>
       {/* Rankings content */}
-        <div className="-mx-4 sm:mx-0 sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:p-5">
+        <div
+          role="tabpanel"
+          id={tabPanelId(RANKINGS_TABS_ID)}
+          aria-labelledby={tabId(RANKINGS_TABS_ID, selectedTab)}
+          className="-mx-4 sm:mx-0 sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:p-5"
+        >
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 px-4 sm:px-0">
               <LoadingSpinner size="lg" className="mb-4" />

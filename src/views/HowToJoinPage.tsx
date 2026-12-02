@@ -142,7 +142,7 @@ const CodeSnippet: React.FC<{ text: string; label: string }> = ({ text, label })
           className={`absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 transition-all duration-200 ${
             copied
               ? 'bg-green-500 text-white'
-              : 'bg-surface-3 text-fg-subtle group-hover:bg-accent-solid group-hover:text-white'
+              : 'bg-surface-3 text-fg-subtle group-hover:bg-accent-solid group-hover:text-accent-fg'
           }`}
         >
           {copied ? <FaCheck className="h-4 w-4" /> : <FaCopy className="h-4 w-4" />}
@@ -168,7 +168,7 @@ const StepItem: React.FC<{ number: number; children: React.ReactNode }> = ({
 }) => (
   <div className="flex gap-4 sm:gap-6">
     <div className="flex flex-shrink-0 flex-col items-center">
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-solid text-lg font-bold text-white sm:h-10 sm:w-10">
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-solid text-lg font-bold text-accent-fg sm:h-10 sm:w-10">
         {number}
       </div>
       <div className="my-2 min-h-[2rem] w-0.5 flex-1 bg-surface-3"></div>
@@ -235,7 +235,7 @@ const HowToJoinPage: React.FC = () => {
       <PageHeader title={t('howToJoin.title')} description={t('howToJoin.subtitle')} />
 
         <section className="relative mb-6 overflow-hidden rounded-lg border border-line bg-surface">
-          <div className="absolute right-0 top-0 rounded-bl-lg bg-accent-solid px-4 py-1.5 text-xs font-bold text-white">
+          <div className="absolute right-0 top-0 rounded-bl-lg bg-accent-solid px-4 py-1.5 text-xs font-bold text-accent-fg">
             {t('howToJoin.method1.recommended')}
           </div>
 
@@ -310,7 +310,7 @@ const HowToJoinPage: React.FC = () => {
                       <a
                         href={clientDownloadUrl}
                         download
-                        className="inline-flex items-center justify-center gap-3 rounded-lg bg-accent-solid px-8 py-4 font-bold text-white shadow-lg transition-all duration-200 hover:scale-[1.02] hover:bg-accent-solid-hover hover:shadow-xl active:scale-95"
+                        className="inline-flex items-center justify-center gap-3 rounded-lg bg-accent-solid px-8 py-4 font-bold text-accent-fg shadow-lg transition-all duration-200 hover:scale-[1.02] hover:bg-accent-solid-hover hover:shadow-xl active:scale-95"
                       >
                         <FaDownload className="h-5 w-5" />
                         <span>{t('howToJoin.method1.steps.step1.downloadClient')}</span>

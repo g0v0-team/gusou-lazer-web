@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../utils/cn';
 
 export type SpinnerSize = 'sm' | 'md' | 'lg';
@@ -19,12 +20,15 @@ interface SpinnerProps {
  * 全站唯一的加载图形。
  * 形状固定为「缺口环」，颜色继承父级 currentColor —— 放在按钮里就是白环，
  * 放在正文里就是正文色，不需要调用方再传颜色。
+ * 默认无障碍名称走 i18n，不硬编码中文。
  */
-export default function Spinner({ size = 'md', className, label = '加载中' }: SpinnerProps) {
+export default function Spinner({ size = 'md', className, label }: SpinnerProps) {
+  const { t } = useTranslation();
+
   return (
     <span
       role="status"
-      aria-label={label}
+      aria-label={label ?? t('common.loading')}
       className={cn(
         'inline-block shrink-0 animate-spin rounded-full border-current border-r-transparent',
         sizes[size],

@@ -537,7 +537,8 @@ body {
   border-radius: var(--r-lg);
   border: 1px solid var(--border-color);
   padding: 1.5rem;
-  transition:/n    background-color var(--dur) var(--ease),
+  transition:
+    background-color var(--dur) var(--ease),
     border-color var(--dur) var(--ease);
   backdrop-filter: blur(10px);
 }

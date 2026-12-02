@@ -52,13 +52,18 @@ export default function Field({ label, hint, error, required, className, childre
   const hasDesc = Boolean(error || hint);
 
   const child = Children.only(children);
+  /* 只注入「Field 真正决定了的」属性。
+   * 曾经的写法直接把 required / aria-describedby / aria-invalid 传进去，
+   * 值为 undefined 时也会覆盖子控件自己的同名属性 —— 于是
+   * `<Field label="Name"><Input required /></Field>` 会丢掉 required，
+   * 浏览器原生校验静默失效。 */
+  const injected: Record<string, unknown> = { id };
+  if (required !== undefined) injected.required = required;
+  if (hasDesc) injected['aria-describedby'] = descId;
+  if (error) injected['aria-invalid'] = true;
+
   const control = isValidElement(child)
-    ? cloneElement(child as ReactElement<Record<string, unknown>>, {
-        id,
-        required,
-        'aria-describedby': hasDesc ? descId : undefined,
-        'aria-invalid': error ? true : undefined,
-      })
+    ? cloneElement(child as ReactElement<Record<string, unknown>>, injected)
     : child;
 
   return (

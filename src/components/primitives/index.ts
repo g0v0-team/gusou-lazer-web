@@ -6,6 +6,6 @@ export { default as PageHeader } from './PageHeader';
 export { default as PageShell } from './PageShell';
 export type { ShellWidth } from './PageShell';
 export { default as Spinner } from './Spinner';
-export { default as Tabs } from './Tabs';
+export { default as Tabs, tabId, tabPanelId } from './Tabs';
 export type { TabItem, TabsVariant } from './Tabs';
 export { cn } from '../../utils/cn';
