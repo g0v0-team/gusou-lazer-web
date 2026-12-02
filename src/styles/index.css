@@ -135,88 +135,8 @@
   line-height: 1;
 }
 
-:root {
-  --hue: 244; /* 默认色相值，对应 osu-blue #5ca9e5 */
-  --profile-color: #5ca9e5;
-  --osu-pink: var(--profile-color, #5ca9e5);
-
-  /* 使用 OKLCH 颜色空间，参考 fuwari 实现 */
-  /* 页面背景 */
-  --page-bg: oklch(0.97 0.01 var(--hue));
-  --bg-primary: var(--page-bg);
-  --bg-secondary: oklch(0.95 0.02 var(--hue));
-
-  /* 卡片背景 - 亮色模式用白色 */
-  --card-bg: white;
-  --card-bg-hover: oklch(0.98 0.005 var(--hue));
-
-  /* 文本颜色 */
-  --text-primary: #1a202c;
-  --text-secondary: #718096;
-  --text-muted: #a0aec0;
-
-  /* 边框颜色 */
-  --border-color: #e2e8f0;
-  --border-hover: rgba(92, 169, 229, 0.2);
-
-  /* 按钮背景 */
-  --btn-bg: oklch(0.95 0.025 var(--hue));
-  --btn-bg-hover: oklch(0.9 0.05 var(--hue));
-  --btn-bg-active: oklch(0.85 0.08 var(--hue));
-
-  /* 重点色 */
-  --bg-accent-light: rgba(92, 169, 229, 0.05);
-  --bg-accent-medium: rgba(92, 169, 229, 0.1);
-
-  /* 浮动面板 */
-  --float-panel-bg: rgba(255, 255, 255, 0.9);
-
-  /* 导航栏 */
-  --navbar-bg: rgba(255, 255, 255, 0.9);
-}
-
-.dark {
-  /* 深色模式 - 参考 Fuwari 实现 */
-  --page-bg: oklch(0.16 0.014 var(--hue));
-  --bg-primary: var(--page-bg);
-  --bg-secondary: oklch(0.2 0.015 var(--hue));
-
-  /* 卡片背景 - 与 Fuwari 一致 */
-  --card-bg: oklch(0.23 0.015 var(--hue));
-  --card-bg-hover: oklch(0.3 0.03 var(--hue));
-
-  /* 文本颜色 */
-  --text-primary: rgba(255, 255, 255, 0.9);
-  --text-secondary: rgba(255, 255, 255, 0.75);
-  --text-muted: rgba(255, 255, 255, 0.5);
-
-  /* 边框颜色 - 更柔和 */
-  --border-color: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(92, 169, 229, 0.3);
-
-  /* 按钮背景 - 与 Fuwari 一致 */
-  --btn-bg: oklch(0.33 0.035 var(--hue));
-  --btn-bg-hover: oklch(0.38 0.04 var(--hue));
-  --btn-bg-active: oklch(0.43 0.045 var(--hue));
-
-  /* Hover 状态背景 */
-  --btn-plain-bg-hover: oklch(0.3 0.035 var(--hue));
-  --btn-plain-bg-active: oklch(0.27 0.025 var(--hue));
-
-  /* 重点色 */
-  --bg-accent-light: rgba(92, 169, 229, 0.08);
-  --bg-accent-medium: rgba(92, 169, 229, 0.15);
-
-  /* 浮动面板 - 与 Fuwari 一致，使用 oklch */
-  --float-panel-bg: oklch(0.19 0.015 var(--hue) / 0.95);
-
-  /* 导航栏 - 使用 oklch 带透明度 */
-  --navbar-bg: oklch(0.19 0.015 var(--hue) / 0.9);
-
-  /* 深色模式专用颜色 */
-  --osu-pink: var(--profile-color, #5ca9e5);
-  --profile-color: #5ca9e5;
-}
+/* 设计令牌已迁移至 ./tokens.css（三层：primitive → semantic → legacy 别名）。
+   此处不再定义任何颜色变量，避免两套定义并存。 */
 
 * {
   -webkit-tap-highlight-color: transparent;
@@ -475,18 +395,15 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px 0 rgba(92, 169, 229, 0.25);
+  box-shadow: none;
 }
 
 .btn-primary:hover {
-  filter: brightness(0.95);
-  box-shadow: 0 6px 20px rgba(92, 169, 229, 0.4);
-  transform: translateY(-2px);
+  background: var(--accent-solid-hover);
 }
 
 .btn-primary:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(92, 169, 229, 0.3);
+  background: var(--accent-solid-hover);
 }
 
 .btn-secondary {
@@ -521,7 +438,7 @@ body {
 .btn-secondary:hover {
   color: white;
   border-color: var(--osu-pink, #5ca9e5);
-  box-shadow: 0 4px 14px rgba(92, 169, 229, 0.3);
+  box-shadow: none;
   transform: translateY(-1px);
 }
 
@@ -617,18 +534,16 @@ body {
 /* Card styles - 使用 CSS 变量 */
 .card {
   background: var(--card-bg);
-  border-radius: 1rem;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  border-radius: var(--r-lg);
   border: 1px solid var(--border-color);
   padding: 1.5rem;
-  transition: all 0.3s ease;
+  transition:/n    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
   backdrop-filter: blur(10px);
 }
 
 .card:hover {
   background: var(--card-bg-hover);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  transform: translateY(-4px);
   border-color: var(--border-hover);
 }
 
