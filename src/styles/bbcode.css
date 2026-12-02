@@ -395,3 +395,15 @@
     color: #000;
   }
 }
+
+/*
+ * 长内容分块渲染：视口外的顶层块跳过布局与绘制，滚动时只算看得见的部分。
+ * `contain-intrinsic-size` 先给一个估计高度防止滚动条长度剧烈跳动，
+ * 支持 `auto` 的浏览器会记住块的真实高度后自动收敛。
+ * 只在编辑器预览上启用（用户页展示可能有锚点/粘性元素，保持原样）。
+ */
+.bbcode-renderer--chunked > .bbcode > * {
+  content-visibility: auto;
+  contain-intrinsic-size: 2rem;
+  contain-intrinsic-size: auto 2rem;
+}

@@ -1,13 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  AlertCircle,
   AlignCenter,
   AudioLines,
   Bold,
-  Check,
-  ChevronRight,
-  ChevronUp,
   Code,
   Eye,
   EyeClosed,
@@ -32,10 +28,12 @@ import {
 } from 'lucide-react';
 import LoadingSpinner from '../UI/LoadingSpinner';
 import AnchoredPopover from '../UI/AnchoredPopover';
-import { formatBBCodeIssue, parseBBCode } from '../../utils/bbcodeParser';
+import { formatBBCodeIssue, formatBBCodeWarning } from '../../utils/bbcodeParser';
+import { useBBCodeParse } from '../../hooks/useBBCodeParse';
 import BBCodeRenderer from '../BBCode/BBCodeRenderer';
 import BBCodeColorPicker from './BBCodeColorPicker';
 import BBCodeHelpPanel from './BBCodeHelpPanel';
+import BBCodeIssueBar from './BBCodeIssueBar';
 
 /** 编辑 / 预览 / 帮助：工具栏右侧唯一的视图开关，同时决定右栏是否出现 */
 export type BBCodeView = 'edit' | 'preview' | 'help';
@@ -61,10 +59,13 @@ interface LocalValidationResult {
   valid: boolean;
   errors: string[];
   warnings: string[];
-  preview: { html: string; raw: string };
+  preview: { html: string };
 }
 
 type ToolGroupKey = 'format' | 'insert' | 'structure';
+
+/** 稳定引用：memo 化的子组件不该因为「没有校验结果」而每次都换一个空数组 */
+const EMPTY_ISSUES: string[] = [];
 
 /** 需要弹出浮层而不是直接插入的工具 */
 type ToolPopover = 'color' | 'size';
@@ -97,13 +98,6 @@ const FONT_SIZES = [
   { value: 200, labelKey: 'extraLarge', px: 19 },
 ] as const;
 
-/** 计数条在接近上限时换色，让「快满了」在余光里也能看见 */
-const getCounterTone = (ratio: number): string => {
-  if (ratio >= 0.95) return 'bg-red-500';
-  if (ratio >= 0.8) return 'bg-amber-500';
-  return 'bg-osu-pink';
-};
-
 /** `ctrl+b` → `Ctrl+B`，只用于 tooltip */
 const formatShortcut = (shortcut?: string): string => {
   if (!shortcut) return '';
@@ -124,10 +118,6 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
   const activeView = view?.value ?? 'edit';
 
   const defaultPlaceholder = placeholder || t('profile.bbcodeEditor.placeholder');
-  const [validationResult, setValidationResult] = useState<LocalValidationResult | null>(null);
-  const [validationLoading, setValidationLoading] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
-  const [errorsExpanded, setErrorsExpanded] = useState(true);
   const [activePopover, setActivePopover] = useState<ToolPopover | null>(null);
   const [lastColor, setLastColor] = useState('#5CA9E5');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -135,58 +125,30 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
     color: null,
     size: null,
   });
-  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
-  // 防抖验证：本地解析器同步跑，300ms 内连续输入只解析一次
-  const debouncedValidation = useCallback(
-    (content: string) => {
-      if (debounceTimeout.current) {
-        clearTimeout(debounceTimeout.current);
-      }
+  // 插入动作实际只读 DOM 和最新 props，走 ref 拿值可以把它从 value 上解耦：
+  // 否则每敲一个字都会重建 insertBBCode → 连带重建 21 个工具项和整份工具栏
+  const valueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
+  const viewRef = useRef(view);
+  valueRef.current = value;
+  onChangeRef.current = onChange;
+  viewRef.current = view;
 
-      debounceTimeout.current = setTimeout(() => {
-        if (!content.trim()) {
-          setValidationResult(null);
-          setValidationLoading(false);
-          setValidationError(null);
-          return;
-        }
-
-        try {
-          setValidationLoading(true);
-          setValidationError(null);
-
-          const localResult = parseBBCode(content);
-
-          setValidationResult({
-            valid: localResult.valid,
-            errors: localResult.errors.map(formatBBCodeIssue),
-            warnings: localResult.warnings,
-            preview: {
-              html: localResult.html,
-              raw: content,
-            },
-          });
-        } catch (error) {
-          console.error('BBCode validation error:', error);
-          setValidationError(t('profile.bbcodeEditor.validation.networkError'));
-          setValidationResult(null);
-        } finally {
-          setValidationLoading(false);
-        }
-      }, 300);
-    },
-    [t]
-  );
-
-  useEffect(() => {
-    debouncedValidation(value);
-    return () => {
-      if (debounceTimeout.current) {
-        clearTimeout(debounceTimeout.current);
-      }
+  // 解析在 Worker 里做，主线程只贴结果；文案在这里、也就是主线程本地化
+  const { result: parseResult, pending, failure } = useBBCodeParse(value);
+  const validationResult = useMemo<LocalValidationResult | null>(() => {
+    if (!parseResult) return null;
+    return {
+      valid: parseResult.valid,
+      errors: parseResult.errors.map(formatBBCodeIssue),
+      warnings: parseResult.warnings.map(formatBBCodeWarning),
+      preview: { html: parseResult.html },
     };
-  }, [value, debouncedValidation]);
+  }, [parseResult]);
+
+  const validationLoading = pending;
+  const validationError = failure ? t('profile.bbcodeEditor.validation.networkError') : null;
 
   // 插入 BBCode 标签的辅助函数
   const insertBBCode = useCallback(
@@ -197,21 +159,26 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
       // 窄视口下切到预览/帮助时编辑区是隐藏的，直接插入会「什么都没发生」，
       // 所以先切回编辑视图再落笔。隐藏状态下 selectionStart 仍然是有效的。
       if (textarea.offsetParent === null) {
-        view?.onChange('edit');
+        viewRef.current?.onChange('edit');
       }
 
       // 保存当前焦点状态
       const wasActive = document.activeElement === textarea;
 
+      const currentValue = valueRef.current;
       const start = textarea.selectionStart;
       const end = textarea.selectionEnd;
-      const selectedText = value.substring(start, end);
+      const selectedText = currentValue.substring(start, end);
       const contentToWrap = selectedText || defaultContent;
 
       const newText =
-        value.substring(0, start) + openTag + contentToWrap + closeTag + value.substring(end);
+        currentValue.substring(0, start) +
+        openTag +
+        contentToWrap +
+        closeTag +
+        currentValue.substring(end);
 
-      onChange(newText);
+      onChangeRef.current(newText);
 
       // 使用requestAnimationFrame确保DOM更新后再设置光标位置
       requestAnimationFrame(() => {
@@ -236,7 +203,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
         }
       });
     },
-    [value, onChange, view]
+    []
   );
 
   const insertColor = useCallback(
@@ -485,12 +452,6 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
     [tools]
   );
 
-  const errorCount = validationResult?.errors.length ?? 0;
-  const warningCount = validationResult?.warnings.length ?? 0;
-  const hasErrors = Boolean(validationResult && !validationResult.valid && errorCount > 0);
-  const hasIssues = errorCount > 0 || warningCount > 0;
-  const ratio = maxLength > 0 ? Math.min(value.length / maxLength, 1) : 0;
-
   const renderToolButton = (tool: BBCodeTool) => {
     const isPopoverActive = Boolean(tool.popover && activePopover === tool.popover);
 
@@ -576,106 +537,17 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
     </div>
   );
 
-  const errorList = hasIssues && errorsExpanded && (
-    <div
-      className={`max-h-28 flex-shrink-0 overflow-y-auto px-3.5 py-2 ${
-        errorCount > 0 ? 'bg-red-500/[0.07]' : 'bg-amber-500/[0.08]'
-      }`}
-      role="status"
-    >
-      <ul className="list-disc space-y-0.5 pl-4">
-        {validationResult?.errors.map((error, index) => (
-          <li key={`error-${index}`} className="text-sm text-red-600 dark:text-red-400">
-            {error}
-          </li>
-        ))}
-        {warningCount > 0 && errorCount > 0 && (
-          <li className="list-none pt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
-            {t('profile.bbcodeEditor.validation.warningsTitle')}
-          </li>
-        )}
-        {validationResult?.warnings.map((warning, index) => (
-          <li key={`warning-${index}`} className="text-sm text-amber-600 dark:text-amber-400">
-            {warning}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-
-  const statusBar = (
-    <div className="flex flex-shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-black/[0.02] px-3.5 py-1.5 dark:bg-white/[0.03]">
-      <button
-        type="button"
-        onClick={() => setErrorsExpanded((expanded) => !expanded)}
-        disabled={!hasIssues}
-        className={`flex min-w-0 items-center gap-1.5 text-sm ${
-          hasErrors
-            ? 'text-red-600 hover:text-red-700 dark:text-red-400'
-            : hasIssues
-              ? 'text-amber-600 hover:text-amber-700 dark:text-amber-400'
-              : 'cursor-default text-text-muted'
-        }`}
-        aria-expanded={hasIssues ? errorsExpanded : undefined}
-      >
-        {validationLoading ? (
-          <>
-            <LoadingSpinner size="sm" />
-            <span>{t('profile.bbcodeEditor.validation.validating')}</span>
-          </>
-        ) : validationError ? (
-          <>
-            <AlertCircle className="h-5 w-5 flex-shrink-0" />
-            <span className="truncate">{validationError}</span>
-          </>
-        ) : hasIssues ? (
-          <>
-            {errorsExpanded ? (
-              <ChevronUp className="h-4 w-4 flex-shrink-0" />
-            ) : (
-              <ChevronRight className="h-4 w-4 flex-shrink-0" />
-            )}
-            {hasErrors ? (
-              <>
-                <AlertCircle className="h-5 w-5 flex-shrink-0" />
-                <span>
-                  {t('profile.bbcodeEditor.validation.errorCount', { count: errorCount })}
-                </span>
-              </>
-            ) : (
-              <>
-                <Info className="h-5 w-5 flex-shrink-0" />
-                <span>
-                  {t('profile.bbcodeEditor.validation.warningCount', { count: warningCount })}
-                </span>
-              </>
-            )}
-          </>
-        ) : validationResult ? (
-          <>
-            <Check className="h-5 w-5 flex-shrink-0 text-emerald-500" />
-            <span>{t('profile.bbcodeEditor.validation.syntaxCorrect')}</span>
-          </>
-        ) : (
-          <>
-            <Info className="h-5 w-5 flex-shrink-0" />
-            <span>{t('profile.bbcodeEditor.validation.idle')}</span>
-          </>
-        )}
-      </button>
-
-      <div className="flex items-center gap-2">
-        <div className="hidden h-1 w-20 overflow-hidden rounded-full bg-black/10 sm:block dark:bg-white/15">
-          <div
-            className={`h-full rounded-full transition-all ${getCounterTone(ratio)}`}
-            style={{ width: `${Math.max(ratio * 100, ratio > 0 ? 2 : 0)}%` }}
-          />
-        </div>
-        <span className="whitespace-nowrap font-mono text-[10.5px] tabular-nums text-text-muted">
-          {value.length} / {maxLength}
-        </span>
-      </div>
-    </div>
+  const issues = (
+    <BBCodeIssueBar
+      errors={validationResult?.errors ?? EMPTY_ISSUES}
+      warnings={validationResult?.warnings ?? EMPTY_ISSUES}
+      valid={validationResult?.valid ?? true}
+      hasResult={Boolean(validationResult)}
+      loading={validationLoading}
+      error={validationError}
+      length={value.length}
+      maxLength={maxLength}
+    />
   );
 
   const editorBody = (
@@ -704,6 +576,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
     <BBCodeRenderer
       html={validationResult.preview.html}
       className="prose prose-sm max-w-none dark:prose-invert"
+      chunked
     />
   ) : (
     <div className="flex h-full items-center justify-center text-xs text-text-muted">
@@ -724,20 +597,19 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
       <div className="flex min-h-0 flex-1 gap-2 sm:gap-2.5">
         {/* 编辑区：宽视口下即使切到预览/帮助也保留，窄视口才让位 */}
         <section
-          className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-card transition-shadow ${surfaceRing} focus-within:ring-osu-pink/25 ${
+          className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-card transition-shadow [contain:paint] ${surfaceRing} focus-within:ring-osu-pink/25 ${
             activeView === 'edit' ? 'flex' : 'hidden xl:flex'
           }`}
         >
           {editorBody}
-          {errorList}
-          {statusBar}
+          {issues}
         </section>
 
         {activeView !== 'edit' && (
           <aside
-            className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-card ${surfaceRing} xl:w-[400px] xl:flex-none 2xl:w-[440px]`}
+            className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-card [contain:paint] ${surfaceRing} xl:w-[400px] xl:flex-none 2xl:w-[440px]`}
           >
-            <div className="min-h-0 flex-1 overflow-y-auto p-2 sm:p-3">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 sm:p-3 [contain:paint]">
               {activeView === 'help' ? <BBCodeHelpPanel /> : previewPanel}
             </div>
           </aside>

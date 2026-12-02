@@ -33,18 +33,43 @@ export interface BBCodeParseResult {
   html: string;
   /** 会让后端保存失败的结构错误 */
   errors: BBCodeIssue[];
-  /** 后端不校验、仍会保存成功的参数级提示（已本地化） */
-  warnings: string[];
+  /** 后端不校验、仍会保存成功的参数级提示 */
+  warnings: BBCodeWarning[];
   valid: boolean;
 }
 
+/** 参数级提示的种类：warnings 也要结构化，才能在 Worker 里生成、回主线程再本地化 */
+export interface BBCodeWarning {
+  kind: 'content' | 'param';
+  tag: string;
+  /** kind === 'param' 时的参数原值 */
+  param?: string;
+  /** 校验器给出的原因 key（相对 validation 命名空间），缺失时只报「标签有问题」 */
+  reasonKey?: string;
+}
+
+/** `escapeHtml` 的替换表，顺序无关，正则一次扫完 */
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/**
+ * 参数校验结果。
+ *
+ * `reasonKey` 存的是 i18n key（相对 `validation` 命名空间）而不是成品文案——
+ * 解析要能在 Web Worker 里跑，那里没有 i18n 实例，文案统一留给主线程渲染。
+ */
 class TagValidationResult {
   success: boolean;
-  message?: string;
+  reasonKey?: string;
 
-  constructor(success: boolean, message?: string) {
+  constructor(success: boolean, reasonKey?: string) {
     this.success = success;
-    this.message = message;
+    this.reasonKey = reasonKey;
   }
 }
 
@@ -131,9 +156,18 @@ export const formatBBCodeIssue = (issue: BBCodeIssue): string => {
   }
 };
 
+/** 把参数级提示渲染成当前语言的一句话；只在主线程调用 */
+export const formatBBCodeWarning = (warning: BBCodeWarning): string => {
+  const reason = warning.reasonKey ? et(warning.reasonKey) : '';
+  return warning.kind === 'param'
+    ? et('warningParam', { tag: warning.tag, param: warning.param ?? '', reason })
+    : et('warningContent', { tag: warning.tag, reason });
+};
+
 export class BBCodeParser {
   private readonly tags: Map<string, BBCodeTag> = new Map();
-  private readonly warnings: string[] = [];
+  private readonly warnings: BBCodeWarning[] = [];
+  private readonly warningKeys = new Set<string>();
 
   constructor() {
     this.initializeTags();
@@ -195,7 +229,7 @@ export class BBCodeParser {
       paramRequired: true,
       allowNested: true,
       validator: (param?: string) => {
-        if (!param) return new TagValidationResult(false, et('missingColor'));
+        if (!param) return new TagValidationResult(false, 'missingColor');
         // 支持十六进制颜色和HTML颜色名
         const hexPattern = /^#[0-9A-Fa-f]{3,6}$/;
         const htmlColors = [
@@ -214,7 +248,7 @@ export class BBCodeParser {
         ];
         return new TagValidationResult(
           hexPattern.test(param) || htmlColors.includes(param.toLowerCase()),
-          et('invalidColor')
+          'invalidColor'
         );
       },
       renderer: (content: string, param?: string) =>
@@ -230,12 +264,9 @@ export class BBCodeParser {
       paramRequired: true,
       allowNested: true,
       validator: (param?: string) => {
-        if (!param) return new TagValidationResult(false, et('missingSize'));
+        if (!param) return new TagValidationResult(false, 'missingSize');
         const size = parseInt(param);
-        return new TagValidationResult(
-          !isNaN(size) && size >= 30 && size <= 200,
-          et('invalidSize')
-        );
+        return new TagValidationResult(!isNaN(size) && size >= 30 && size <= 200, 'invalidSize');
       },
       renderer: (content: string, param?: string) => {
         const size = Math.min(Math.max(parseInt(param || '100'), 30), 200);
@@ -291,7 +322,7 @@ export class BBCodeParser {
         const trimmed = param.trim();
         return new TagValidationResult(
           trimmed.startsWith('"') && trimmed.endsWith('"'),
-          et('missingQuotes')
+          'missingQuotes'
         );
       },
       renderer: (content: string, param?: string) => {
@@ -311,7 +342,7 @@ export class BBCodeParser {
       closeTag: '[/code]',
       allowNested: false,
       isBlock: true,
-      renderer: (content: string) => `<pre>${this.escapeHtml(content)}</pre>`,
+      renderer: (content: string) => `<pre>${content}</pre>`,
     });
 
     // 行内代码
@@ -320,7 +351,7 @@ export class BBCodeParser {
       openTag: '[c]',
       closeTag: '[/c]',
       allowNested: false,
-      renderer: (content: string) => `<code>${this.escapeHtml(content)}</code>`,
+      renderer: (content: string) => `<code>${content}</code>`,
     });
 
     // 折叠框/剧透框 - 按官方实现
@@ -389,12 +420,12 @@ export class BBCodeParser {
       validator: (param?: string) => {
         if (!param) return new TagValidationResult(true);
         const url = param.replace(/^=/, '');
-        return new TagValidationResult(/^https?:\/\/.+/.test(url), et('invalidUrl'));
+        return new TagValidationResult(/^https?:\/\/.+/.test(url), 'invalidUrl');
       },
       renderer: (content: string, param?: string) => {
-        const url = param ? param.replace(/^=/, '') : content;
-        const displayText = param ? content : url;
-        return `<a rel="nofollow" href="${this.escapeHtml(url)}">${this.escapeHtml(displayText)}</a>`;
+        // 无参时 url 就来自 content，已经转义过；有参时 param 是原始文本，需要转义一次
+        const url = param ? this.escapeHtml(param.replace(/^=/, '')) : content;
+        return `<a rel="nofollow" href="${url}">${content}</a>`;
       },
     });
 
@@ -408,16 +439,12 @@ export class BBCodeParser {
       allowNested: false,
       validator: (param?: string, content?: string) => {
         const email = param ? param.replace(/^=/, '') : content;
-        if (!email) return new TagValidationResult(false, et('missingEmail'));
-        return new TagValidationResult(
-          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
-          et('invalidEmail')
-        );
+        if (!email) return new TagValidationResult(false, 'missingEmail');
+        return new TagValidationResult(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'invalidEmail');
       },
       renderer: (content: string, param?: string) => {
-        const email = param ? param.replace(/^=/, '') : content;
-        const displayText = param ? content : email;
-        return `<a rel="nofollow" href="mailto:${this.escapeHtml(email)}">${this.escapeHtml(displayText)}</a>`;
+        const email = param ? this.escapeHtml(param.replace(/^=/, '')) : content;
+        return `<a rel="nofollow" href="mailto:${email}">${content}</a>`;
       },
     });
 
@@ -432,16 +459,15 @@ export class BBCodeParser {
       validator: (param?: string) => {
         if (!param) return new TagValidationResult(true);
         const userId = param.replace(/^=/, '');
-        return new TagValidationResult(/^\d+$/.test(userId), et('invalidUserId'));
+        return new TagValidationResult(/^\d+$/.test(userId), 'invalidUserId');
       },
       renderer: (content: string, param?: string) => {
         if (param) {
-          const userId = param.replace(/^=/, '');
-          return `<a href="/users/${userId}" class="profile-link">${this.escapeHtml(content)}</a>`;
-        } else {
-          // 如果没有参数，假设content是用户名，需要解析为用户ID
-          return `<a href="/users/${this.escapeHtml(content)}" class="profile-link">${this.escapeHtml(content)}</a>`;
+          const userId = this.escapeHtml(param.replace(/^=/, ''));
+          return `<a href="/users/${userId}" class="profile-link">${content}</a>`;
         }
+        // 无参数时 content 就是用户名，已经转义过
+        return `<a href="/users/${content}" class="profile-link">${content}</a>`;
       },
     });
 
@@ -453,11 +479,11 @@ export class BBCodeParser {
       allowNested: false,
       isBlock: true,
       validator: (_param?: string, content?: string) => {
-        if (!content) return new TagValidationResult(false, et('missingUrl'));
-        return new TagValidationResult(/^https?:\/\/.+$/i.test(content), et('invalidImageUrl'));
+        if (!content) return new TagValidationResult(false, 'missingUrl');
+        return new TagValidationResult(/^https?:\/\/.+$/i.test(content), 'invalidImageUrl');
       },
       renderer: (content: string) => {
-        return `<img alt="" src="${this.escapeHtml(content)}" loading="lazy" />`;
+        return `<img alt="" src="${content}" loading="lazy" />`;
       },
     });
 
@@ -472,7 +498,7 @@ export class BBCodeParser {
         const videoId = content?.trim();
         return new TagValidationResult(
           !!videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId),
-          et('invalidYouTubeVideoId')
+          'invalidYouTubeVideoId'
         );
       },
       renderer: (content: string) => {
@@ -489,11 +515,11 @@ export class BBCodeParser {
       allowNested: false,
       isBlock: true,
       validator: (_param?: string, content?: string) => {
-        if (!content) return new TagValidationResult(false, et('missingUrl'));
-        return new TagValidationResult(/^https?:\/\/.+$/i.test(content), et('invalidAudioUrl'));
+        if (!content) return new TagValidationResult(false, 'missingUrl');
+        return new TagValidationResult(/^https?:\/\/.+$/i.test(content), 'invalidAudioUrl');
       },
       renderer: (content: string) => {
-        return `<audio controls preload="none" src="${this.escapeHtml(content)}"></audio>`;
+        return `<audio controls preload="none" src="${content}"></audio>`;
       },
     });
 
@@ -574,15 +600,19 @@ export class BBCodeParser {
     return items;
   }
 
+  /**
+   * 转义 HTML。
+   *
+   * 以前走 `document.createElement('div').textContent → innerHTML`，每处调用都要建一个 DOM 节点
+   * （2.5 万字内容实测 600 次），而且属性里的 `"` 不会被转义。换成替换表后既能在 Worker 里跑，
+   * 也顺手堵上了 `href="${...}"` 的引号逃逸。
+   */
   private escapeHtml(text: string): string {
-    // 类型检查
     if (typeof text !== 'string') {
-      text = String(text || '');
+      text = String(text ?? '');
     }
 
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
   }
 
   /**
@@ -673,6 +703,7 @@ export class BBCodeParser {
    */
   public parse(input: string): BBCodeParseResult {
     this.warnings.length = 0;
+    this.warningKeys.clear();
 
     // 空输入检查
     if (!input || input.trim() === '') {
@@ -691,7 +722,7 @@ export class BBCodeParser {
       return {
         html: wrappedHtml,
         errors,
-        warnings: [...new Set(this.warnings)],
+        warnings: [...this.warnings],
         valid: errors.length === 0,
       };
     } catch (error) {
@@ -702,6 +733,14 @@ export class BBCodeParser {
         valid: false,
       };
     }
+  }
+
+  /** 同一条提示只记一次：同一个标签用十次不该刷出十行 */
+  private warn(warning: BBCodeWarning): void {
+    const key = `${warning.kind}|${warning.tag}|${warning.param ?? ''}|${warning.reasonKey ?? ''}`;
+    if (this.warningKeys.has(key)) return;
+    this.warningKeys.add(key);
+    this.warnings.push(warning);
   }
 
   private parseRecursive(input: string): string {
@@ -912,7 +951,7 @@ export class BBCodeParser {
         const result = tag.validator(undefined, content);
         if (!result.success) {
           // 后端不校验参数，这类问题只提示、不拦截，标签按原样输出
-          this.warnings.push(et('warningContent', { tag: tag.name, reason: result.message }));
+          this.warn({ kind: 'content', tag: tag.name, reasonKey: result.reasonKey });
           return match;
         }
       }
@@ -961,11 +1000,12 @@ export class BBCodeParser {
           if (tag.validator) {
             const result = tag.validator(param, content);
             if (!result.success) {
-              this.warnings.push(
-                param
-                  ? et('warningParam', { tag: tag.name, param, reason: result.message })
-                  : et('warningContent', { tag: tag.name, reason: result.message })
-              );
+              this.warn({
+                kind: param ? 'param' : 'content',
+                tag: tag.name,
+                param,
+                reasonKey: result.reasonKey,
+              });
               return match;
             }
           }

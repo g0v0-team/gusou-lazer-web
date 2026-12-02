@@ -112,9 +112,7 @@ const BBCodeHelpPanel: React.FC = () => {
                   {item.snippet}
                 </code>
               </div>
-              <p
-                className={`mt-1 text-sm leading-[1.6] text-text-muted ${item.demoClass ?? ''}`}
-              >
+              <p className={`mt-1 text-sm leading-[1.6] text-text-muted ${item.demoClass ?? ''}`}>
                 {t(`profile.bbcodeEditor.helpPanel.items.${item.id}.desc`)}
               </p>
             </div>
@@ -139,4 +137,4 @@ const BBCodeHelpPanel: React.FC = () => {
   );
 };
 
-export default BBCodeHelpPanel;
+export default React.memo(BBCodeHelpPanel);
