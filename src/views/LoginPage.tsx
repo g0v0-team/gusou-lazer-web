@@ -20,7 +20,7 @@ const LoginPage: React.FC = () => {
   }, [isAuthenticated, user, navigate, redirect, safeRedirect]);
 
   return (
-    <div className="h-screen bg-gray-50 dark:bg-gray-900 flex justify-center px-4 sm:px-6 lg:px-8 overflow-hidden pt-16 sm:pt-20 lg:pt-0 lg:items-center">
+    <div className="flex min-h-[calc(100vh-var(--h-nav))] items-center justify-center bg-page px-4 py-10 sm:px-6 lg:px-8">
       <LoginForm />
     </div>
   );

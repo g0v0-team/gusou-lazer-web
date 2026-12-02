@@ -142,7 +142,7 @@ const ChannelItem: React.FC<ChannelItemProps> = ({ channel, isSelected, onClick 
 
       {unreadCount > 0 && (
         <span
-          className={`flex h-[18px] min-w-[18px] flex-shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none text-white ${badgeClass}`}
+          className={`flex h-[18px] min-w-[18px] flex-shrink-0 items-center justify-center rounded-full px-1 text-2xs font-bold leading-none text-white ${badgeClass}`}
           aria-label={t('messages.sidebar.unreadCount', { count: unreadCount })}
         >
           {unreadCount > 99 ? '99+' : unreadCount}

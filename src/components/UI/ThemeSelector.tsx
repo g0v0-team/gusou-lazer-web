@@ -82,7 +82,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
         return (
           <button
             onClick={handleToggle}
-            className={`w-full flex items-center px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:text-osu-pink transition-all duration-200 ${className}`}
+            className={`w-full flex items-center px-4 py-3 text-sm font-medium text-fg hover:bg-surface-2/50 hover:text-accent transition-all duration-200 ${className}`}
             aria-expanded={isOpen}
           >
             <CurrentMenuIcon size={16} className="mr-3" />
@@ -97,7 +97,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
         <div className={`px-2 py-1 ${className}`} onKeyDown={handleKeyDown}>
           <button
             onClick={handleToggle}
-            className="w-full flex items-center px-2 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-osu-pink transition-all duration-200"
+            className="w-full flex items-center px-2 py-2 text-xs font-medium text-fg-subtle hover:text-accent transition-all duration-200"
           >
             ← {t('common.back')}
           </button>
@@ -112,8 +112,8 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
                   onClick={() => handleThemeSelect(option.value)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg transition-all duration-200 ${
                     isSelected
-                      ? 'text-osu-pink bg-osu-pink/10'
-                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                      ? 'text-accent bg-accent-soft'
+                      : 'text-fg hover:bg-surface-2/50'
                   }`}
                   aria-current={isSelected ? 'true' : undefined}
                 >
@@ -138,11 +138,11 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
           whileTap={{ scale: 0.9 }}
           onClick={handleToggle}
           className={`
-          p-2 md:p-2.5 rounded-xl transition-all duration-200
+          p-2 md:p-2.5 rounded-lg transition-all duration-200
           ${
             isOpen
-              ? 'text-osu-pink bg-osu-pink/10'
-              : 'text-gray-600 dark:text-gray-300 hover:text-osu-pink hover:bg-gray-50 dark:hover:bg-gray-800/50'
+              ? 'text-accent bg-accent-soft'
+              : 'text-fg-muted hover:text-accent hover:bg-surface-2/50'
           }
         `}
           aria-label={t(`common.theme.${theme}`)}
@@ -176,8 +176,8 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="
-              absolute left-0 mt-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl
-              rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50
+              absolute left-0 mt-2 bg-elevated backdrop-blur-xl
+              rounded-lg shadow-xl border border-line
               py-2 z-50 overflow-hidden whitespace-nowrap
             "
               style={{
@@ -201,8 +201,8 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
                       transition-all duration-200 group
                       ${
                         isSelected
-                          ? 'text-osu-pink bg-osu-pink/10'
-                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:text-osu-pink'
+                          ? 'text-accent bg-accent-soft'
+                          : 'text-fg hover:bg-surface-2/50 hover:text-accent'
                       }
                     `}
                       role="option"
@@ -218,7 +218,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
               </div>
 
               {/* 装饰性渐变 */}
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-osu-pink/5 via-transparent to-osu-blue/5 pointer-events-none" />
+              <div className="absolute inset-0 rounded-lg bg-accent-soft pointer-events-none" />
             </motion.div>
           )}
         </AnimatePresence>

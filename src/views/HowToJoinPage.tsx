@@ -12,6 +12,7 @@ import {
 } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import CustomSelect from '@/components/UI/CustomSelect';
+import { PageShell, PageHeader } from '@/components/primitives';
 
 type ClientPlatform = 'windows' | 'linux' | 'macos' | 'android' | 'ios';
 type DesktopPlatform = Extract<ClientPlatform, 'windows' | 'linux' | 'macos'>;
@@ -123,25 +124,25 @@ const CodeSnippet: React.FC<{ text: string; label: string }> = ({ text, label })
 
   return (
     <div className="flex w-full max-w-md flex-col gap-1">
-      <span className="ml-1 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <span className="ml-1 text-xs font-semibold uppercase tracking-wider text-fg-subtle">
         {label}
       </span>
       <div
         onClick={handleCopy}
-        className={`group relative flex cursor-pointer items-center justify-between rounded-xl border p-3 transition-all duration-200 active:scale-[0.98] ${
+        className={`group relative flex cursor-pointer items-center justify-between rounded-lg border p-3 transition-all duration-200 active:scale-[0.98] ${
           copied
             ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
-            : 'border-gray-200 bg-gray-100 hover:border-osu-pink hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800'
+            : 'border-line bg-surface-2 hover:border-accent hover:bg-surface-3'
         }`}
       >
-        <code className="select-all truncate pr-12 font-mono text-sm text-gray-800 dark:text-gray-200 sm:text-base">
+        <code className="select-all truncate pr-12 font-mono text-sm text-fg sm:text-base">
           {text}
         </code>
         <div
           className={`absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 transition-all duration-200 ${
             copied
               ? 'bg-green-500 text-white'
-              : 'bg-gray-200 text-gray-500 group-hover:bg-osu-pink group-hover:text-white dark:bg-gray-700'
+              : 'bg-surface-3 text-fg-subtle group-hover:bg-accent-solid group-hover:text-white'
           }`}
         >
           {copied ? <FaCheck className="h-4 w-4" /> : <FaCopy className="h-4 w-4" />}
@@ -167,10 +168,10 @@ const StepItem: React.FC<{ number: number; children: React.ReactNode }> = ({
 }) => (
   <div className="flex gap-4 sm:gap-6">
     <div className="flex flex-shrink-0 flex-col items-center">
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-osu-pink text-lg font-bold text-white sm:h-10 sm:w-10">
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-solid text-lg font-bold text-white sm:h-10 sm:w-10">
         {number}
       </div>
-      <div className="my-2 min-h-[2rem] w-0.5 flex-1 bg-gray-200 dark:bg-gray-700"></div>
+      <div className="my-2 min-h-[2rem] w-0.5 flex-1 bg-surface-3"></div>
     </div>
     <div className="flex-1 pb-8">{children}</div>
   </div>
@@ -230,32 +231,24 @@ const HowToJoinPage: React.FC = () => {
   const clientDownloadUrl = getClientDownloadUrl(clientAssetName, releaseChannel);
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-primary)' }}>
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div className="mb-6 sm:mb-8">
-          <h1 className="mb-2 text-3xl font-bold text-gray-900 dark:text-white sm:text-4xl">
-            {t('howToJoin.title')}
-          </h1>
-          <p className="text-base text-gray-600 dark:text-gray-400 sm:text-lg">
-            {t('howToJoin.subtitle')}
-          </p>
-        </div>
+    <PageShell width="default">
+      <PageHeader title={t('howToJoin.title')} description={t('howToJoin.subtitle')} />
 
-        <section className="relative mb-6 overflow-hidden rounded-xl border-card bg-card shadow-sm">
-          <div className="absolute right-0 top-0 rounded-bl-xl bg-osu-pink px-4 py-1.5 text-xs font-bold text-white">
+        <section className="relative mb-6 overflow-hidden rounded-lg border border-line bg-surface">
+          <div className="absolute right-0 top-0 rounded-bl-lg bg-accent-solid px-4 py-1.5 text-xs font-bold text-white">
             {t('howToJoin.method1.recommended')}
           </div>
 
           <div className="p-6">
             <div className="mb-6 flex items-center gap-4">
-              <div className="rounded-xl bg-osu-pink/10 p-3">
-                <FaGamepad className="h-7 w-7 text-osu-pink" />
+              <div className="rounded-lg bg-accent-soft p-3">
+                <FaGamepad className="h-7 w-7 text-accent" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">
+                <h2 className="text-xl font-bold text-fg sm:text-2xl">
                   {t('howToJoin.method1.title')}
                 </h2>
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-sm text-fg-subtle">
                   {t('howToJoin.method1.description')}
                 </p>
               </div>
@@ -263,12 +256,12 @@ const HowToJoinPage: React.FC = () => {
 
             <div className="mt-8">
               <StepItem number={1}>
-                <h3 className="mb-4 text-xl font-bold text-gray-900 dark:text-white">
+                <h3 className="mb-4 text-xl font-bold text-fg">
                   {t('howToJoin.method1.steps.step1.title')}
                 </h3>
 
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_8rem]">
-                  <div className="rounded-xl border border-default bg-card p-4 sm:p-5">
+                  <div className="rounded-lg border border-default bg-card p-4 sm:p-5">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <label className="block">
                         <span className="text-sm font-semibold text-text-primary">
@@ -297,7 +290,7 @@ const HowToJoinPage: React.FC = () => {
                       )}
                     </div>
 
-                    <label className="mt-4 flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-default px-3 py-3 transition hover:border-osu-pink/60">
+                    <label className="mt-4 flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-default px-3 py-3 transition hover:border-accent/60">
                       <span className="block text-sm font-semibold text-text-primary">
                         {t('howToJoin.method1.steps.step1.useUnstable')}
                       </span>
@@ -309,7 +302,7 @@ const HowToJoinPage: React.FC = () => {
                           onChange={(event) => setIsUnstable(event.target.checked)}
                           className="peer sr-only"
                         />
-                        <span className="h-6 w-11 rounded-full bg-gray-300 transition-colors after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform after:content-[''] peer-checked:bg-osu-pink peer-checked:after:translate-x-5 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-osu-pink/50 dark:bg-gray-700"></span>
+                        <span className="h-6 w-11 rounded-full bg-surface-3 transition-colors after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform after:content-[''] peer-checked:bg-accent-solid peer-checked:after:translate-x-5 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-accent/50"></span>
                       </span>
                     </label>
 
@@ -317,7 +310,7 @@ const HowToJoinPage: React.FC = () => {
                       <a
                         href={clientDownloadUrl}
                         download
-                        className="inline-flex items-center justify-center gap-3 rounded-xl bg-osu-pink px-8 py-4 font-bold text-white shadow-lg shadow-osu-pink/20 transition-all duration-200 hover:scale-[1.02] hover:bg-osu-pink/90 hover:shadow-xl hover:shadow-osu-pink/30 active:scale-95"
+                        className="inline-flex items-center justify-center gap-3 rounded-lg bg-accent-solid px-8 py-4 font-bold text-white shadow-lg transition-all duration-200 hover:scale-[1.02] hover:bg-accent-solid-hover hover:shadow-xl active:scale-95"
                       >
                         <FaDownload className="h-5 w-5" />
                         <span>{t('howToJoin.method1.steps.step1.downloadClient')}</span>
@@ -337,7 +330,7 @@ const HowToJoinPage: React.FC = () => {
 
               <StepItem number={2}>
                 <div className="flex items-start">
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                  <h3 className="text-xl font-bold text-fg">
                     {t('howToJoin.method1.steps.step2.title')}
                   </h3>
                   <div className="ml-1 hidden flex-shrink-0 sm:block">
@@ -349,17 +342,17 @@ const HowToJoinPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="mb-6 overflow-hidden rounded-xl border-card bg-card">
+        <section className="mb-6 overflow-hidden rounded-lg border border-line bg-surface">
           <div className="p-6">
             <div className="mb-6 flex items-center gap-4">
-              <div className="rounded-xl bg-blue-500/10 p-3">
+              <div className="rounded-lg bg-blue-500/10 p-3">
                 <FaGamepad className="h-7 w-7 text-blue-500" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">
+                <h2 className="text-xl font-bold text-fg sm:text-2xl">
                   {t('howToJoin.method2.title')}
                 </h2>
-                <div className="mt-2 flex flex-wrap gap-3 text-sm text-gray-500 dark:text-gray-400">
+                <div className="mt-2 flex flex-wrap gap-3 text-sm text-fg-subtle">
                   <span className="flex items-center gap-1">
                     <FaWindows /> Windows
                   </span>
@@ -398,10 +391,10 @@ const HowToJoinPage: React.FC = () => {
               <StepItem number={1}>
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                    <h3 className="text-lg font-bold text-fg">
                       {t('howToJoin.method2.steps.step1.title')}
                     </h3>
-                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    <p className="mt-1 text-sm text-fg-subtle">
                       Download the latest injector release.
                     </p>
                   </div>
@@ -409,25 +402,25 @@ const HowToJoinPage: React.FC = () => {
                     href="https://github.com/MingxuanGame/LazerAuthlibInjection/releases/latest"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-xl bg-gray-100 px-6 py-3 font-medium text-gray-900 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface-2 px-6 py-3 font-medium text-fg transition-colors hover:bg-surface-3"
                   >
-                    <FaDownload className="mr-2" />
+                    <FaDownload />
                     {t('howToJoin.method2.steps.step1.download')}
                   </a>
                 </div>
               </StepItem>
 
               <StepItem number={2}>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                <h3 className="text-lg font-bold text-fg">
                   {t('howToJoin.method2.steps.step2.description')}
                 </h3>
               </StepItem>
 
               <StepItem number={3}>
-                <h3 className="mb-3 text-lg font-bold text-gray-900 dark:text-white">
+                <h3 className="mb-3 text-lg font-bold text-fg">
                   {t('howToJoin.method2.steps.step3.description')}
                 </h3>
-                <div className="grid gap-4 rounded-xl border border-gray-200 bg-gray-50 p-5 dark:border-gray-700 dark:bg-gray-800/50">
+                <div className="grid gap-4 rounded-lg border border-line bg-surface-2 p-5">
                   <CodeSnippet
                     label={t('howToJoin.method2.steps.step3.apiUrl')}
                     text="https://lazer-api.g0v0.top"
@@ -440,7 +433,7 @@ const HowToJoinPage: React.FC = () => {
               </StepItem>
 
               <StepItem number={4}>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                <h3 className="text-lg font-bold text-fg">
                   {t('howToJoin.method2.steps.step4.description')}
                 </h3>
               </StepItem>
@@ -451,14 +444,13 @@ const HowToJoinPage: React.FC = () => {
         <div className="mt-8 flex justify-center">
           <button
             onClick={() => window.history.back()}
-            className="group flex items-center gap-2 rounded-lg border-card bg-card px-6 py-3 font-medium text-gray-900 transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700"
+            className="group flex items-center gap-2 rounded-lg border border-line bg-surface px-6 py-3 font-medium text-fg transition-colors hover:bg-surface-2"
           >
-            <FaChevronLeft className="text-osu-pink transition-transform group-hover:-translate-x-1" />
+            <FaChevronLeft className="text-accent transition-transform group-hover:-translate-x-1" />
             {t('common.backToPrevious')}
           </button>
         </div>
-      </div>
-    </div>
+    </PageShell>
   );
 };
 

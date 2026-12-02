@@ -87,10 +87,10 @@ const NavItem = memo<{ item: NavItem }>(({ item }) => {
     >
       <Link
         to={item.path}
-        className={`relative flex items-center rounded-xl font-medium text-sm transition-all duration-200 group ${
+        className={`relative flex items-center rounded-md font-medium text-sm transition-all duration-200 group ${
           isActive
-            ? 'text-white bg-osu-pink shadow-lg shadow-osu-pink/25'
-            : 'text-gray-600 dark:text-gray-300 hover:text-osu-pink dark:hover:text-osu-pink hover:bg-gray-50 dark:hover:bg-gray-800/50'
+            ? 'bg-accent-solid text-accent-fg'
+            : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
         }`}
         style={{
           paddingLeft: '12px',
@@ -153,7 +153,7 @@ const NavItem = memo<{ item: NavItem }>(({ item }) => {
         {/* 悬停效果背景 */}
         {!isActive && (
           <motion.div
-            className="absolute inset-0 rounded-xl bg-osu-pink/10"
+            className="absolute inset-0 rounded-md bg-accent-soft"
             animate={{ opacity: isHovered ? 1 : 0 }}
             transition={{ duration: 0.2 }}
           />
@@ -214,7 +214,7 @@ const LanguageMenuSection = memo<{
     return (
       <button
         onClick={() => setShowLanguages(true)}
-        className="w-full flex items-center px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:text-osu-pink transition-all duration-200"
+        className="w-full flex items-center px-4 py-3 text-sm font-medium text-fg-muted hover:bg-surface-2 hover:text-fg transition-all duration-200"
       >
         <FiGlobe size={16} className="mr-3" />
         <span>
@@ -228,7 +228,7 @@ const LanguageMenuSection = memo<{
     <div className="px-2 py-1">
       <button
         onClick={() => setShowLanguages(false)}
-        className="w-full flex items-center px-2 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-osu-pink transition-all duration-200"
+        className="w-full flex items-center px-2 py-2 text-xs font-medium text-fg-subtle hover:text-fg transition-all duration-200"
       >
         ← {t('common.back')}
       </button>
@@ -241,8 +241,8 @@ const LanguageMenuSection = memo<{
               onClick={() => handleLanguageSelect(lang.code)}
               className={`w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg transition-all duration-200 ${
                 isActive
-                  ? 'text-osu-pink bg-osu-pink/10'
-                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                  ? 'bg-accent-soft text-accent'
+                  : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
               }`}
             >
               <div className="flex items-center">
@@ -318,10 +318,10 @@ const MobileMenuDropdown = memo<{
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={handleToggle}
-        className={`p-2.5 rounded-xl transition-all duration-200 ${
+        className={`p-2.5 rounded-md transition-all duration-200 ${
           isOpen
-            ? 'text-osu-pink bg-osu-pink/10'
-            : 'text-gray-600 dark:text-gray-300 hover:text-osu-pink hover:bg-gray-50 dark:hover:bg-gray-800/50'
+            ? 'bg-accent-soft text-accent'
+            : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
         }`}
         aria-label="Toggle menu"
       >
@@ -353,7 +353,7 @@ const MobileMenuDropdown = memo<{
               duration: 0.15,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="absolute right-0 mt-6 w-48 backdrop-blur-xl rounded-2xl shadow-xl py-2 z-50 overflow-hidden"
+            className="absolute right-0 mt-6 w-48 backdrop-blur-xl rounded-lg shadow-xl py-2 z-50 overflow-hidden"
             style={{
               background: 'var(--float-panel-bg)',
               border: '1px solid var(--border-color)',
@@ -379,8 +379,8 @@ const MobileMenuDropdown = memo<{
                     onClick={handleClose}
                     className={`flex items-center px-4 py-3 text-sm font-medium transition-all duration-200 ${
                       isActive
-                        ? 'text-osu-pink bg-osu-pink/10'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:text-osu-pink'
+                        ? 'bg-accent-soft text-accent'
+                        : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
                     }`}
                   >
                     {IconComponent && <IconComponent size={16} className="mr-3" />}
@@ -392,14 +392,14 @@ const MobileMenuDropdown = memo<{
               {/* 设置按钮 - 仅在已登录时显示 */}
               {isAuthenticated && (
                 <>
-                  <div className="border-t border-gray-200/50 dark:border-gray-700/50 my-1" />
+                  <div className="border-t border-line my-1" />
                   <Link
                     to="/settings"
                     onClick={handleClose}
                     className={`flex items-center px-4 py-3 text-sm font-medium transition-all duration-200 ${
                       location.pathname === '/settings'
-                        ? 'text-osu-pink bg-osu-pink/10'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:text-osu-pink'
+                        ? 'bg-accent-soft text-accent'
+                        : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
                     }`}
                   >
                     <FiSettings size={16} className="mr-3" />
@@ -409,7 +409,7 @@ const MobileMenuDropdown = memo<{
               )}
 
               {/* 功能选项 */}
-              <div className="border-t border-gray-200/50 dark:border-gray-700/50 my-1" />
+              <div className="border-t border-line my-1" />
 
               {/* 通知 - 仅已登录时显示；消息中心已改为 overlay，不再跳转路由 */}
               {isAuthenticated && (
@@ -419,14 +419,14 @@ const MobileMenuDropdown = memo<{
                     handleClose();
                     openMessageCenter();
                   }}
-                  className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:text-osu-pink transition-all duration-200"
+                  className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium text-fg-muted hover:bg-surface-2 hover:text-fg transition-all duration-200"
                 >
                   <div className="flex items-center">
                     <FiBell size={16} className="mr-3" />
                     <span>{t('nav.messages')}</span>
                   </div>
                   {unreadCount.total > 0 && (
-                    <span className="bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
+                    <span className="bg-danger text-accent-fg text-2xs leading-none rounded-full h-[18px] min-w-[18px] px-1 flex items-center justify-center font-semibold tabular">
                       {unreadCount.total > 9 ? '9+' : unreadCount.total}
                     </span>
                   )}
@@ -442,7 +442,7 @@ const MobileMenuDropdown = memo<{
               {/* 登出按钮 - 仅已登录时显示 */}
               {isAuthenticated && (
                 <>
-                  <div className="border-t border-gray-200/50 dark:border-gray-700/50 my-1" />
+                  <div className="border-t border-line my-1" />
                   <button
                     onClick={() => {
                       onLogout();
@@ -458,7 +458,7 @@ const MobileMenuDropdown = memo<{
             </div>
 
             {/* 装饰性渐变 */}
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-osu-pink/5 via-transparent to-osu-blue/5 pointer-events-none" />
+            <div className="absolute inset-0 rounded-lg bg-accent-soft pointer-events-none" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -562,13 +562,13 @@ const Navbar: React.FC = () => {
                         className="w-8 h-8 lg:w-9 lg:h-9 object-contain"
                       />
                       <motion.div
-                        className="absolute inset-0 bg-osu-pink rounded-lg"
+                        className="absolute inset-0 rounded-lg bg-accent-solid"
                         initial={{ opacity: 0 }}
                         whileHover={{ opacity: 0.2 }}
                         transition={{ duration: 0.2 }}
                       />
                     </div>
-                    <span className="text-lg lg:text-xl font-bold text-osu-pink">
+                    <span className="text-lg lg:text-xl font-bold text-accent">
                       {t('common.brandName')}
                     </span>
                   </Link>
@@ -599,18 +599,18 @@ const Navbar: React.FC = () => {
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                     className={`
-                      relative p-2 md:p-2.5 rounded-xl transition-all duration-200 group
+                      relative p-2 md:p-2.5 rounded-md transition-all duration-200 group
                       ${
                         isFullyConnected
-                          ? 'text-gray-600 dark:text-gray-300 hover:text-osu-pink hover:bg-gray-50 dark:hover:bg-gray-800/50'
-                          : 'text-gray-400 dark:text-gray-500'
+                          ? 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+                          : 'text-fg-subtle'
                       }
                     `}
                   >
                     <FiBell size={18} />
                     {unreadCount.total > 0 && (
                       <motion.div
-                        className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium"
+                        className="absolute -top-1 -right-1 bg-danger text-accent-fg text-2xs leading-none rounded-full h-[18px] min-w-[18px] px-1 flex items-center justify-center font-semibold tabular"
                         animate={{ scale: [1, 1.1, 1] }}
                         transition={{ duration: 2, repeat: Infinity }}
                       >
@@ -632,7 +632,7 @@ const Navbar: React.FC = () => {
                       <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                         <Link
                           to="/login"
-                          className="px-3 md:px-4 lg:px-5 py-2 md:py-2.5 text-xs md:text-sm font-medium text-osu-blue hover:text-osu-blue/80 border border-osu-blue/30 hover:border-osu-blue/50 rounded-xl hover:bg-osu-blue/5 transition-all duration-200"
+                          className="px-3 md:px-4 lg:px-5 py-2 md:py-2.5 text-xs md:text-sm font-medium rounded-lg border border-line text-fg hover:bg-surface-2 transition-all duration-200"
                         >
                           {t('nav.login')}
                         </Link>
@@ -640,7 +640,7 @@ const Navbar: React.FC = () => {
                       <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                         <Link
                           to="/register"
-                          className="px-3 md:px-4 lg:px-5 py-2 md:py-2.5 text-xs md:text-sm font-medium text-white bg-osu-pink hover:bg-osu-pink/90 rounded-xl shadow-lg shadow-osu-pink/25 hover:shadow-osu-pink/35 transition-all duration-200"
+                          className="px-3 md:px-4 lg:px-5 py-2 md:py-2.5 text-xs md:text-sm font-medium rounded-lg bg-accent-solid text-accent-fg hover:bg-accent-solid-hover transition-all duration-200"
                         >
                           {t('nav.register')}
                         </Link>
@@ -673,13 +673,13 @@ const Navbar: React.FC = () => {
                   className="w-8 h-8 object-contain"
                 />
                 <motion.div
-                  className="absolute inset-0 bg-osu-pink rounded-lg"
+                  className="absolute inset-0 rounded-lg bg-accent-solid"
                   initial={{ opacity: 0 }}
                   whileHover={{ opacity: 0.2 }}
                   transition={{ duration: 0.2 }}
                 />
               </div>
-              <span className="text-lg font-bold text-osu-pink">{t('common.brandName')}</span>
+              <span className="text-lg font-bold text-accent">{t('common.brandName')}</span>
             </Link>
           </motion.div>
 
@@ -692,7 +692,7 @@ const Navbar: React.FC = () => {
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Link
                     to={`/users/${user.id}`}
-                    className="flex items-center p-1.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all duration-200"
+                    className="flex items-center p-1.5 rounded-md hover:bg-surface-2 transition-all duration-200"
                   >
                     <Avatar
                       userId={user.id}
@@ -708,7 +708,7 @@ const Navbar: React.FC = () => {
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Link
                     to="/login"
-                    className="px-4 py-2 text-sm font-medium text-osu-pink hover:text-osu-pink/80 bg-osu-pink/10 hover:bg-osu-pink/15 rounded-xl transition-all duration-200"
+                    className="px-4 py-2 text-sm font-medium text-accent bg-accent-soft hover:bg-accent-soft-strong rounded-md transition-all duration-200"
                   >
                     {t('nav.login')}
                   </Link>

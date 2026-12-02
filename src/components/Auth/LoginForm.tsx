@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Turnstile } from '@marsidev/react-turnstile';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { useAuth } from '../../hooks/useAuth';
-import LoadingSpinner from '../UI/LoadingSpinner';
+import { Button, Input } from '../primitives';
 import type { LoginForm as LoginFormType } from '../../types';
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA'; // Test key by default
@@ -58,34 +58,31 @@ const LoginForm: React.FC = () => {
   }, []);
 
   return (
-    <div className="max-w-md w-full space-y-3">
+    <div className="w-full max-w-md space-y-3">
       <div className="text-center">
-        <div className="w-12 h-12 mx-auto flex items-center justify-center mb-2">
-          <img src="/logo.png" alt={t('common.brandAlt')} className="w-12 h-12 object-contain" />
+        <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center">
+          <img src="/logo.png" alt={t('common.brandAlt')} className="h-12 w-12 object-contain" />
         </div>
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t('auth.login.title')}</h2>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{t('auth.login.subtitle')}</p>
+        <h1 className="text-xl font-semibold text-fg">{t('auth.login.title')}</h1>
+        <p className="mt-1 text-sm text-fg-muted">{t('auth.login.subtitle')}</p>
       </div>
 
-      <div className="sm:bg-white sm:dark:bg-gray-800 sm:py-4 sm:px-6 sm:shadow-sm sm:rounded-lg sm:border sm:border-gray-200 sm:dark:border-gray-700 py-2">
+      <div className="rounded-lg border border-line bg-surface px-4 py-4 sm:px-6 sm:py-5">
         <form className="space-y-3" onSubmit={handleSubmit}>
           <div>
-            <label
-              htmlFor="username"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-            >
+            <label htmlFor="username" className="mb-1 block text-sm font-medium text-fg">
               {t('auth.login.usernameOrEmail')}
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FiUser className="h-5 w-5 text-gray-400" />
+              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                <FiUser className="h-[18px] w-[18px] text-fg-subtle" />
               </div>
-              <input
+              <Input
                 id="username"
                 name="username"
                 type="text"
                 required
-                className="w-full px-3 py-2 pl-10 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-osu-pink focus:border-transparent"
+                className="pl-10"
                 placeholder={t('auth.login.usernameOrEmailPlaceholder')}
                 value={formData.username}
                 onChange={handleInputChange}
@@ -95,30 +92,27 @@ const LoginForm: React.FC = () => {
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
+            <div className="mb-1 flex items-center justify-between">
+              <label htmlFor="password" className="block text-sm font-medium text-fg">
                 {t('auth.login.password')}
               </label>
               <Link
                 to="/password-reset"
-                className="text-xs font-medium text-osu-pink hover:text-osu-pink/80 dark:text-osu-pink dark:hover:text-osu-pink/80"
+                className="text-xs font-medium text-accent hover:text-accent-hover"
               >
                 {t('auth.login.forgotPassword')}
               </Link>
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FiLock className="h-5 w-5 text-gray-400" />
+              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                <FiLock className="h-[18px] w-[18px] text-fg-subtle" />
               </div>
-              <input
+              <Input
                 id="password"
                 name="password"
                 type={showPassword ? 'text' : 'password'}
                 required
-                className="w-full px-3 py-2 pl-10 pr-10 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-osu-pink focus:border-transparent"
+                className="pl-10 pr-10"
                 placeholder={t('auth.login.passwordPlaceholder')}
                 value={formData.password}
                 onChange={handleInputChange}
@@ -126,27 +120,28 @@ const LoginForm: React.FC = () => {
               />
               <button
                 type="button"
-                className="absolute inset-y-0 right-0 pr-3 flex items-center hover:text-gray-600 dark:hover:text-gray-300"
+                aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-fg-subtle hover:text-fg"
                 onClick={() => setShowPassword(!showPassword)}
               >
                 {showPassword ? (
-                  <FiEyeOff className="h-5 w-5 text-gray-400" />
+                  <FiEyeOff className="h-[18px] w-[18px]" />
                 ) : (
-                  <FiEye className="h-5 w-5 text-gray-400" />
+                  <FiEye className="h-[18px] w-[18px]" />
                 )}
               </button>
             </div>
           </div>
 
-          <div>
-            <button
-              type="submit"
-              disabled={isLoading || !formData.username || !formData.password || !turnstileToken}
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-osu-pink hover:bg-osu-pink/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-osu-pink disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
-            >
-              {isLoading ? <LoadingSpinner size="sm" /> : t('auth.login.submit')}
-            </button>
-          </div>
+          <Button
+            type="submit"
+            variant="primary"
+            fullWidth
+            loading={isLoading}
+            disabled={!formData.username || !formData.password || !turnstileToken}
+          >
+            {t('auth.login.submit')}
+          </Button>
 
           <div className="flex justify-center">
             <Turnstile
@@ -163,12 +158,9 @@ const LoginForm: React.FC = () => {
           </div>
 
           <div className="text-center">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-fg-muted">
               {t('auth.login.noAccount')}{' '}
-              <Link
-                to="/register"
-                className="font-medium text-osu-pink hover:text-osu-pink/80 dark:text-osu-pink dark:hover:text-osu-pink/80"
-              >
+              <Link to="/register" className="font-medium text-accent hover:text-accent-hover">
                 {t('auth.login.registerNow')}
               </Link>
             </p>
@@ -177,7 +169,7 @@ const LoginForm: React.FC = () => {
       </div>
 
       <div className="text-center">
-        <p className="text-xs text-gray-500 dark:text-gray-400">{t('common.authAgreement')}</p>
+        <p className="text-xs text-fg-subtle">{t('common.authAgreement')}</p>
       </div>
     </div>
   );

@@ -226,43 +226,43 @@ const PasswordResetPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="h-screen bg-gray-50 dark:bg-gray-900 flex justify-center px-4 sm:px-6 lg:px-8 overflow-auto pt-8 sm:pt-12 lg:pt-0 lg:items-center">
-      <div className="max-w-md w-full space-y-3 pb-4 lg:pb-0">
+    <div className="flex min-h-[calc(100vh-var(--h-nav))] items-center justify-center bg-page px-4 py-10 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-3 pb-4 lg:pb-0">
         <div className="text-center">
           <div className="w-12 h-12 mx-auto flex items-center justify-center mb-2">
             <img src="/lazer.ico" alt={t('common.brandAlt')} className="w-12 h-12 object-contain" />
           </div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+          <h2 className="text-xl font-bold text-fg">
             {t('auth.passwordReset.title')}
           </h2>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <p className="mt-1 text-sm text-fg-muted">
             {step === 'request'
               ? t('auth.passwordReset.subtitle')
               : t('auth.passwordReset.codeExpiry')}
           </p>
         </div>
 
-        <div className="sm:bg-white sm:dark:bg-gray-800 sm:py-4 sm:px-6 sm:shadow-sm sm:rounded-lg sm:border sm:border-gray-200 sm:dark:border-gray-700 py-2">
+        <div className="sm:bg-white sm:dark:bg-gray-800 sm:py-4 sm:px-6 sm:shadow-sm sm:rounded-lg sm:border sm:border-line sm:dark:border-gray-700 py-2">
           {step === 'request' ? (
             <form className="space-y-3" onSubmit={handleRequestCode}>
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  className="block text-sm font-medium text-fg mb-1"
                 >
                   {t('auth.passwordReset.email')}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <FiMail className="h-5 w-5 text-gray-400" />
+                    <FiMail className="h-5 w-5 text-fg-subtle" />
                   </div>
                   <input
                     id="email"
                     name="email"
                     type="email"
                     required
-                    className={`w-full px-3 py-2 pl-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-osu-pink focus:border-transparent ${
-                      errors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                    className={`w-full px-3 py-2 pl-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent ${
+                      errors.email ? 'border-red-500' : 'border-line'
                     }`}
                     placeholder={t('auth.passwordReset.emailPlaceholder')}
                     value={formData.email}
@@ -279,7 +279,7 @@ const PasswordResetPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading || !formData.email || !turnstileToken}
-                  className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-osu-pink hover:bg-osu-pink/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-osu-pink disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                  className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-accent-solid hover:bg-accent-solid-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
                 >
                   {isLoading ? <LoadingSpinner size="sm" /> : t('auth.passwordReset.sendCode')}
                 </button>
@@ -302,7 +302,7 @@ const PasswordResetPage: React.FC = () => {
               <div className="text-center">
                 <Link
                   to="/login"
-                  className="text-sm font-medium text-osu-pink hover:text-osu-pink/80 dark:text-osu-pink dark:hover:text-osu-pink/80 flex items-center justify-center gap-1"
+                  className="text-sm font-medium text-accent hover:text-accent/80 dark:text-accent dark:hover:text-accent/80 flex items-center justify-center gap-1"
                 >
                   <FiArrowLeft className="w-4 h-4" />
                   {t('auth.passwordReset.backToLogin')}
@@ -314,13 +314,13 @@ const PasswordResetPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="resetCode"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  className="block text-sm font-medium text-fg mb-1"
                 >
                   {t('auth.passwordReset.resetCode')}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <FiKey className="h-5 w-5 text-gray-400" />
+                    <FiKey className="h-5 w-5 text-fg-subtle" />
                   </div>
                   <input
                     id="resetCode"
@@ -328,8 +328,8 @@ const PasswordResetPage: React.FC = () => {
                     type="text"
                     required
                     maxLength={8}
-                    className={`w-full px-3 py-2 pl-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-osu-pink focus:border-transparent ${
-                      errors.resetCode ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                    className={`w-full px-3 py-2 pl-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent ${
+                      errors.resetCode ? 'border-red-500' : 'border-line'
                     }`}
                     placeholder={t('auth.passwordReset.resetCodePlaceholder')}
                     value={formData.resetCode}
@@ -341,12 +341,12 @@ const PasswordResetPage: React.FC = () => {
                   <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.resetCode}</p>
                 )}
                 <div className="mt-1 flex items-center justify-between">
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{formData.email}</p>
+                  <p className="text-xs text-fg-subtle">{formData.email}</p>
                   <button
                     type="button"
                     onClick={handleResendCode}
                     disabled={resendCountdown > 0 || isLoading}
-                    className="text-xs text-osu-pink hover:text-osu-pink/80 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="text-xs text-accent hover:text-accent/80 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {resendCountdown > 0
                       ? t('auth.passwordReset.resendAvailableIn', { seconds: resendCountdown })
@@ -358,21 +358,21 @@ const PasswordResetPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="newPassword"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  className="block text-sm font-medium text-fg mb-1"
                 >
                   {t('auth.passwordReset.newPassword')}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <FiLock className="h-5 w-5 text-gray-400" />
+                    <FiLock className="h-5 w-5 text-fg-subtle" />
                   </div>
                   <input
                     id="newPassword"
                     name="newPassword"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    className={`w-full px-3 py-2 pl-10 pr-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-osu-pink focus:border-transparent ${
-                      errors.newPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                    className={`w-full px-3 py-2 pl-10 pr-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent ${
+                      errors.newPassword ? 'border-red-500' : 'border-line'
                     }`}
                     placeholder={t('auth.passwordReset.newPasswordPlaceholder')}
                     value={formData.newPassword}
@@ -381,13 +381,13 @@ const PasswordResetPage: React.FC = () => {
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center hover:text-gray-600 dark:hover:text-gray-300"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center hover:text-fg-muted dark:hover:text-fg-subtle"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? (
-                      <FiEyeOff className="h-5 w-5 text-gray-400" />
+                      <FiEyeOff className="h-5 w-5 text-fg-subtle" />
                     ) : (
-                      <FiEye className="h-5 w-5 text-gray-400" />
+                      <FiEye className="h-5 w-5 text-fg-subtle" />
                     )}
                   </button>
                 </div>
@@ -401,23 +401,23 @@ const PasswordResetPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="confirmPassword"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  className="block text-sm font-medium text-fg mb-1"
                 >
                   {t('auth.passwordReset.confirmPassword')}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <FiLock className="h-5 w-5 text-gray-400" />
+                    <FiLock className="h-5 w-5 text-fg-subtle" />
                   </div>
                   <input
                     id="confirmPassword"
                     name="confirmPassword"
                     type={showConfirmPassword ? 'text' : 'password'}
                     required
-                    className={`w-full px-3 py-2 pl-10 pr-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-osu-pink focus:border-transparent ${
+                    className={`w-full px-3 py-2 pl-10 pr-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent ${
                       errors.confirmPassword
                         ? 'border-red-500'
-                        : 'border-gray-300 dark:border-gray-600'
+                        : 'border-line'
                     }`}
                     placeholder={t('auth.passwordReset.confirmPasswordPlaceholder')}
                     value={formData.confirmPassword}
@@ -426,13 +426,13 @@ const PasswordResetPage: React.FC = () => {
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center hover:text-gray-600 dark:hover:text-gray-300"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center hover:text-fg-muted dark:hover:text-fg-subtle"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   >
                     {showConfirmPassword ? (
-                      <FiEyeOff className="h-5 w-5 text-gray-400" />
+                      <FiEyeOff className="h-5 w-5 text-fg-subtle" />
                     ) : (
-                      <FiEye className="h-5 w-5 text-gray-400" />
+                      <FiEye className="h-5 w-5 text-fg-subtle" />
                     )}
                   </button>
                 </div>
@@ -453,7 +453,7 @@ const PasswordResetPage: React.FC = () => {
                     !formData.confirmPassword ||
                     !turnstileToken
                   }
-                  className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-osu-pink hover:bg-osu-pink/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-osu-pink disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                  className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-accent-solid hover:bg-accent-solid-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
                 >
                   {isLoading ? <LoadingSpinner size="sm" /> : t('auth.passwordReset.resetPassword')}
                 </button>
@@ -477,7 +477,7 @@ const PasswordResetPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStep('request')}
-                  className="text-sm font-medium text-osu-pink hover:text-osu-pink/80 dark:text-osu-pink dark:hover:text-osu-pink/80 flex items-center justify-center gap-1 mx-auto"
+                  className="text-sm font-medium text-accent hover:text-accent/80 dark:text-accent dark:hover:text-accent/80 flex items-center justify-center gap-1 mx-auto"
                 >
                   <FiArrowLeft className="w-4 h-4" />
                   {t('auth.passwordReset.backToLogin')}
@@ -488,7 +488,7 @@ const PasswordResetPage: React.FC = () => {
         </div>
 
         <div className="text-center">
-          <p className="text-xs text-gray-500 dark:text-gray-400">{t('common.authAgreement')}</p>
+          <p className="text-xs text-fg-subtle">{t('common.authAgreement')}</p>
         </div>
       </div>
     </div>
