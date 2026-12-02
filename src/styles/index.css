@@ -914,16 +914,14 @@ span.imagemap__link:hover {
   color: inherit;
 }
 
-/* BBCode 折叠框样式 */
-.bbcode-box,
-.bbcode-spoilerbox {
+/* BBCode 折叠框（bbcode-box）样式；spoilerbox 的样式统一由 styles/bbcode.css 提供 */
+.bbcode-box {
   border: 1px solid #ccc;
   border-radius: 4px;
   margin: 8px 0;
 }
 
-.bbcode-box summary,
-.bbcode-spoilerbox summary {
+.bbcode-box summary {
   background: #f5f5f5;
   padding: 8px;
   cursor: pointer;
@@ -931,25 +929,21 @@ span.imagemap__link:hover {
   border-radius: 4px 4px 0 0;
 }
 
-.bbcode-box[open] summary,
-.bbcode-spoilerbox[open] summary {
+.bbcode-box[open] summary {
   border-radius: 4px 4px 0 0;
 }
 
-.bbcode-box > div,
-.bbcode-spoilerbox > div {
+.bbcode-box > div {
   padding: 8px;
 }
 
 /* 深色主题下的BBCode样式调整 */
 @media (prefers-color-scheme: dark) {
-  .bbcode-box,
-  .bbcode-spoilerbox {
+  .bbcode-box {
     border-color: #666;
   }
 
-  .bbcode-box summary,
-  .bbcode-spoilerbox summary {
+  .bbcode-box summary {
     background: #333;
     color: #fff;
   }

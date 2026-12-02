@@ -10,73 +10,87 @@
   line-height: normal;
 }
 
-/* 折叠框样式 */
+/* 折叠框样式：参考引用块的左侧强调条，背景取半透明主题色 */
 .bbcode-spoilerbox {
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  margin: 8px 0;
-  background: #fff;
+  margin: 10px 0;
+  border-left: 3px solid var(--osu-pink, #5ca9e5);
+  border-radius: 6px;
+  background: var(--bg-accent-medium);
 }
 
-.bbcode-spoilerbox__link {
-  display: block;
-  padding: 8px 12px !important;
-  background: #f8f8f8 !important;
-  color: #333 !important;
-  text-decoration: none;
-  font-weight: 500;
-  border: none !important;
-  border-bottom: 1px solid #ddd !important;
-  transition: background-color 0.2s;
-  cursor: pointer;
-  text-align: left !important;
-  width: 100% !important;
+/* 同时兼容按钮结构和 <details>/<summary> 结构 */
+.bbcode-spoilerbox__link,
+.bbcode-spoilerbox > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 0 6px 6px 0;
+  background: transparent;
+  color: var(--text-primary, inherit);
   font-family: inherit;
   font-size: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.bbcode-spoilerbox__link:hover {
-  background: #f0f0f0 !important;
-  color: #333 !important;
+.bbcode-spoilerbox > summary {
+  list-style: none;
 }
 
-.bbcode-spoilerbox__link-icon::before {
-  content: '▶';
-  margin-right: 6px;
-  transition: transform 0.2s;
+.bbcode-spoilerbox > summary::-webkit-details-marker {
+  display: none;
 }
 
-.bbcode-spoilerbox__link[aria-expanded='true'] .bbcode-spoilerbox__link-icon::before {
-  transform: rotate(90deg);
+.bbcode-spoilerbox__link:hover,
+.bbcode-spoilerbox > summary:hover {
+  background: var(--bg-accent-light);
+}
+
+.bbcode-spoilerbox__link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--osu-pink, #5ca9e5);
+}
+
+/* chevron 由两条边框拼成，展开时顺时针旋转 90° 指向下方 */
+.bbcode-spoilerbox__link-icon::before,
+.bbcode-spoilerbox > summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--osu-pink, #5ca9e5);
+  border-bottom: 2px solid var(--osu-pink, #5ca9e5);
+  border-radius: 1px;
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+
+.bbcode-spoilerbox__link[aria-expanded='true'] .bbcode-spoilerbox__link-icon::before,
+.bbcode-spoilerbox[open] > summary::before {
+  transform: rotate(45deg);
 }
 
 .bbcode-spoilerbox__body {
-  padding: 12px;
   display: none;
+  /* 左侧内边距与标题文字对齐：12(padding) + 12(icon) + 8(gap) */
+  padding: 0 12px 12px 32px;
 }
 
 .bbcode-spoilerbox__body.is-visible {
   display: block;
 }
 
-/* 暗色主题支持 */
-@media (prefers-color-scheme: dark) {
-  .bbcode-spoilerbox {
-    border-color: #404040;
-    background: #1a1a1a;
-  }
-
-  .bbcode-spoilerbox__link {
-    background: #2a2a2a !important;
-    color: #e0e0e0 !important;
-    border-bottom-color: #404040 !important;
-  }
-
-  .bbcode-spoilerbox__link:hover {
-    background: #333 !important;
-    color: #fff !important;
-  }
-}
+/* 暗色主题由 --bg-accent-medium / --text-primary 自行适配，无需单独覆盖折叠框 */
 
 /* 标题样式，被 TailwindCSS 覆盖了需要重写 */
 .bbcode h2 {
@@ -175,22 +189,6 @@
 
 /* 深色主题适配 */
 @media (prefers-color-scheme: dark) {
-  .bbcode-spoilerbox {
-    border-color: #444;
-    background: #2a2a2a;
-  }
-
-  .bbcode-spoilerbox__link {
-    background: #3a3a3a;
-    color: #e0e0e0;
-    border-color: #444;
-  }
-
-  .bbcode-spoilerbox__link:hover {
-    background: #4a4a4a;
-    color: #e0e0e0;
-  }
-
   .bbcode blockquote {
     background: rgba(92, 169, 229, 0.2);
     border-left-color: #5ca9e5;
@@ -328,7 +326,7 @@
   }
 
   .bbcode-spoilerbox__body {
-    padding: 10px;
+    padding: 0 10px 10px 28px;
   }
 
   .bbcode blockquote {
@@ -348,7 +346,8 @@
 
 /* 打印样式 */
 @media print {
-  .bbcode-spoilerbox__link {
+  .bbcode-spoilerbox__link,
+  .bbcode-spoilerbox > summary::before {
     display: none;
   }
 
@@ -369,9 +368,10 @@
 }
 
 /* 可访问性增强 */
-.bbcode-spoilerbox__link:focus {
-  outline: 2px solid #5ca9e5;
-  outline-offset: 2px;
+.bbcode-spoilerbox__link:focus-visible,
+.bbcode-spoilerbox > summary:focus-visible {
+  outline: 2px solid var(--osu-pink, #5ca9e5);
+  outline-offset: -2px;
 }
 
 .spoiler:focus {
@@ -387,10 +387,11 @@
   }
 
   .bbcode-spoilerbox {
-    border-color: #000;
+    border-left-color: #000;
   }
 
-  .bbcode-spoilerbox__link {
-    border-bottom-color: #000;
+  .bbcode-spoilerbox__link,
+  .bbcode-spoilerbox > summary {
+    color: #000;
   }
 }
