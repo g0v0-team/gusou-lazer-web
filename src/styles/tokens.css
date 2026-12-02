@@ -1,0 +1,211 @@
+/* ============================================================================
+ * Design tokens · 三层结构
+ * ----------------------------------------------------------------------------
+ *  L1  primitive  : --n-*（单色相冷灰）/ --a-*（强调色阶）。只在这里出现原始色值。
+ *  L2  semantic   : --page / --surface / --line / --fg / --accent …
+ *                   组件只允许使用这一层。
+ *  L3  legacy     : 旧变量名（--card-bg、--text-muted…）保留并重指向 L2，
+ *                   使存量用法零改动即生效，避免"半新半旧"的过渡期。
+ *
+ *  约束：
+ *   · 中性色不得携带色相 —— --hue 不再参与任何表面/文本计算。
+ *   · 个人色只通过 --profile-color 表达，绝不写入品牌令牌。
+ *   · 强调色分两档：
+ *       --accent        文字/描边，浅色底 4.50 ✓AA
+ *       --accent-solid  实心底，取品牌本色 #5CA9E5（与改造前一致）
+ *     实心底上的白字为 2.54，属有意保留的品牌观感；若需 AA，
+ *     只需把 --fg-on-accent 改成深墨 #0f1c26（6.80）。
+ * ========================================================================= */
+
+:root {
+  /* ---------- L1 primitive · neutral（冷灰，单色相） ---------- */
+  --n-0: #ffffff;
+  --n-25: #fcfdfe;
+  --n-50: #f7f8fa;
+  --n-100: #eff2f6;
+  --n-150: #e7ebf1;
+  --n-200: #d6dde5;
+  --n-300: #c9d2dc;
+  --n-400: #9aa6b4;
+  --n-500: #6a7583;
+  --n-600: #5b6673;
+  --n-700: #414b57;
+  --n-800: #2b333c;
+  --n-900: #1a2027;
+  --n-950: #0f1419;
+
+  /* ---------- L1 primitive · accent（品牌单一色相，冷蓝） ---------- */
+  --brand: #5ca9e5; /* 品牌本色（与改造前 bg-osu-pink / .btn-primary 一致） */
+  --a-300: #8cc4e8;
+  --a-400: #6cb0e0;
+  --a-500: #4f9ad4;
+  --a-550: #2f7cb5; /* 白底 4.50，文字层最亮可用值 */
+  --a-600: #2a72a8; /* 文字层更深一档，白底 5.16 */
+  --a-700: #235f8d;
+
+  /* ---------- L2 semantic · 表面 ---------- */
+  --page: var(--n-50);
+  --surface: var(--n-0);
+  --surface-2: var(--n-100); /* 内嵌区/输入框/次级块 */
+  --surface-3: var(--n-150); /* hover / 选中块 */
+  --surface-elevated: var(--n-0); /* 浮层/下拉/弹窗 */
+  --surface-raised: var(--n-0); /* 轨道内的选中块（分段控件） */
+
+  /* ---------- L2 semantic · 线条 ---------- */
+  --line: var(--n-200);
+  --line-strong: var(--n-300);
+  --line-focus: var(--a-500);
+
+  /* ---------- L2 semantic · 文本 ---------- */
+  --fg: var(--n-900);
+  --fg-muted: var(--n-600); /* 5.84 / 白底 */
+  --fg-subtle: var(--n-500); /* 4.55 / 白底，仅用于次要元信息 */
+  --fg-on-accent: #ffffff;
+
+  /* ---------- L2 semantic · 强调 ---------- */
+  --accent: var(--a-550); /* 文字/描边：白底 4.50 ✓AA，且尽量贴近品牌色 */
+  --accent-hover: var(--a-600);
+  --accent-solid: var(--brand); /* 实心按钮底，与改造前完全一致 */
+  --accent-solid-hover: var(--a-500);
+  --accent-soft: color-mix(in srgb, var(--brand) 14%, transparent);
+  --accent-soft-strong: color-mix(in srgb, var(--brand) 24%, transparent);
+  --accent-ring: color-mix(in srgb, var(--brand) 45%, transparent);
+
+  /* ---------- L2 semantic · 状态 ---------- */
+  --success: #1f8a5b;
+  --warning: #b06a12;
+  --danger: #c03535;
+  --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
+
+  /* ---------- 尺度 ---------- */
+  --h-nav: 56px;
+  --w-wide: 1280px; /* 列表 / 数据表 */
+  --w-default: 1120px; /* 常规内容页 */
+  --w-narrow: 768px; /* 设置 / 长文 */
+  --w-prose: 448px; /* 认证 / 单列表单 */
+
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+
+  /* ---------- 个人色（唯一允许被 JS 覆写的令牌） ---------- */
+  --profile-color: #5ca9e5;
+  --profile-hue: 205; /* 由 JS 按个人色计算，供图表等需要色相的场景 */
+
+  /* ==========================================================================
+   * L3 legacy aliases —— 旧名重指，存量用法零改动
+   * ========================================================================*/
+  --page-bg: var(--page);
+  --bg-primary: var(--page);
+  --bg-secondary: var(--surface-2);
+  --card-bg: var(--surface);
+  --card-bg-hover: var(--surface-3);
+  --text-primary: var(--fg);
+  --text-secondary: var(--fg-muted);
+  --text-muted: var(--fg-subtle);
+  --border-color: var(--line);
+  --border-hover: var(--accent);
+  --btn-bg: var(--surface-2);
+  --btn-bg-hover: var(--surface-3);
+  --btn-bg-active: var(--surface-3);
+  --btn-plain-bg-hover: var(--surface-2);
+  --btn-plain-bg-active: var(--surface-3);
+  --bg-accent-light: var(--accent-soft);
+  --bg-accent-medium: var(--accent-soft-strong);
+  --float-panel-bg: var(--surface-elevated);
+  --navbar-bg: color-mix(in srgb, var(--surface) 88%, transparent);
+
+  /* 旧"品牌色"：曾经被写成用户个人色，这里收回为品牌强调色 */
+  --osu-pink: var(--accent-solid);
+  --hue: 244; /* 保留但不再参与中性色计算；仅 HueSlider 遗留引用 */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --h-nav: 64px;
+  }
+}
+
+.dark {
+  /* ---------- L1 primitive · neutral（深色专用阶） ---------- */
+  --n-0: #0d1117;
+  --n-25: #0f151c;
+  --n-50: #12181f;
+  --n-100: #151d26;
+  --n-150: #1a232d;
+  --n-200: #232d38;
+  --n-300: #33414f;
+  --n-400: #475463;
+  --n-500: #7d8894;
+  --n-600: #9aa6b4;
+  --n-700: #aab6c3;
+  --n-800: #c8d2dd;
+  --n-900: #e6edf3;
+  --n-950: #f2f6fa;
+
+  /* ---------- L2 semantic ---------- */
+  --page: #0d1117;
+  --surface: #12181f;
+  --surface-2: #151d26;
+  --surface-3: #1a232d;
+  --surface-elevated: #171f28;
+  --surface-raised: #202b36;
+
+  --line: #232d38; /* 1.35 vs surface */
+  --line-strong: #33414f; /* 1.71 */
+  --line-focus: var(--a-400);
+
+  --fg: #e6edf3; /* 15.1 */
+  --fg-muted: #9aa6b4; /* 7.2 */
+  --fg-subtle: #7d8894; /* 4.95 */
+
+  --accent: var(--a-400); /* 7.6 vs surface */
+  --accent-hover: var(--a-300);
+  --accent-solid: var(--brand);
+  --accent-solid-hover: var(--a-500);
+  --accent-soft: color-mix(in srgb, var(--brand) 18%, transparent);
+  --accent-soft-strong: color-mix(in srgb, var(--brand) 28%, transparent);
+  --accent-ring: color-mix(in srgb, var(--brand) 55%, transparent);
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --danger-soft: color-mix(in srgb, #f87171 14%, transparent);
+
+  --navbar-bg: color-mix(in srgb, var(--page) 85%, transparent);
+}
+
+/* ============================================================================
+ * 交互基础设施
+ * ========================================================================= */
+
+/* 焦点环：统一一处，避免每处自写 ring */
+:where(a, button, [role='button'], input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* 尊重系统降级偏好：所有装饰性动画退化为无 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 数字对齐：数据站的基础设施，供 .tabular 与组件复用 */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
