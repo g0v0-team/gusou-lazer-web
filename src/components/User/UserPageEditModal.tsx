@@ -206,9 +206,6 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
 
             {/* 底部操作区 */}
             <div className="flex flex-shrink-0 items-center justify-between gap-3 px-4 py-3 sm:px-6">
-              <span className="hidden text-[11px] text-text-muted xl:block">
-                {t('profile.userPage.saveShortcut')} · Esc {t('profile.userPage.cancel')}
-              </span>
               <div className="ml-auto flex w-full gap-2 sm:w-auto">
                 <button
                   type="button"

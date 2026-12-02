@@ -133,8 +133,6 @@ export const profilePage = {
       editPageTitle: 'Edit Personal Page',
       editPageSubtitle: 'Edit personal introduction for {{username}}',
       unsavedChanges: 'Unsaved changes',
-      cancelEditTooltip: 'Cancel editing (Esc)',
-      saveShortcut: 'Ctrl+S Save',
       supportsBBCode: 'Supports BBCode format',
       editCover: 'Edit cover',
       expandCover: 'Expand cover',

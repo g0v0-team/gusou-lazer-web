@@ -133,8 +133,6 @@ export const profilePage = {
       editPageTitle: '编辑个人页面',
       editPageSubtitle: '为 {{username}} 编辑个人介绍',
       unsavedChanges: '有未保存的更改',
-      cancelEditTooltip: '取消编辑 (Esc)',
-      saveShortcut: 'Ctrl+S 保存',
       supportsBBCode: '支持BBCode格式',
       editCover: '编辑封面',
       expandCover: '展开封面',
