@@ -6,6 +6,7 @@ import { useProfileColor } from '../../contexts/ProfileColorContext';
 import { FaEdit, FaUser } from 'react-icons/fa';
 import ContentContainer from '../UI/ContentContainer';
 import UserPageEditModal from './UserPageEditModal';
+import BBCodeRenderer from '../BBCode/BBCodeRenderer';
 import { parseBBCode } from '../../utils/bbcodeParser';
 
 interface UserPageDisplayProps {
@@ -23,6 +24,11 @@ const UserPageDisplay: React.FC<UserPageDisplayProps> = ({
   const { user: currentUser } = useAuth();
   const { profileColor } = useProfileColor();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  // 本地解析器依赖 document，只能在浏览器端解析，避免 SSR 阶段报错
+  const [parsedRawHtml, setParsedRawHtml] = useState('');
+  // 从用户对象中获取页面内容
+  const userPage = user.page;
+  const pageHtml = userPage?.html?.trim() ? userPage.html : parsedRawHtml;
 
   // 移除图片边框的样式优化
   useEffect(() => {
@@ -44,11 +50,19 @@ const UserPageDisplay: React.FC<UserPageDisplayProps> = ({
   // 检查是否可以编辑（仅自己的页面）
   const canEdit = currentUser?.id === user.id;
 
-  // 从用户对象中获取页面内容
-  const userPage = user.page;
   // 更健壮的内容检查：检查HTML或原始内容
   const hasContent =
     (userPage?.html && userPage.html.trim()) || (userPage?.raw && userPage.raw.trim());
+
+  // 服务端未返回 HTML 时，用本地解析器补一份
+  useEffect(() => {
+    const raw = userPage?.raw ?? '';
+    if (userPage?.html?.trim() || !raw.trim()) {
+      setParsedRawHtml('');
+      return;
+    }
+    setParsedRawHtml(parseBBCode(raw).html);
+  }, [userPage?.html, userPage?.raw]);
 
   const handleEditClick = () => {
     setIsEditModalOpen(true);
@@ -151,13 +165,9 @@ const UserPageDisplay: React.FC<UserPageDisplayProps> = ({
       {/* 内容 */}
       <ContentContainer maxHeight={300} className="user-page-content">
         <div className="prose prose-sm dark:prose-invert max-w-none">
-          {userPage.html ? (
-            <div dangerouslySetInnerHTML={{ __html: userPage.html }} />
-          ) : userPage.raw ? (
-            // 如果没有HTML但有原始内容，使用本地BBCode解析器
-            <div
-              dangerouslySetInnerHTML={{ __html: parseBBCode(String(userPage.raw || '')).html }}
-            />
+          {pageHtml ? (
+            // 走 BBCodeRenderer 以获得折叠框、剧透条等交互
+            <BBCodeRenderer html={pageHtml} />
           ) : (
             <div className="text-gray-500 dark:text-gray-400 italic">
               {t('profile.userPage.processing')}
