@@ -11,7 +11,6 @@ import {
   FiX,
   FiSettings,
   FiServer,
-  FiGlobe,
   FiCheck,
   FiLogOut,
 } from 'react-icons/fi';
@@ -23,9 +22,13 @@ import { useMessageCenter } from '../../contexts/useMessageCenter';
 import UserDropdown from '../UI/UserDropdown';
 import Avatar from '../UI/Avatar';
 import LanguageSelector from '../UI/LanguageSelector';
+import NavbarActivity from './NavbarActivity';
 import type { NavItem } from '../../types';
 import type { AppLanguages } from '../../i18n/resources';
+import { LANGUAGES, buildLanguagePath, resolveLanguage } from '../../i18n/languages';
+import UnreadCount from '../primitives/UnreadCount';
 import { createPageMetadata } from '../../utils/seo';
+import { Languages, ArrowLeft } from 'lucide-react';
 
 // 将 NavItem 组件提取并使用 memo 优化，防止不必要的重新渲染
 const NavItem = memo<{ item: NavItem }>(({ item }) => {
@@ -165,30 +168,6 @@ const NavItem = memo<{ item: NavItem }>(({ item }) => {
 
 NavItem.displayName = 'NavItem';
 
-// 语言配置接口
-interface LanguageConfig {
-  code: AppLanguages;
-  name: string;
-  nativeName: string;
-  flag: string;
-}
-
-// 支持的语言列表
-const SUPPORTED_LANGUAGES: LanguageConfig[] = [
-  {
-    code: 'zh',
-    name: 'Chinese',
-    nativeName: '中文',
-    flag: 'cn',
-  },
-  {
-    code: 'en',
-    name: 'English',
-    nativeName: 'English',
-    flag: 'us',
-  },
-];
-
 // 语言选择菜单部分
 const LanguageMenuSection = memo<{
   i18n: typeof import('i18next').default;
@@ -197,17 +176,16 @@ const LanguageMenuSection = memo<{
   const [showLanguages, setShowLanguages] = useState(false);
   const location = useLocation();
 
-  const currentLanguage =
-    SUPPORTED_LANGUAGES.find((lang) => lang.code === (i18n.resolvedLanguage ?? i18n.language)) ||
-    SUPPORTED_LANGUAGES[0];
+  const currentLanguage = resolveLanguage(i18n.resolvedLanguage ?? i18n.language);
 
   const handleLanguageSelect = (languageCode: AppLanguages) => {
     setShowLanguages(false);
     localStorage.setItem('app-language', languageCode);
     document.cookie = `app-language=${languageCode}; Path=/; Max-Age=31536000; SameSite=Lax`;
 
-    const pathname = location.pathname === '/' ? '' : location.pathname;
-    window.location.assign(`/${languageCode}${pathname}${location.search}${location.hash}`);
+    window.location.assign(
+      buildLanguagePath(languageCode, location.pathname, location.search, location.hash)
+    );
   };
 
   if (!showLanguages) {
@@ -216,7 +194,7 @@ const LanguageMenuSection = memo<{
         onClick={() => setShowLanguages(true)}
         className="w-full flex items-center px-4 py-3 text-sm font-medium text-fg-muted hover:bg-surface-2 hover:text-fg transition-all duration-200"
       >
-        <FiGlobe size={16} className="mr-3" />
+        <Languages size={16} className="mr-3" />
         <span>
           {t('common.language.label')}: {currentLanguage.nativeName}
         </span>
@@ -230,10 +208,10 @@ const LanguageMenuSection = memo<{
         onClick={() => setShowLanguages(false)}
         className="w-full flex items-center px-2 py-2 text-xs font-medium text-fg-subtle hover:text-fg transition-all duration-200"
       >
-        ← {t('common.back')}
+        <ArrowLeft className="w-3 h-3 mr-1" /> {t('common.back')}
       </button>
       <div className="mt-1">
-        {SUPPORTED_LANGUAGES.map((lang) => {
+        {LANGUAGES.map((lang) => {
           const isActive = lang.code === currentLanguage.code;
           return (
             <button
@@ -245,12 +223,8 @@ const LanguageMenuSection = memo<{
                   : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
               }`}
             >
-              <div className="flex items-center">
-                <img
-                  src={`/image/flag/${lang.flag}.svg`}
-                  alt={`${lang.name} flag`}
-                  className="w-5 h-4 rounded-sm object-cover mr-3"
-                />
+              <div className="flex items-center space-x-3">
+                <span className="font-mono font-medium">{lang.code.toUpperCase()}</span>
                 <span>{lang.nativeName}</span>
               </div>
               {isActive && <FiCheck size={16} />}
@@ -319,9 +293,7 @@ const MobileMenuDropdown = memo<{
         whileTap={{ scale: 0.9 }}
         onClick={handleToggle}
         className={`p-2.5 rounded-md transition-all duration-200 ${
-          isOpen
-            ? 'bg-accent-soft text-accent'
-            : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+          isOpen ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
         }`}
         aria-label="Toggle menu"
       >
@@ -417,7 +389,7 @@ const MobileMenuDropdown = memo<{
                   type="button"
                   onClick={() => {
                     handleClose();
-                    openMessageCenter();
+                    openMessageCenter('channels');
                   }}
                   className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium text-fg-muted hover:bg-surface-2 hover:text-fg transition-all duration-200"
                 >
@@ -426,9 +398,7 @@ const MobileMenuDropdown = memo<{
                     <span>{t('nav.messages')}</span>
                   </div>
                   {unreadCount.total > 0 && (
-                    <span className="bg-danger text-accent-fg text-2xs leading-none rounded-full h-[18px] min-w-[18px] px-1 flex items-center justify-center font-semibold tabular">
-                      {unreadCount.total > 9 ? '9+' : unreadCount.total}
-                    </span>
+                    <UnreadCount value={unreadCount.total} className="ml-auto" />
                   )}
                 </button>
               )}
@@ -533,7 +503,7 @@ const Navbar: React.FC = () => {
   return (
     <>
       {/* Desktop Navigation - Top */}
-      <nav className="hidden md:block fixed top-0 left-0 right-0 z-50 px-4 lg:px-6 pt-0">
+      <nav className="hidden md:block fixed top-0 left-0 right-0 z-nav px-4 lg:px-6 pt-0">
         <div
           className="max-w-7xl mx-auto backdrop-blur-xl shadow-lg rounded-b-2xl"
           style={{
@@ -589,35 +559,18 @@ const Navbar: React.FC = () => {
                 {/* Language Selector - only show when not authenticated */}
                 {!isLoading && !isAuthenticated && <LanguageSelector variant="desktop" />}
 
-                {/* Notification (if authenticated) */}
+                {/* 聊天 + 通知：一个按钮两半，各自带未读 */}
                 {!isLoading && isAuthenticated && (
-                  <motion.button
-                    type="button"
-                    onClick={() => openMessageCenter()}
-                    aria-label={t('nav.messages')}
-                    title={t('nav.messages')}
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    className={`
-                      relative p-2 md:p-2.5 rounded-md transition-all duration-200 group
-                      ${
-                        isFullyConnected
-                          ? 'text-fg-muted hover:bg-surface-2 hover:text-fg'
-                          : 'text-fg-subtle'
-                      }
-                    `}
-                  >
-                    <FiBell size={18} />
-                    {unreadCount.total > 0 && (
-                      <motion.div
-                        className="absolute -top-1 -right-1 bg-danger text-accent-fg text-2xs leading-none rounded-full h-[18px] min-w-[18px] px-1 flex items-center justify-center font-semibold tabular"
-                        animate={{ scale: [1, 1.1, 1] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                      >
-                        {unreadCount.total > 99 ? '99+' : unreadCount.total}
-                      </motion.div>
+                  <NavbarActivity
+                    chatCount={unreadCount.private_messages}
+                    notificationCount={Math.max(
+                      unreadCount.total - unreadCount.private_messages,
+                      0
                     )}
-                  </motion.button>
+                    connected={isFullyConnected}
+                    onOpenChat={() => openMessageCenter('channels')}
+                    onOpenNotifications={() => openMessageCenter('notifications')}
+                  />
                 )}
 
                 {/* Theme selector */}
