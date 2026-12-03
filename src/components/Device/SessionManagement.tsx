@@ -15,6 +15,7 @@ import toast from 'react-hot-toast';
 import { deviceAPI } from '../../utils/api';
 import type { Session, SessionsResponse } from '../../types/device';
 import RemoveDeviceModal from './RemoveDeviceModal';
+import Spinner from '../primitives/Spinner';
 
 interface SessionManagementProps {
   className?: string;
@@ -173,7 +174,7 @@ const SessionManagement: React.FC<SessionManagementProps> = ({ className = '' })
 
       {isLoading ? (
         <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-osu-pink"></div>
+          <Spinner size="md" className="text-accent-solid" />
           <span className="ml-3 text-gray-500 dark:text-gray-400">
             {t('settings.device.sessions.loading')}
           </span>
@@ -265,7 +266,7 @@ const SessionManagement: React.FC<SessionManagementProps> = ({ className = '' })
                     className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ml-3"
                   >
                     {revokingSessionId === session.id ? (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600"></div>
+                      <Spinner size="sm" className="text-danger" />
                     ) : (
                       <FiTrash2 className="w-4 h-4" />
                     )}

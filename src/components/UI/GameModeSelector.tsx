@@ -79,7 +79,7 @@ const ModeDropdown: React.FC<ModeDropdownProps> = ({
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="z-50 min-w-36 rounded-lg p-1.5 backdrop-blur-xl shadow-2xl"
+        className="z-pop min-w-36 rounded-lg p-1.5 backdrop-blur-xl shadow-2xl"
         style={{
           ...floatingStyles,
           background: 'var(--float-panel-bg)',

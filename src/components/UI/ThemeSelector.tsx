@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FiSun, FiMoon, FiMonitor, FiCheck } from 'react-icons/fi';
 import { useTheme } from '../../hooks/useTheme';
 import type { Theme } from '../../types';
+import { ArrowLeft } from 'lucide-react';
 
 // 主题选项配置
 interface ThemeOption {
@@ -99,7 +100,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
             onClick={handleToggle}
             className="w-full flex items-center px-2 py-2 text-xs font-medium text-fg-subtle hover:text-accent transition-all duration-200"
           >
-            ← {t('common.back')}
+            <ArrowLeft className="w-3 h-3 mr-1" /> {t('common.back')}
           </button>
           <div className="mt-1">
             {THEME_OPTIONS.map((option) => {
@@ -111,9 +112,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
                   key={option.value}
                   onClick={() => handleThemeSelect(option.value)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg transition-all duration-200 ${
-                    isSelected
-                      ? 'text-accent bg-accent-soft'
-                      : 'text-fg hover:bg-surface-2/50'
+                    isSelected ? 'text-accent bg-accent-soft' : 'text-fg hover:bg-surface-2/50'
                   }`}
                   aria-current={isSelected ? 'true' : undefined}
                 >
@@ -178,7 +177,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
               className="
               absolute left-0 mt-2 bg-elevated backdrop-blur-xl
               rounded-lg shadow-xl border border-line
-              py-2 z-50 overflow-hidden whitespace-nowrap
+              py-2 z-pop overflow-hidden whitespace-nowrap
             "
               style={{
                 boxShadow:

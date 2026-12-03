@@ -107,6 +107,8 @@ const AnchoredPopover: React.FC<AnchoredPopoverProps> = ({
 
   if (!open || typeof document === 'undefined') return null;
 
+  // 浮层被 portal 到 body，脱离了触发者的 stacking context；
+  // 它会被弹窗（--z-modal）里的编辑器调用，所以必须停在 modal 之上。
   return createPortal(
     <motion.div
       ref={panelRef}
@@ -121,7 +123,7 @@ const AnchoredPopover: React.FC<AnchoredPopoverProps> = ({
         width,
         visibility: position.ready ? 'visible' : 'hidden',
       }}
-      className={`z-[120] overflow-hidden rounded-xl border border-default bg-card shadow-[0_16px_40px_-12px_rgba(0,0,0,0.28)] ${className}`}
+      className={`z-toast overflow-hidden rounded-xl border border-default bg-card shadow-[0_16px_40px_-12px_rgba(0,0,0,0.28)] ${className}`}
     >
       {children}
     </motion.div>,

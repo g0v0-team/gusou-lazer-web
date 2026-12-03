@@ -235,7 +235,7 @@ const OAuthAuthorizePage: React.FC = () => {
               className="w-12 h-12 min-w-12 rounded-xl flex items-center justify-center"
               style={{ background: 'var(--bg-accent-medium)' }}
             >
-              <FiKey className="w-6 h-6 text-osu-pink" />
+              <FiKey className="w-6 h-6 text-accent" />
             </div>
             <div className="min-w-0">
               <h3 className="text-base font-bold text-text-primary truncate">{app.name}</h3>
@@ -292,7 +292,7 @@ const OAuthAuthorizePage: React.FC = () => {
             <FiExternalLink className="w-3.5 h-3.5 mt-0.5 min-w-3.5" />
             <span>
               {t('oauth.authorize.redirectNotice')}{' '}
-              <span className="text-osu-pink font-medium break-all">{redirectUri}</span>
+              <span className="text-accent font-medium break-all">{redirectUri}</span>
             </span>
           </p>
 

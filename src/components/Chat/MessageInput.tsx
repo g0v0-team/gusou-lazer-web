@@ -147,7 +147,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
               transition-colors duration-150
               ${
                 canSend
-                  ? 'text-text-primary hover:bg-osu-pink/10 hover:text-osu-pink'
+                  ? 'text-text-primary hover:bg-osu-pink/10 hover:text-accent'
                   : 'cursor-not-allowed text-text-secondary'
               }
             `}

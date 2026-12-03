@@ -1,10 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import RankBadge from '../UI/RankBadge';
-import LazyFlag from '../UI/LazyFlag';
 import { GAME_MODE_COLORS } from '../../types';
 import type { CountryRanking, GameMode } from '../../types';
 import { getCountryName } from '../../utils/countryName';
+import Flag from '../primitives/Flag';
 
 interface Props {
   ranking: CountryRanking;
@@ -35,10 +35,10 @@ const CountryRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode }) =>
 
         {/* 国旗 */}
         <div className="flex-shrink-0">
-          <LazyFlag
-            src={`/image/flag/${ranking.code.toLowerCase()}.svg`}
+          <Flag
+            code={ranking.code.toLowerCase()}
             alt={ranking.code}
-            className="w-10 h-7 rounded border border-gray-200 dark:border-gray-600"
+            className="h-7"
             title={countryName}
           />
         </div>

@@ -247,9 +247,7 @@ export const AudioPlayButton: React.FC<AudioPlayButtonProps> = ({
   const isCurrentlyPlaying = isCurrentTrack && isPlaying;
 
   const progress =
-    isCurrentTrack && duration > 0
-      ? Math.min(100, Math.max(0, (currentTime / duration) * 100))
-      : 0;
+    isCurrentTrack && duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   const sizeClasses = {
     sm: 'w-8 h-8',
@@ -498,7 +496,7 @@ export const AudioPlayerControls: React.FC<AudioPlayerControlsProps> = ({
   return (
     <div
       className={`
-      fixed bottom-4 right-4 z-50
+      fixed bottom-4 right-4 z-nav
       w-1/3 min-w-[280px] max-w-[400px]
       sm:min-w-[320px] md:w-1/3 lg:w-1/4
       bg-card border border-gray-200 dark:border-gray-700
@@ -578,7 +576,7 @@ export const AudioPlayerControls: React.FC<AudioPlayerControlsProps> = ({
       <div className="flex items-center gap-1 flex-shrink-0 hidden sm:flex">
         <motion.button
           onClick={toggleMute}
-          className="p-1 text-gray-600 dark:text-gray-400 hover:text-osu-pink transition-colors rounded"
+          className="p-1 text-gray-600 dark:text-gray-400 hover:text-accent transition-colors rounded"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           transition={{ type: 'spring', stiffness: 400, damping: 17 }}

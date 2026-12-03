@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { preferencesAPI } from '../../utils/api';
 import type { GameMode } from '../../types';
+import Spinner from '../primitives/Spinner';
 
 // 游戏模式配置
 const GAME_MODES: { value: GameMode; iconClass: string }[] = [
@@ -106,7 +107,7 @@ const DefaultModeSelector: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-profile-color"></div>
+        <Spinner size="md" className="text-profile-color" />
         <span className="ml-3 text-gray-500 dark:text-gray-400">
           {t('common.loading', '加载中...')}
         </span>

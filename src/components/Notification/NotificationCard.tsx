@@ -171,7 +171,7 @@ const NotificationCard = ({
           <div className="flex items-start gap-2">
             <div className="flex-1 min-w-0">
               {display.label && (
-                <p className="selectable-text text-[11px] font-semibold tracking-wide text-osu-pink truncate">
+                <p className="selectable-text text-[11px] font-semibold tracking-wide text-accent truncate">
                   <span className="uppercase">{display.label.type}</span>
                   {display.label.channel && (
                     <span className="font-normal"> · {display.label.channel}</span>
@@ -234,7 +234,7 @@ const NotificationCard = ({
                 event.stopPropagation();
                 onMarkAsRead(notification);
               }}
-              className="text-xs text-osu-pink hover:text-osu-pink/80 mt-2"
+              className="text-xs text-accent hover:text-accent/80 mt-2"
             >
               {t('messages.sidebar.markAsRead')}
             </button>

@@ -29,7 +29,6 @@ import {
   Download,
   Grid3X3,
   Heart,
-  Loader2,
   Play,
   Search,
   Sparkles,
@@ -48,6 +47,7 @@ import {
   getBeatmapsetsSsrPayloadFromDocument,
 } from '../utils/beatmapsetsSsr';
 import { useSsrData } from '../contexts/useSsrData';
+import Spinner from '../components/primitives/Spinner';
 import type {
   BeatmapsetSearchCategory,
   BeatmapDownload,
@@ -641,7 +641,7 @@ const BeatmapsetsPage = () => {
       <div className="relative mx-auto max-w-7xl px-4 py-3 lg:px-6">
         <section className="overflow-hidden rounded-3xl border border-border-color bg-card backdrop-blur-xl">
           <div className="flex items-center gap-2 border-b border-border-color bg-navbar px-4 py-2.5 text-text-primary sm:px-5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-osu-pink/70 bg-osu-pink/10 text-osu-pink">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-osu-pink/70 bg-osu-pink/10 text-accent">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
@@ -667,7 +667,7 @@ const BeatmapsetsPage = () => {
                 />
                 <button
                   type="submit"
-                  className="flex items-center gap-2 border-l border-border-color bg-card px-4 text-osu-pink transition-colors hover:bg-card-hover hover:text-osu-pink sm:px-5"
+                  className="flex items-center gap-2 border-l border-border-color bg-card px-4 text-accent transition-colors hover:bg-card-hover hover:text-accent sm:px-5"
                   aria-label={t('beatmapsets.search.submit')}
                 >
                   <Search className="h-5 w-5" />
@@ -824,7 +824,7 @@ const BeatmapsetsPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowMoreFilters((previous) => !previous)}
-                  className="flex w-full flex-col items-center justify-center gap-0.5 py-1 text-xs font-semibold text-osu-pink transition hover:text-osu-pink/80 sm:text-sm"
+                  className="flex w-full flex-col items-center justify-center gap-0.5 py-1 text-xs font-semibold text-accent transition hover:text-accent/80 sm:text-sm"
                   aria-expanded={showMoreFilters}
                   aria-controls="more-search-filters"
                 >
@@ -859,12 +859,12 @@ const BeatmapsetsPage = () => {
                   className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 font-medium transition ${
                     searchState.sortField === option.value
                       ? 'bg-osu-pink text-white shadow-lg'
-                      : 'bg-btn-bg text-text-secondary hover:bg-btn-bg-hover hover:text-osu-pink'
+                      : 'bg-btn-bg text-text-secondary hover:bg-btn-bg-hover hover:text-accent'
                   }`}
                 >
                   <span>{t(option.labelKey)}</span>
                   {searchState.sortField === option.value && (
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-osu-pink shadow-sm">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-accent shadow-sm">
                       {searchState.sortDirection === 'desc' ? (
                         <ArrowDown className="h-4 w-4 stroke-[3]" />
                       ) : (
@@ -954,7 +954,7 @@ const BeatmapsetsPage = () => {
             <div ref={loadMoreRef} className="mt-6 flex min-h-12 items-center justify-center">
               {loadingMore && (
                 <span className="flex items-center gap-2 text-sm font-semibold text-text-secondary">
-                  <Loader2 className="h-4 w-4 animate-spin text-osu-pink" />
+                  <Spinner size="sm" className="text-accent-solid" />
                   {t('beatmapsets.search.loading')}
                 </span>
               )}
@@ -965,14 +965,14 @@ const BeatmapsetsPage = () => {
 
       {showBackToTop && (
         <div
-          className={`pointer-events-none fixed right-4 z-40 sm:right-6 ${
+          className={`pointer-events-none fixed right-4 z-nav sm:right-6 ${
             isAudioPlayerVisible ? 'bottom-24' : 'bottom-6'
           }`}
         >
           <button
             type="button"
             onClick={scrollToTop}
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-border-color bg-navbar text-osu-pink shadow-xl backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-osu-pink/40 hover:bg-osu-pink hover:text-white hover:"
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-border-color bg-navbar text-accent shadow-xl backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-osu-pink/40 hover:bg-osu-pink hover:text-white hover:"
             aria-label={t('common.back')}
             title={t('common.back')}
           >
@@ -1008,7 +1008,7 @@ const FilterPill = ({
     className={`rounded-md px-2 py-0.5 text-xs font-semibold transition sm:text-sm ${
       active
         ? 'bg-osu-pink text-white shadow-sm'
-        : 'text-text-secondary hover:bg-btn-bg-hover hover:text-osu-pink'
+        : 'text-text-secondary hover:bg-btn-bg-hover hover:text-accent'
     }`}
   >
     {children}
@@ -1124,7 +1124,7 @@ const DifficultyDetailsPopover = ({
             style={floatingStyles}
             {...getFloatingProps({
               className:
-                'z-[100] w-[min(18rem,calc(100vw-2rem))] max-h-80 overflow-y-auto rounded-2xl border border-osu-pink/50 bg-card-hover p-2 text-sm font-semibold text-text-primary shadow-2xl backdrop-blur-md',
+                'z-pop w-[min(18rem,calc(100vw-2rem))] max-h-80 overflow-y-auto rounded-2xl border border-osu-pink/50 bg-card-hover p-2 text-sm font-semibold text-text-primary shadow-2xl backdrop-blur-md',
             })}
           >
             {modeGroups.map((group, groupIndex) => (
@@ -1145,7 +1145,7 @@ const DifficultyDetailsPopover = ({
                   <Link
                     key={beatmap.id}
                     to={getBeatmapLink(beatmap)}
-                    className="flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-0.5 text-text-primary transition hover:bg-btn-bg-hover hover:text-osu-pink"
+                    className="flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-0.5 text-text-primary transition hover:bg-btn-bg-hover hover:text-accent"
                   >
                     <span className="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-black/25 text-white ring-1 ring-white/70">
                       <span
@@ -1350,7 +1350,7 @@ const BeatmapsetCard = ({
           onClick={handleFavourite}
           disabled={favouriteLoading}
           className={`rounded-full p-2 transition hover:scale-110 disabled:cursor-wait disabled:opacity-60 ${
-            isFavourited ? 'text-osu-pink' : 'text-text-secondary hover:text-osu-pink'
+            isFavourited ? 'text-accent' : 'text-text-secondary hover:text-accent'
           }`}
           title={isFavourited ? t('beatmapsets.card.unfavourite') : t('beatmapsets.card.favourite')}
           aria-label={
@@ -1367,11 +1367,7 @@ const BeatmapsetCard = ({
           title={t('beatmapsets.card.download')}
           aria-label={t('beatmapsets.card.download')}
         >
-          {downloadLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Download className="h-4 w-4" />
-          )}
+          {downloadLoading ? <Spinner size="sm" /> : <Download className="h-4 w-4" />}
         </button>
       </div>
     </div>

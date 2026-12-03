@@ -28,6 +28,7 @@ import PasswordResetSection from '../components/Settings/PasswordResetSection';
 import UserPreferencesSection from '../components/Settings/UserPreferencesSection';
 import OAuthAppsSection from '../components/Settings/OAuthAppsSection';
 import { PageShell } from '../components/primitives';
+import Spinner from '../components/primitives/Spinner';
 
 const SettingsPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -79,7 +80,7 @@ const SettingsPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
+        <Spinner size="lg" className="text-accent" />
       </div>
     );
   }
@@ -363,7 +364,7 @@ const SettingsPage: React.FC = () => {
             </label>
             {isLoadingTotpStatus ? (
               <div className="flex items-center gap-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-accent"></div>
+                <Spinner size="sm" className="text-accent" />
                 <span className="text-sm text-fg-subtle">
                   {t('settings.totp.checking')}
                 </span>

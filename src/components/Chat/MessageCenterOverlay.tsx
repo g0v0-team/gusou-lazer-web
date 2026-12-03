@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { FiMessageCircle, FiBell, FiChevronLeft, FiX, FiCheck, FiRefreshCw } from 'react-icons/fi';
 import { useAuth } from '../../hooks/useAuth';
 // 使用全局通知上下文，避免与 Navbar 各自实例不同步
@@ -25,6 +25,8 @@ import type { ChatChannel, ChatMessage, APINotification } from '../../types';
 import { getNotificationAction } from '../../utils/notificationText';
 import { getApiErrorStatus } from '../../utils/typeGuards';
 import toast from 'react-hot-toast';
+import Spinner from '../primitives/Spinner';
+import UnreadCount from '../primitives/UnreadCount';
 
 // UTC时间转换为本地时间
 const convertUTCToLocal = (utcTimeString: string): string => {
@@ -114,9 +116,10 @@ type ChannelSectionKey = 'public' | 'team' | 'private';
 const MessageCenterContent: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { closeMessageCenter } = useMessageCenter();
+  const { closeMessageCenter, requestedTab } = useMessageCenter();
   const { user, isAuthenticated } = useAuth();
-  const [activeTab, setActiveTab] = useState<ActiveTab>('channels');
+  // 内容组件在 overlay 关闭时卸载，所以直接用本次请求的标签做初值即可
+  const [activeTab, setActiveTab] = useState<ActiveTab>(requestedTab);
   const [channels, _setChannels] = useState<ChatChannel[]>([]);
   const [selectedChannel, setSelectedChannel] = useState<ChatChannel | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -1591,11 +1594,6 @@ const MessageCenterContent: React.FC = () => {
     [markAsRead, openNotificationChannel, removeNotificationByObject]
   );
 
-  // 监控未读计数变化
-  useEffect(() => {
-    console.log('未读计数更新:', unreadCount);
-  }, [unreadCount]);
-
   // 优化的批量获取通知相关的用户信息
   useEffect(() => {
     if (!notifications.length) return;
@@ -2013,7 +2011,7 @@ const MessageCenterContent: React.FC = () => {
             transition={{ duration: 0.25 }}
             className={`flex w-80 flex-shrink-0 flex-col border-r border-default bg-card ${
               isMobile
-                ? 'fixed inset-y-0 left-0 z-50 h-full max-w-[85vw]'
+                ? 'fixed inset-y-0 left-0 z-overlay h-full max-w-[85vw]'
                 : 'relative h-full min-h-0'
             }`}
           >
@@ -2028,7 +2026,7 @@ const MessageCenterContent: React.FC = () => {
                   onClick={() => setShowNewPMModal(true)}
                   title={t('messages.sidebar.actions.newPrivateChat')}
                   aria-label={t('messages.sidebar.actions.newPrivateChat')}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/[0.04] text-text-secondary transition-colors hover:bg-osu-pink/10 hover:text-osu-pink dark:bg-white/[0.06]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/[0.04] text-text-secondary transition-colors hover:bg-osu-pink/10 hover:text-accent dark:bg-white/[0.06]"
                 >
                   <Plus size={16} />
                 </button>
@@ -2051,7 +2049,7 @@ const MessageCenterContent: React.FC = () => {
                 onClick={() => setActiveTab('channels')}
                 className={`flex h-[30px] flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   activeTab === 'channels'
-                    ? 'bg-osu-pink/10 text-osu-pink'
+                    ? 'bg-osu-pink/10 text-accent'
                     : 'text-text-muted hover:bg-black/[0.03] hover:text-text-secondary dark:hover:bg-white/[0.04]'
                 }`}
               >
@@ -2062,17 +2060,13 @@ const MessageCenterContent: React.FC = () => {
                 onClick={() => setActiveTab('notifications')}
                 className={`flex h-[30px] flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   activeTab === 'notifications'
-                    ? 'bg-osu-pink/10 text-osu-pink'
+                    ? 'bg-osu-pink/10 text-accent'
                     : 'text-text-muted hover:bg-black/[0.03] hover:text-text-secondary dark:hover:bg-white/[0.04]'
                 }`}
               >
                 <FiBell size={14} />
                 <span>{t('messages.sidebar.tabs.notifications')}</span>
-                {unreadCount.total > 0 && (
-                  <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-2xs font-bold leading-none text-white">
-                    {unreadCount.total > 99 ? '99+' : unreadCount.total}
-                  </span>
-                )}
+                <UnreadCount value={unreadCount.total} />
               </button>
             </div>
 
@@ -2082,7 +2076,7 @@ const MessageCenterContent: React.FC = () => {
                 <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2.5">
                   {isLoading ? (
                     <div className="flex items-center justify-center gap-2 px-3 py-8 text-xs font-medium text-text-muted">
-                      <Loader2 size={14} className="animate-spin text-osu-pink" />
+                      <Spinner size="sm" className="text-accent-solid" />
                       <span>{t('messages.sidebar.states.loading')}</span>
                     </div>
                   ) : (
@@ -2101,13 +2095,9 @@ const MessageCenterContent: React.FC = () => {
                             disabled={isRefreshingChannels}
                             title={t('messages.sidebar.tooltips.refreshChannels')}
                             aria-label={t('messages.sidebar.tooltips.refreshChannels')}
-                            className="mr-1.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:text-osu-pink disabled:opacity-60"
+                            className="mr-1.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:text-accent disabled:opacity-60"
                           >
-                            {isRefreshingChannels ? (
-                              <Loader2 size={12} className="animate-spin" />
-                            ) : (
-                              <RefreshCw size={12} />
-                            )}
+                            {isRefreshingChannels ? <Spinner size="sm" /> : <RefreshCw size={12} />}
                           </button>
                         }
                       >
@@ -2171,12 +2161,12 @@ const MessageCenterContent: React.FC = () => {
                         }
                       }}
                       disabled={isRefreshingNotifications}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-osu-pink/10 px-2 py-1.5 text-[11px] font-semibold text-osu-pink transition-colors hover:bg-osu-pink/[0.16] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-osu-pink/10 px-2 py-1.5 text-[11px] font-semibold text-accent transition-colors hover:bg-osu-pink/[0.16] disabled:cursor-not-allowed disabled:opacity-60"
                       title={t('messages.sidebar.tooltips.refreshNotifications')}
                       aria-label={t('messages.sidebar.tooltips.refreshNotifications')}
                     >
                       {isRefreshingNotifications ? (
-                        <Loader2 size={13} className="animate-spin" />
+                        <Spinner size="sm" />
                       ) : (
                         <FiRefreshCw size={13} />
                       )}
@@ -2201,7 +2191,7 @@ const MessageCenterContent: React.FC = () => {
                   <div className="min-h-0 flex-1 overflow-y-auto px-2">
                     {isNotificationsLoading && (
                       <div className="flex items-center justify-center gap-2 px-3 py-3 text-xs font-medium text-text-muted">
-                        <Loader2 size={14} className="animate-spin text-osu-pink" />
+                        <Spinner size="sm" className="text-accent-solid" />
                         <span>{t('messages.sidebar.states.loadingNotifications')}</span>
                       </div>
                     )}
@@ -2351,9 +2341,9 @@ const MessageCenterContent: React.FC = () => {
         )}
       </div>
 
-      {/* 移动端遮罩 */}
+      {/* 移动端遮罩：必须低于抽屉（--z-overlay），否则会把抽屉盖住 */}
       {isMobile && showSidebar && (
-        <div className="absolute inset-0 z-40 bg-black/40" onClick={() => setShowSidebar(false)} />
+        <div className="absolute inset-0 z-pop bg-black/40" onClick={() => setShowSidebar(false)} />
       )}
 
       {/* 新建私聊模态框 */}
@@ -2410,7 +2400,7 @@ const MessageCenterOverlay: React.FC = () => {
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -2434,7 +2424,7 @@ const MessageCenterOverlay: React.FC = () => {
               onClick={closeMessageCenter}
               title={t('common.close')}
               aria-label={t('common.close')}
-              className="absolute right-3 top-3 z-[60] flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/[0.05] hover:text-text-primary dark:hover:bg-white/[0.08]"
+              className="absolute right-3 top-3 z-pop flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/[0.05] hover:text-text-primary dark:hover:bg-white/[0.08]"
             >
               <FiX size={18} />
             </button>

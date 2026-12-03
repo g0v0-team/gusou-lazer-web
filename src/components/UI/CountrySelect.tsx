@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getCountryName } from '../../utils/countryName';
+import Spinner from '../primitives/Spinner';
+import Flag from '../primitives/Flag';
 
 export interface Country {
   code: string;
@@ -118,10 +120,10 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
           {/* 国旗显示 */}
           {selectedCountry && (
             <div className="absolute right-8 top-1/2 transform -translate-y-1/2">
-              <img
-                src={`/image/flag/${selectedCountry.code.toLowerCase()}.svg`}
+              <Flag
+                code={selectedCountry.code.toLowerCase()}
                 alt={selectedCountry.code}
-                className="w-5 h-4 rounded-sm"
+                className="h-4"
                 title={selectedCountry.translatedName}
               />
             </div>
@@ -158,11 +160,11 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
       {/* 下拉列表 */}
       {isOpen && (
         <div
-          className={`absolute z-50 w-full bg-card border border-gray-200 dark:border-gray-700 rounded-lg sm:rounded-xl shadow-lg max-h-60 overflow-y-auto ${dropdownPosition === 'bottom' ? 'mt-1' : 'mb-1 bottom-full'}`}
+          className={`absolute z-pop w-full bg-card border border-gray-200 dark:border-gray-700 rounded-lg sm:rounded-xl shadow-lg max-h-60 overflow-y-auto ${dropdownPosition === 'bottom' ? 'mt-1' : 'mb-1 bottom-full'}`}
         >
           {isLoading ? (
             <div className="px-3 py-4 text-gray-500 dark:text-gray-400 text-center">
-              <div className="inline-block animate-spin rounded-full h-5 w-5 border-b-2 border-gray-500"></div>
+              <Spinner size="md" className="text-fg-subtle" />
               <span className="ml-2">加载中...</span>
             </div>
           ) : filteredCountries.length > 0 ? (
@@ -172,11 +174,7 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
                 onClick={() => handleSelectCountry(country)}
                 className="w-full px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-600 focus:bg-gray-100 dark:focus:bg-gray-600 focus:outline-none flex items-center gap-3"
               >
-                <img
-                  src={`/image/flag/${country.code.toLowerCase()}.svg`}
-                  alt={country.code}
-                  className="w-5 h-4 rounded-sm"
-                />
+                <Flag code={country.code.toLowerCase()} alt={country.code} className="h-4" />
                 <span className="text-gray-900 dark:text-white">{country.translatedName}</span>
                 <span className="text-gray-500 dark:text-gray-400 text-sm">{country.code}</span>
               </button>

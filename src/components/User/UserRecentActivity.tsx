@@ -5,7 +5,7 @@ import { userAPI } from '../../utils/api';
 import type { UserActivity } from '../../types';
 import { getUserPageSsrActivityLimit } from '../../utils/userPageSsr';
 import { useProfileColor } from '../../contexts/ProfileColorContext';
-import LoadingSpinner from '../UI/LoadingSpinner';
+import { Button, EmptyState, Skeleton, Spinner } from '../primitives';
 import BeatmapLink from '../UI/BeatmapLink';
 import { FaTrophy, FaCrown, FaUpload, FaEdit, FaHeart, FaUser } from 'react-icons/fa';
 
@@ -257,13 +257,13 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
         setHasMore(hasMoreData);
       } catch (err) {
         console.error('Failed to load user activities:', err);
-        setError('加载用户活动失败');
+        setError(t('profile.activities.loadFailed'));
       } finally {
         setLoading(false);
         setLoadingMore(false);
       }
     },
-    [activityLimit, offset, userId]
+    [activityLimit, offset, t, userId]
   );
 
   useEffect(() => {
@@ -301,7 +301,11 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
             </h3>
           </div>
         </div>
-        <LoadingSpinner size="md" />
+        <div className="space-y-2">
+          {Array.from({ length: 5 }, (_, index) => (
+            <Skeleton key={index} lines={2} className="p-2" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -317,7 +321,14 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
             </h3>
           </div>
         </div>
-        <div className="text-center text-red-500 dark:text-red-400 text-sm">{error}</div>
+        <EmptyState
+          title={error}
+          action={
+            <Button variant="ghost" size="sm" onClick={() => void loadActivities(true)}>
+              {t('common.retry')}
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -334,9 +345,7 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
       </div>
 
       {activities.length === 0 ? (
-        <div className="text-center text-gray-500 dark:text-gray-400 py-6 text-sm">
-          {t('profile.activities.noActivities')}
-        </div>
+        <EmptyState title={t('profile.activities.noActivities')} className="py-6" />
       ) : (
         <div className="space-y-2">
           {activities.map((activity) => (
@@ -389,8 +398,8 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
               >
                 {loadingMore ? (
                   <>
-                    <LoadingSpinner size="sm" />
-                    <span>加载中...</span>
+                    <Spinner size="sm" />
+                    <span>{t('profile.activities.loading')}</span>
                   </>
                 ) : (
                   <span>{t('profile.activities.loadMore')}</span>

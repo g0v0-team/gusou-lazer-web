@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { oauthAPI } from '../../utils/api';
 import type { OAuthApp, CreateOAuthAppResponse } from '../../types/oauth';
+import Spinner from '../primitives/Spinner';
 
 const OAuthAppsSection: React.FC = () => {
   const { t } = useTranslation();
@@ -115,7 +116,7 @@ const OAuthAppsSection: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-osu-pink"></div>
+        <Spinner size="lg" className="text-accent-solid" />
       </div>
     );
   }
@@ -254,7 +255,7 @@ const OAuthAppCard: React.FC<OAuthAppCardProps> = ({
               <span className="font-medium">{t('settings.oauth.clientId')}:</span>
               <button
                 onClick={() => onCopy(app.client_id.toString(), `client_id_${app.client_id}`)}
-                className="font-mono hover:text-osu-pink transition-colors flex items-center gap-1"
+                className="font-mono hover:text-accent transition-colors flex items-center gap-1"
               >
                 {app.client_id}
                 {copiedField === `client_id_${app.client_id}` ? (
@@ -276,13 +277,13 @@ const OAuthAppCard: React.FC<OAuthAppCardProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="text-sm text-osu-pink hover:text-osu-pink/80 transition-colors"
+            className="text-sm text-accent hover:text-accent/80 transition-colors"
           >
             {isExpanded ? t('settings.oauth.collapse') : t('settings.oauth.expand')}
           </button>
           <button
             onClick={() => onEdit(app)}
-            className="p-2 text-gray-600 dark:text-gray-400 hover:text-osu-pink dark:hover:text-osu-pink transition-colors"
+            className="p-2 text-gray-600 dark:text-gray-400 hover:text-accent dark:hover:text-accent transition-colors"
             title={t('settings.oauth.edit')}
           >
             <FiEdit2 className="w-4 h-4" />
@@ -407,7 +408,7 @@ const CreateEditModal: React.FC<CreateEditModalProps> = ({ isOpen, onClose, app,
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/50">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -480,7 +481,7 @@ const CreateEditModal: React.FC<CreateEditModalProps> = ({ isOpen, onClose, app,
               <button
                 type="button"
                 onClick={() => setRedirectUris([...redirectUris, ''])}
-                className="mt-2 text-sm text-osu-pink hover:text-osu-pink/80 flex items-center gap-1"
+                className="mt-2 text-sm text-accent hover:text-accent/80 flex items-center gap-1"
               >
                 <FiPlus className="w-4 h-4" />
                 {t('settings.oauth.addRedirectUri')}
@@ -536,7 +537,7 @@ const SecretModal: React.FC<SecretModalProps> = ({
   if (!isOpen || !response) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/50">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -566,7 +567,7 @@ const SecretModal: React.FC<SecretModalProps> = ({
                 </code>
                 <button
                   onClick={() => onCopy(response.client_id.toString(), 'new_client_id')}
-                  className="text-gray-600 dark:text-gray-400 hover:text-osu-pink transition-colors"
+                  className="text-gray-600 dark:text-gray-400 hover:text-accent transition-colors"
                 >
                   {copiedField === 'new_client_id' ? (
                     <FiCheck className="w-5 h-5 text-green-500" />
@@ -587,7 +588,7 @@ const SecretModal: React.FC<SecretModalProps> = ({
                 </code>
                 <button
                   onClick={() => onCopy(response.client_secret, 'new_client_secret')}
-                  className="text-gray-600 dark:text-gray-400 hover:text-osu-pink transition-colors flex-shrink-0"
+                  className="text-gray-600 dark:text-gray-400 hover:text-accent transition-colors flex-shrink-0"
                 >
                   {copiedField === 'new_client_secret' ? (
                     <FiCheck className="w-5 h-5 text-green-500" />
@@ -640,7 +641,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/50">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}

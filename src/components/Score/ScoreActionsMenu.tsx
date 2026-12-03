@@ -131,7 +131,7 @@ const ScoreActionsMenu: React.FC<ScoreActionsMenuProps> = ({
               ref={refs.setFloating}
               style={floatingStyles}
               {...getFloatingProps()}
-              className="w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden z-[9999]"
+              className="w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden z-pop"
             >
               <button
                 onClick={() => {
@@ -149,7 +149,7 @@ const ScoreActionsMenu: React.FC<ScoreActionsMenuProps> = ({
                 disabled={isLoading}
                 className="w-full px-4 py-3 text-left hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300 disabled:opacity-50 transition-colors"
               >
-                <FaThumbtack className={`w-4 h-4 ${isPinned ? 'text-osu-pink' : ''}`} />
+                <FaThumbtack className={`w-4 h-4 ${isPinned ? 'text-accent' : ''}`} />
                 <span>
                   {isPinned
                     ? t('profile.bestScores.actions.unpin')

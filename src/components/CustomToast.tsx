@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { userAPI } from '../utils/api';
 import { DEFAULT_AVATAR_URL } from '../utils/avatar';
 import { FiMessageCircle, FiUsers, FiBell, FiX } from 'react-icons/fi';
+import Spinner from './primitives/Spinner';
 
 interface CustomToastProps {
   title: string;
@@ -133,11 +134,7 @@ export const CustomToast: React.FC<CustomToastProps> = ({
           } border-2 border-gray-200 dark:border-gray-600`}
           style={{ display: avatarUrl && !isLoading ? 'none' : 'flex' }}
         >
-          {isLoading ? (
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-500"></div>
-          ) : (
-            getIcon()
-          )}
+          {isLoading ? <Spinner size="md" className="text-fg-subtle" /> : getIcon()}
         </div>
       </div>
 

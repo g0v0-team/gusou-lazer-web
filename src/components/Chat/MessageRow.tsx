@@ -55,7 +55,7 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, currentUser, isGrouped
           <div className="flex items-baseline gap-2">
             <span
               className={`truncate text-[13px] font-bold leading-4 ${
-                isOwnMessage ? 'text-osu-pink' : 'text-text-primary'
+                isOwnMessage ? 'text-accent' : 'text-text-primary'
               }`}
             >
               {senderName}

@@ -477,7 +477,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
         aria-expanded={tool.popover ? isPopoverActive : undefined}
         className={`relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
           isPopoverActive
-            ? 'bg-osu-pink/12 text-osu-pink'
+            ? 'bg-osu-pink/12 text-accent'
             : 'text-text-secondary hover:bg-black/[0.05] hover:text-text-primary dark:hover:bg-white/[0.07]'
         }`}
       >

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
-import { FiArrowLeft, FiLoader, FiUsers, FiCalendar, FiAward } from 'react-icons/fi';
+import { FiArrowLeft, FiUsers, FiCalendar, FiAward } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { teamsAPI, handleApiError } from '../utils/api';
 import TeamDetailUserCard from '../components/Rankings/TeamDetailUserCard';
@@ -8,6 +8,7 @@ import TeamActions from '../components/Teams/TeamActions';
 import MemberActions from '../components/Teams/MemberActions';
 import type { TeamDetailResponse, User, GameMode } from '../types';
 import { useSsrData } from '../contexts/useSsrData';
+import Spinner from '../components/primitives/Spinner';
 
 const TeamDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -87,7 +88,7 @@ const TeamDetailPage: React.FC = () => {
         style={{ background: 'var(--bg-primary)' }}
       >
         <div className="text-center">
-          <FiLoader className="animate-spin h-12 w-12 text-blue-500 mx-auto mb-4" />
+          <Spinner size="lg" className="mb-4 text-accent" />
           <p className="text-gray-500 dark:text-gray-400 font-medium">
             {t('teams.detail.loading')}
           </p>

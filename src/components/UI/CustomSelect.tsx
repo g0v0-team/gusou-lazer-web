@@ -79,7 +79,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute z-50 w-full mt-2 bg-card border border-gray-200 dark:border-gray-600 
+            className="absolute z-pop w-full mt-2 bg-card border border-gray-200 dark:border-gray-600 
                        rounded-lg shadow-xl overflow-hidden"
           >
             <div className="py-1 max-h-60 overflow-y-auto">

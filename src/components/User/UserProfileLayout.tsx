@@ -19,6 +19,7 @@ import { Tooltip } from 'react-tooltip';
 import { useAuth } from '../../hooks/useAuth';
 import { useUserPreferences } from '../../hooks/useUserPreferences';
 import { useProfileColor } from '../../contexts/ProfileColorContext';
+import Flag from '../primitives/Flag';
 
 interface UserProfileLayoutProps {
   user: User;
@@ -299,13 +300,10 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
               {/* 国旗和国家名 */}
               {user.country?.code && (
                 <div className="flex items-center gap-2">
-                  <img
-                    src={`/image/flag/${user.country.code.toLowerCase()}.svg`}
+                  <Flag
+                    code={user.country.code.toLowerCase()}
                     alt={user.country.name}
-                    className="h-[20px] md:h-[25px] w-auto rounded-sm object-contain cursor-help"
-                    loading="lazy"
-                    decoding="async"
-                    data-tooltip-id="country-tooltip"
+                    className="h-5 md:h-[25px] cursor-help"
                     data-tooltip-content={user.country?.name || '国家'}
                   />
                   <span className="text-gray-600 dark:text-gray-300 text-sm md:text-base">
@@ -365,9 +363,9 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
             {/* 左侧 3/4 */}
             <div className="flex-[3] flex flex-col gap-3">
               {/* 排名 */}
-              <div className="flex gap-8 p-3 md:rounded-lg md:rank-card-shadow mb-[20px] ml-0 md:ml-[-10px]">
+              <div className="flex gap-8 p-3 md:rounded-lg md:border md:border-line mb-[20px] ml-0 md:ml-[-10px]">
                 <div className="text-center">
-                  <div className="text-gray-500 dark:text-gray-400 mb-[-5px] mb-1 text-[12px]">
+                  <div className="text-gray-500 dark:text-gray-400 mb-1 text-[12px]">
                     {t('profile.info.globalRank')}
                   </div>
                   <div className="font-bold text-primary text-[20px]">
@@ -410,7 +408,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
             {/* 右侧 1/4：统计信息 */}
             <div className="flex-1">
               <div
-                className="p-3 md:rounded-lg h-full flex flex-col justify-center md:stats-card-shadow"
+                className="p-3 md:rounded-lg h-full flex flex-col justify-center md:border md:border-line"
                 style={{ background: 'var(--bg-secondary)' }}
               >
                 <StatsCard stats={stats} />

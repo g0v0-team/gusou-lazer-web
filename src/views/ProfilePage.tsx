@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import UserProfileLayout from '../components/User/UserProfileLayout';
 import type { GameMode } from '../types';
+import Spinner from '../components/primitives/Spinner';
 
 const ProfilePage: React.FC = () => {
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ const ProfilePage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-osu-pink" />
+        <Spinner size="lg" className="text-accent-solid" />
       </div>
     );
   }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { userAPI, type TOTPStatus } from '../../utils/api';
 import { getErrorMessage } from '../../utils/typeGuards';
+import Spinner from '../primitives/Spinner';
 
 interface FormData {
   currentPassword: string;
@@ -172,7 +173,7 @@ const PasswordResetSection: React.FC = () => {
         <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-6 border border-gray-200 dark:border-gray-600 space-y-4">
           {isLoadingTotpStatus ? (
             <div className="flex items-center justify-center py-4">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-osu-pink"></div>
+              <Spinner size="md" className="text-accent-solid" />
               <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">
                 {t('settings.password.checkingTotpStatus')}
               </span>

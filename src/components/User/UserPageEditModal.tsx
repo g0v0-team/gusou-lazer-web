@@ -11,6 +11,7 @@ import { userAPI } from '../../utils/api';
 import { formatBBCodeIssue, validateBBCodeStructure } from '../../utils/bbcodeParser';
 import { useAuth } from '../../hooks/useAuth';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import Spinner from '../primitives/Spinner';
 
 interface UserPageEditModalProps {
   isOpen: boolean;
@@ -189,7 +190,7 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-stretch justify-center bg-black/55 sm:items-center sm:p-4 xl:p-6"
+          className="fixed inset-0 z-modal flex items-stretch justify-center bg-black/55 sm:items-center sm:p-4 xl:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -291,7 +292,7 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
                 >
                   {isSaving ? (
                     <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                      <Spinner size="sm" className="text-white" />
                       {t('profile.userPage.saving')}
                     </>
                   ) : (

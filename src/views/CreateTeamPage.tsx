@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { FiArrowLeft, FiSave, FiImage, FiFlag, FiUsers, FiLoader } from 'react-icons/fi';
+import { FiArrowLeft, FiSave, FiImage, FiFlag, FiUsers } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { teamsAPI, handleApiError } from '../utils/api';
 import { useAuth } from '../hooks/useAuth';
@@ -8,6 +8,8 @@ import ImageUploadWithCrop from '../components/UI/ImageUploadWithCrop';
 import MemberSelector from '../components/UI/MemberSelector';
 import toast from 'react-hot-toast';
 import type { User, TeamDetailResponse } from '../types';
+import Spinner from '../components/primitives/Spinner';
+import Flag from '../components/primitives/Flag';
 
 const CreateTeamPage: React.FC = () => {
   const { t } = useTranslation();
@@ -173,7 +175,7 @@ const CreateTeamPage: React.FC = () => {
         style={{ background: 'var(--bg-primary)' }}
       >
         <div className="text-center">
-          <FiLoader className="animate-spin h-12 w-12 text-blue-500 mx-auto mb-4" />
+          <Spinner size="lg" className="mb-4 text-accent" />
           <p className="text-gray-500 dark:text-gray-400 font-medium">
             {t('teams.create.loading')}
           </p>
@@ -371,10 +373,10 @@ const CreateTeamPage: React.FC = () => {
                             {member.country?.name || t('teams.create.unknown')}
                           </span>
                           {member.country?.code && (
-                            <img
-                              src={`/image/flag/${member.country.code.toLowerCase()}.svg`}
+                            <Flag
+                              code={member.country.code.toLowerCase()}
                               alt={member.country.name}
-                              className="w-5 h-3"
+                              className="h-3"
                             />
                           )}
                         </div>

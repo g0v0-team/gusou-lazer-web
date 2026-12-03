@@ -150,7 +150,7 @@ const RankingTypeSelector: React.FC<RankingTypeSelectorProps> = ({
       {isOpen && (
         <div
           className={`
-            absolute left-0 right-0 z-50
+            absolute left-0 right-0 z-pop
             bg-card border border-gray-200 dark:border-gray-700
             rounded-lg sm:rounded-xl shadow-lg min-w-full
             py-1 origin-top animate-in fade-in-0 zoom-in-95 duration-100

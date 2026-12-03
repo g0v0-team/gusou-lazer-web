@@ -5,6 +5,7 @@ import Avatar from '../UI/Avatar';
 import { friendsAPI } from '../../utils/api';
 import type { FriendRelation, User } from '../../types';
 import toast from 'react-hot-toast';
+import Spinner from '../primitives/Spinner';
 
 interface FriendsListProps {
   currentUser?: User; // 预留参数（当前未使用）
@@ -94,7 +95,7 @@ const FriendsList: React.FC<FriendsListProps> = ({ onStartPrivateChat, onClose }
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black bg-opacity-50 z-modal flex items-center justify-center p-4"
       onClick={() => {
         console.log('背景被点击，关闭好友列表');
         onClose();
@@ -145,7 +146,9 @@ const FriendsList: React.FC<FriendsListProps> = ({ onStartPrivateChat, onClose }
           <div className="space-y-3">
             {isLoading ? (
               <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-osu-pink mx-auto"></div>
+                <div className="flex justify-center">
+                  <Spinner size="lg" className="text-accent-solid" />
+                </div>
                 <p className="text-gray-500 dark:text-gray-400 mt-2">加载中...</p>
               </div>
             ) : filteredFriends.length === 0 ? (

@@ -17,8 +17,8 @@ const base =
   'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50';
 
 /**
- * 只有 primary 使用实心底 + 白字（--accent-solid，白字 5.16:1 ✓AA）。
- * 曾经的主按钮是 bg-osu-pink text-white，白字压 #5CA9E5 只有 2.54:1。
+ * primary 是唯一的实心底 + 浅色字（--accent-solid / --fg-on-accent，4.48:1 ✓AA）。
+ * 底色不取品牌本色 #5CA9E5：它压白字只有 2.54:1，全站只用它做柔和底与描边。
  */
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-accent-solid text-accent-fg hover:bg-accent-solid-hover',

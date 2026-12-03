@@ -1,15 +1,19 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { FiUserX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import UserProfileLayout from '../components/User/UserProfileLayout';
 import { userAPI } from '../utils/api';
 import type { User, GameMode, UserPageSsrPayload } from '../types';
 import { getUserPageSsrMaxAge, getUserPageSsrPayloadFromDocument } from '../utils/userPageSsr';
 import { useSsrData } from '../contexts/useSsrData';
+import Spinner from '../components/primitives/Spinner';
+import { Button, EmptyState } from '../components/primitives';
 
 const UserPage: React.FC = () => {
   const { t } = useTranslation();
   const { userPage: serverPayload } = useSsrData();
+  const navigate = useNavigate();
   const { userId } = useParams<{ userId: string }>();
   const [searchParams] = useSearchParams();
   const modeFromUrl = searchParams.get('mode') as GameMode | null;
@@ -158,20 +162,24 @@ const UserPage: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-osu-pink" />
+        <Spinner size="lg" className="text-accent-solid" />
       </div>
     );
   }
 
   if (error || !user) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <div className="text-6xl mb-4">😕</div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">
-          {t('profile.errors.userNotFound')}
-        </h2>
-        <p className="text-gray-600">{error || t('profile.errors.checkId')}</p>
-      </div>
+      <EmptyState
+        icon={FiUserX}
+        title={t('profile.errors.userNotFound')}
+        description={error || t('profile.errors.checkId')}
+        action={
+          <Button variant="secondary" onClick={() => navigate('/')}>
+            {t('common.backToHome')}
+          </Button>
+        }
+        className="min-h-[60vh]"
+      />
     );
   }
 

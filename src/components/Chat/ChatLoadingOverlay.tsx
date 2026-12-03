@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import Spinner from '../primitives/Spinner';
 
 interface ChatLoadingOverlayProps {
   /** 自定义文案 */
@@ -24,7 +25,7 @@ const ChatLoadingOverlay: React.FC<ChatLoadingOverlayProps> = ({
       className={`absolute z-20 flex items-center justify-center bg-black/20 backdrop-blur-[2px] dark:bg-black/40 ${className}`}
     >
       <div className="flex items-center gap-3 rounded-xl bg-card px-4 py-3 shadow-lg">
-        <span className="h-5 w-5 animate-spin rounded-full border-2 border-osu-pink/25 border-t-osu-pink" />
+        <Spinner size="md" className="text-accent-solid" />
         <span className="text-sm text-text-primary">
           {message ?? t('messages.chat.loadingChannel')}
         </span>

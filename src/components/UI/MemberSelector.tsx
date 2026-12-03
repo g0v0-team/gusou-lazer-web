@@ -4,6 +4,7 @@ import { GiCrown } from 'react-icons/gi';
 import { useTranslation } from 'react-i18next';
 import type { User } from '../../types';
 import { DEFAULT_AVATAR_URL } from '../../utils/avatar';
+import Flag from '../primitives/Flag';
 
 interface MemberSelectorProps {
   value: number | null;
@@ -97,10 +98,10 @@ const MemberSelector: React.FC<MemberSelectorProps> = ({
                   <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                     <span>{selectedMember.country.name}</span>
                     {selectedMember.country.code && (
-                      <img
-                        src={`/image/flag/${selectedMember.country.code.toLowerCase()}.svg`}
+                      <Flag
+                        code={selectedMember.country.code.toLowerCase()}
                         alt={selectedMember.country.name}
-                        className="w-3 h-2"
+                        className="h-3"
                       />
                     )}
                   </div>
@@ -126,7 +127,7 @@ const MemberSelector: React.FC<MemberSelectorProps> = ({
 
       {/* 下拉选项 */}
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-card border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden">
+        <div className="absolute z-pop w-full mt-1 bg-card border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden">
           <div className="max-h-60 overflow-y-auto">
             {/* 保持当前队长选项 */}
             <button
@@ -135,7 +136,7 @@ const MemberSelector: React.FC<MemberSelectorProps> = ({
               className={`w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors
                          flex items-center gap-3 ${
                            value === null
-                             ? 'bg-osu-pink/10 text-osu-pink border-r-2 border-osu-pink'
+                             ? 'bg-osu-pink/10 text-accent border-r-2 border-osu-pink'
                              : 'text-gray-900 dark:text-white'
                          }`}
             >
@@ -159,7 +160,7 @@ const MemberSelector: React.FC<MemberSelectorProps> = ({
                 className={`w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors
                            flex items-center gap-3 ${
                              value === member.id
-                               ? 'bg-osu-pink/10 text-osu-pink border-r-2 border-osu-pink'
+                               ? 'bg-osu-pink/10 text-accent border-r-2 border-osu-pink'
                                : 'text-gray-900 dark:text-white'
                            }`}
               >
@@ -180,10 +181,10 @@ const MemberSelector: React.FC<MemberSelectorProps> = ({
                     <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                       <span>{member.country.name}</span>
                       {member.country.code && (
-                        <img
-                          src={`/image/flag/${member.country.code.toLowerCase()}.svg`}
+                        <Flag
+                          code={member.country.code.toLowerCase()}
                           alt={member.country.name}
-                          className="w-3 h-2"
+                          className="h-3"
                         />
                       )}
                     </div>

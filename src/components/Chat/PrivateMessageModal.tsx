@@ -110,7 +110,7 @@ const PrivateMessageModal: React.FC<PrivateMessageModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <div className="fixed inset-0 z-modal flex items-center justify-center">
         {/* 背景遮罩 */}
         <motion.div
           initial={{ opacity: 0 }}

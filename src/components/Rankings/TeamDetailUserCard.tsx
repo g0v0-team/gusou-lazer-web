@@ -2,9 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import LazyBackgroundImage from '../UI/LazyBackgroundImage';
 import LazyAvatar from '../UI/LazyAvatar';
-import LazyFlag from '../UI/LazyFlag';
 import { GAME_MODE_COLORS } from '../../types';
 import type { UserRanking, GameMode, RankingType } from '../../types';
+import Flag from '../primitives/Flag';
 
 interface Props {
   ranking: UserRanking;
@@ -48,10 +48,10 @@ const TeamDetailUserCard: React.FC<Props> = ({ ranking, selectedMode, rankingTyp
             </Link>
             <div className="flex items-center gap-1 mt-0.5">
               {ranking.user.country_code && (
-                <LazyFlag
-                  src={`/image/flag/${ranking.user.country_code.toLowerCase()}.svg`}
+                <Flag
+                  code={ranking.user.country_code.toLowerCase()}
                   alt={ranking.user.country_code}
-                  className="w-3 h-2 sm:w-4 sm:h-3 rounded-sm flex-shrink-0"
+                  className="h-3 sm:h-3.5"
                   title={ranking.user.country?.name || ranking.user.country_code}
                 />
               )}
@@ -107,10 +107,10 @@ const TeamDetailUserCard: React.FC<Props> = ({ ranking, selectedMode, rankingTyp
           </Link>
           <div className="flex items-center gap-1 mt-0.5">
             {ranking.user.country_code && (
-              <LazyFlag
-                src={`/image/flag/${ranking.user.country_code.toLowerCase()}.svg`}
+              <Flag
+                code={ranking.user.country_code.toLowerCase()}
                 alt={ranking.user.country_code}
-                className="w-3 h-2 sm:w-4 sm:h-3 rounded-sm flex-shrink-0"
+                className="h-3 sm:h-3.5"
                 title={ranking.user.country?.name || ranking.user.country_code}
               />
             )}

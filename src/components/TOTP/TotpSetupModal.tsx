@@ -6,6 +6,7 @@ import QRCode from 'react-qr-code';
 import toast from 'react-hot-toast';
 import { userAPI, type TOTPCreateStart, type TOTPBackupCodes } from '../../utils/api';
 import { isRecord } from '../../utils/typeGuards';
+import Spinner from '../primitives/Spinner';
 
 interface TotpSetupModalProps {
   isOpen: boolean;
@@ -153,7 +154,7 @@ const TotpSetupModal: React.FC<TotpSetupModalProps> = ({ isOpen, onClose, onSucc
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 overflow-hidden">
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4 overflow-hidden">
           {/* 背景遮罩 */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -175,7 +176,7 @@ const TotpSetupModal: React.FC<TotpSetupModalProps> = ({ isOpen, onClose, onSucc
               {/* 标题和关闭按钮 */}
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
-                  <FiShield className="w-6 h-6 text-osu-pink" />
+                  <FiShield className="w-6 h-6 text-accent" />
                   <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                     {t('settings.totp.setupTitle')}
                   </h2>
@@ -283,7 +284,7 @@ const TotpSetupModal: React.FC<TotpSetupModalProps> = ({ isOpen, onClose, onSucc
 
                     {isLoading && (
                       <div className="flex items-center justify-center py-4">
-                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-osu-pink"></div>
+                        <Spinner size="md" className="text-accent-solid" />
                       </div>
                     )}
                   </motion.div>

@@ -94,7 +94,7 @@ const TotpDisableModal: React.FC<TotpDisableModalProps> = ({ isOpen, onClose, on
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 overflow-hidden">
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4 overflow-hidden">
           {/* 背景遮罩 */}
           <motion.div
             initial={{ opacity: 0 }}

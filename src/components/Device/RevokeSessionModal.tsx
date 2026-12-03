@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiX, FiTrash2, FiAlertTriangle } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import type { DeviceSession } from '../../types/device';
+import Spinner from '../primitives/Spinner';
 
 interface RevokeSessionModalProps {
   isOpen: boolean;
@@ -62,7 +63,7 @@ const RevokeSessionModal: React.FC<RevokeSessionModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4">
           {/* 背景遮罩 */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -149,7 +150,7 @@ const RevokeSessionModal: React.FC<RevokeSessionModalProps> = ({
               >
                 {isRevoking ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <Spinner size="sm" className="text-white" />
                     <span>{t('settings.device.sessions.revoking', '撤销中...')}</span>
                   </>
                 ) : (

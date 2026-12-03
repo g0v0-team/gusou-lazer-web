@@ -5,6 +5,7 @@ import { beatmapAPI } from '../../utils/api';
 import toast from 'react-hot-toast';
 import { ExternalLink, Search } from 'lucide-react';
 import type { Beatmap, Beatmapset } from '../../types';
+import Spinner from '../primitives/Spinner';
 
 interface BeatmapUrlLoaderProps {
   onLoad?: (data: { beatmapset: Beatmapset; beatmap?: Beatmap }) => void;
@@ -66,7 +67,7 @@ const BeatmapUrlLoader: React.FC<BeatmapUrlLoaderProps> = ({ onLoad, className =
     >
       <div className="px-6 py-4 bg-gradient-to-r from-osu-pink/10 to-transparent border-b border-slate-200 dark:border-slate-700">
         <h3 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-          <ExternalLink size={20} className="text-osu-pink" />
+          <ExternalLink size={20} className="text-accent" />
           {t('beatmap.loadFromUrl')}
         </h3>
       </div>
@@ -114,7 +115,7 @@ const BeatmapUrlLoader: React.FC<BeatmapUrlLoaderProps> = ({ onLoad, className =
         >
           {loading ? (
             <>
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+              <Spinner size="sm" className="text-white" />
               {t('beatmap.loading')}
             </>
           ) : (

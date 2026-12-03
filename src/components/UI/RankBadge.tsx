@@ -1,74 +1,53 @@
 import React from 'react';
+import { cn } from '../../utils/cn';
+
+export type RankBadgeSize = 'sm' | 'md' | 'lg';
 
 interface RankBadgeProps {
   rank: number;
-  size?: 'sm' | 'md' | 'lg';
+  size?: RankBadgeSize;
+  /** 数字前是否加 `#`。列表里整列都是名次时不需要，单独出现的分数排名需要 */
+  hash?: boolean;
   className?: string;
 }
 
-interface RankStyle {
-  bg: string;
-  text: string;
-  border?: string;
-  shadow?: string;
-}
+const sizes: Record<RankBadgeSize, string> = {
+  sm: 'text-xs',
+  md: 'text-sm',
+  lg: 'text-base',
+};
 
-const RankBadge: React.FC<RankBadgeProps> = ({ rank, size = 'md', className = '' }) => {
-  const sizeClasses = {
-    sm: 'w-12 h-6 text-xs',
-    md: 'w-14 h-7 text-sm',
-    lg: 'w-16 h-8 text-base',
-  } as const;
+/** 前三名的奖牌点颜色；只做提示，不承担"这是第几"的唯一编码 */
+const medalTone: Record<number, string> = {
+  1: 'bg-medal-1',
+  2: 'bg-medal-2',
+  3: 'bg-medal-3',
+};
 
-  const getRankStyle = (): RankStyle => {
-    if (rank <= 3) {
-      switch (rank) {
-        case 1:
-          return {
-            bg: 'bg-gradient-to-br from-yellow-400 via-yellow-500 to-amber-500',
-            text: 'text-white',
-            shadow: 'shadow-lg shadow-yellow-500/30',
-          };
-        case 2:
-          return {
-            bg: 'bg-gradient-to-br from-gray-300 via-gray-400 to-gray-500',
-            text: 'text-white',
-            shadow: 'shadow-lg shadow-gray-400/30',
-          };
-        case 3:
-          return {
-            bg: 'bg-gradient-to-br from-orange-400 via-orange-500 to-orange-600',
-            text: 'text-white',
-            shadow: 'shadow-lg shadow-orange-500/30',
-          };
-      }
-    }
-
-    return {
-      bg: 'bg-gray-100 dark:bg-gray-700/80',
-      text: 'text-gray-700 dark:text-gray-300',
-      shadow: 'shadow-sm',
-    };
-  };
-
-  const style = getRankStyle();
+/**
+ * 名次。
+ * 旧实现是「渐变底 + 白字 + 投影 + hover 放大」的色块：白字压黄 500 只有 1.92:1，
+ * 是全站对比度最低的一处，而它表达的恰好是最需要读清的数字。
+ * 现在回归数字本身：等宽数字右对齐，前三名只加一个 6px 奖牌点。
+ */
+const RankBadge: React.FC<RankBadgeProps> = ({ rank, size = 'md', hash = false, className }) => {
+  const medal = medalTone[rank];
 
   return (
-    <div
-      className={`
-        inline-flex items-center justify-center rounded-lg font-bold
-        ${sizeClasses[size]} 
-        ${style.bg} 
-        ${style.text}
-        ${style.shadow || ''}
-        transition-all duration-200 hover:scale-105
-        ${className}
-      `
-        .replace(/\s+/g, ' ')
-        .trim()}
+    <span
+      className={cn(
+        'inline-flex min-w-10 items-baseline justify-end gap-1.5 font-semibold tabular-nums text-fg-muted',
+        sizes[size],
+        rank <= 3 && 'text-fg',
+        className
+      )}
     >
-      #{rank}
-    </div>
+      {medal && <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', medal)} aria-hidden />}
+      <span>
+        {hash && '#'}
+        {rank.toLocaleString()}
+      </span>
+    </span>
   );
 };
 

@@ -198,10 +198,10 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
                 onClick={() => fileInputRef.current?.click()}
               >
                 <FiUpload
-                  className={`w-12 h-12 mx-auto mb-4 ${isDragOver ? 'text-osu-pink' : 'text-gray-400'}`}
+                  className={`w-12 h-12 mx-auto mb-4 ${isDragOver ? 'text-accent' : 'text-gray-400'}`}
                 />
                 <p
-                  className={`mb-2 ${isDragOver ? 'text-osu-pink' : 'text-gray-600 dark:text-gray-400'}`}
+                  className={`mb-2 ${isDragOver ? 'text-accent' : 'text-gray-600 dark:text-gray-400'}`}
                 >
                   {isDragOver ? '释放文件开始上传' : '点击选择图片或拖拽图片到此处'}
                 </p>

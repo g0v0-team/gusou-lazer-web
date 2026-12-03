@@ -7,7 +7,6 @@ import toast from 'react-hot-toast';
 
 import LazyAvatar from '../components/UI/LazyAvatar';
 import LazyBackgroundImage from '../components/UI/LazyBackgroundImage';
-import LazyFlag from '../components/UI/LazyFlag';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
 import ModsDisplay from '../components/UI/ModsDisplay';
 import BeatmapLink from '../components/UI/BeatmapLink';
@@ -18,6 +17,7 @@ import type { ScoreDetail, ScoreStatistics, User } from '../types';
 import { beatmapAPI, handleApiError, scoreAPI, userAPI } from '../utils/api';
 import { getApiErrorStatus } from '../utils/typeGuards';
 import { useSsrData } from '../contexts/useSsrData';
+import Flag from '../components/primitives/Flag';
 
 type SupportedRulesetId = 0 | 1 | 2 | 3;
 type StatisticColor = 'perfect' | 'great' | 'good' | 'ok' | 'meh' | 'miss' | 'extra';
@@ -494,19 +494,19 @@ const ScorePage = () => {
               />
               <div className="mt-1.5 flex items-center gap-2">
                 {score.user.country_code && (
-                  <LazyFlag
-                    src={`/image/flag/${score.user.country_code.toLowerCase()}.svg`}
+                  <Flag
+                    code={score.user.country_code.toLowerCase()}
                     alt={score.user.country_code}
+                    className="h-4"
                     title={playerCountryName}
-                    className="h-4 w-6 shrink-0 rounded-sm"
                   />
                 )}
                 {playerTeam && (
-                  <LazyFlag
+                  <Flag
                     src={playerTeam.flag_url}
                     alt={playerTeam.short_name}
+                    className="h-[18px]"
                     title={playerTeam.name}
-                    className="h-[18px] w-8 shrink-0 rounded-sm"
                   />
                 )}
               </div>
@@ -637,7 +637,7 @@ const ScoreStat = ({
       : accent === 'green'
         ? 'text-green-700 dark:text-green-400'
         : accent === 'pink'
-          ? 'text-pink-700 dark:text-osu-pink'
+          ? 'text-pink-700 dark:text-accent'
           : 'text-gray-900 dark:text-white';
 
   return (
@@ -705,7 +705,7 @@ const ActionButton = ({
       primary
         ? 'border-transparent bg-osu-pink text-slate-950 hover:brightness-105'
         : active
-          ? 'border-osu-pink/40 bg-osu-pink/10 text-osu-pink hover:bg-osu-pink/15'
+          ? 'border-osu-pink/40 bg-osu-pink/10 text-accent hover:bg-osu-pink/15'
           : 'border-default bg-btn-bg text-text-primary hover:bg-btn-bg-hover'
     }`}
   >

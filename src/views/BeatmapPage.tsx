@@ -5,7 +5,7 @@ import type { TFunction } from 'i18next';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
 import toast from 'react-hot-toast';
-import { Download, ExternalLink, Eye, Heart, Loader2, Star, Play } from 'lucide-react';
+import { Download, ExternalLink, Eye, Heart, Star, Play } from 'lucide-react';
 import { FaEllipsisV, FaDownload } from 'react-icons/fa';
 import {
   useFloating,
@@ -35,7 +35,6 @@ import { AudioPlayButton, AudioPlayerControls } from '../components/UI/AudioPlay
 import GameModeSelector from '../components/UI/GameModeSelector';
 import CustomSelect from '../components/UI/CustomSelect';
 import LazyAvatar from '../components/UI/LazyAvatar';
-import LazyFlag from '../components/UI/LazyFlag';
 import RankBadge from '../components/UI/RankBadge';
 import ModsDisplay from '../components/UI/ModsDisplay';
 import { getErrorMessage } from '../utils/typeGuards';
@@ -43,6 +42,8 @@ import { getStarDifficultyColor, getStarDifficultyTextColor } from '../utils/sta
 import StarRatingBadge from '../components/UI/StarRatingBadge';
 import BeatmapPageSkeleton from '../components/Beatmap/BeatmapPageSkeleton';
 import { useSsrData } from '../contexts/useSsrData';
+import Spinner from '../components/primitives/Spinner';
+import Flag from '../components/primitives/Flag';
 
 // ── 状态颜色 ─────────────────────────────────────────────────────────────────
 
@@ -1048,7 +1049,7 @@ const BeatmapPage: React.FC = () => {
           {/* 排行榜内容 */}
           {scoresLoading ? (
             <div className="flex items-center justify-center py-12 gap-2 text-text-secondary">
-              <Loader2 className="h-5 w-5 animate-spin text-accent" />
+              <Spinner size="md" className="text-accent" />
               <span>{t('beatmap.scoreboard.noScores.loading')}</span>
             </div>
           ) : scoresError ? (
@@ -1215,7 +1216,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
           >
             {label}
           </span>
-          <RankBadge rank={rank} size="md" />
+          <RankBadge rank={rank} size="md" className="text-white/85" />
         </div>
 
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
@@ -1247,19 +1248,19 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
 
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-white/65">
                 {score.user.country_code && (
-                  <LazyFlag
-                    src={`/image/flag/${score.user.country_code.toLowerCase()}.svg`}
+                  <Flag
+                    code={score.user.country_code.toLowerCase()}
                     alt={score.user.country_code}
+                    className="h-3.5"
                     title={score.user.country.name}
-                    className="h-3.5 w-5 rounded-sm"
                   />
                 )}
                 {score.user.team && (
-                  <LazyFlag
+                  <Flag
                     src={score.user.team.flag_url}
                     alt={score.user.team.short_name}
+                    className="h-3.5"
                     title={score.user.team.name}
-                    className="h-3.5 w-5 rounded-sm"
                   />
                 )}
                 <span
@@ -1415,11 +1416,7 @@ const ScoreRow: React.FC<ScoreRowProps> = ({
       }`}
     >
       <td className="w-10 px-0 py-2 align-middle sm:w-16 sm:px-3">
-        <RankBadge
-          rank={rank}
-          size="sm"
-          className="max-sm:w-10 max-sm:rounded-md max-sm:text-2xs"
-        />
+        <RankBadge rank={rank} size="sm" hash className="max-sm:text-2xs" />
       </td>
       <td className="hidden w-14 px-2 py-2 align-middle sm:table-cell">
         <img src={getRankIcon(score.rank)} alt={score.rank} className="w-8 h-8" loading="lazy" />
@@ -1438,17 +1435,17 @@ const ScoreRow: React.FC<ScoreRowProps> = ({
                 {score.user.username}
               </Link>
               {score.user.country_code && (
-                <LazyFlag
-                  src={`/image/flag/${score.user.country_code.toLowerCase()}.svg`}
+                <Flag
+                  code={score.user.country_code.toLowerCase()}
                   alt={score.user.country_code}
-                  className="hidden h-3 w-4 flex-shrink-0 rounded-sm sm:block"
+                  className="hidden h-3 sm:block"
                 />
               )}
               {score.user.team && (
-                <LazyFlag
+                <Flag
                   src={score.user.team.flag_url}
                   alt={score.user.team.short_name}
-                  className="hidden h-3 w-4 flex-shrink-0 rounded-sm sm:block"
+                  className="hidden h-3 sm:block"
                 />
               )}
             </div>
@@ -1511,7 +1508,7 @@ const ScoreRow: React.FC<ScoreRowProps> = ({
                 ref={refs.setFloating}
                 style={floatingStyles}
                 {...getFloatingProps()}
-                className="w-48 bg-card rounded-lg shadow-xl border border-border-color overflow-hidden z-[9999]"
+                className="w-48 bg-card rounded-lg shadow-xl border border-border-color overflow-hidden z-pop"
               >
                 {/* 查看详情 */}
                 <button

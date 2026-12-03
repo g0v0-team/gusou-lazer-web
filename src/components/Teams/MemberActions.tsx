@@ -53,7 +53,7 @@ const MemberActions: React.FC<Props> = ({ member, team, onMemberRemoved }) => {
 
       {showActions && (
         <>
-          <div className="absolute right-0 top-full mt-1 w-32 bg-card border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50">
+          <div className="absolute right-0 top-full mt-1 w-32 bg-card border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-pop">
             <div className="py-1">
               <button
                 onClick={handleKickMember}
@@ -67,7 +67,7 @@ const MemberActions: React.FC<Props> = ({ member, team, onMemberRemoved }) => {
           </div>
 
           {/* 点击外部关闭菜单 */}
-          <div className="fixed inset-0 z-40" onClick={() => setShowActions(false)} />
+          <div className="fixed inset-0 z-nav" onClick={() => setShowActions(false)} />
         </>
       )}
     </div>

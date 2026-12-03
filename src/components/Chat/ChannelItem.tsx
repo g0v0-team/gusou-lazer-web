@@ -2,7 +2,7 @@ import React from 'react';
 import { Hash, Lock, MessageCircle, Users } from 'lucide-react';
 import type { ChatChannel } from '../../types';
 import { DEFAULT_AVATAR_URL, nextAvatarFallback } from '../../utils/avatar';
-import { useTranslation } from 'react-i18next';
+import UnreadCount from '../primitives/UnreadCount';
 
 interface ChannelItemProps {
   channel: ChatChannel;
@@ -25,8 +25,6 @@ const getInitial = (name: string): string => {
  * 未读数气泡：公频用主题色，团队与私信用红色。
  */
 const ChannelItem: React.FC<ChannelItemProps> = ({ channel, isSelected, onClick }) => {
-  const { t } = useTranslation();
-
   // 私聊头像来源优先级：用户资料 > 服务端给的 icon > 默认头像
   const primaryAvatar = React.useMemo(() => {
     if (channel.type !== 'PM') return null;
@@ -114,8 +112,7 @@ const ChannelItem: React.FC<ChannelItemProps> = ({ channel, isSelected, onClick 
   };
 
   // 公频用主题色气泡，团队与私信用红色气泡
-  const badgeClass =
-    channel.type === 'TEAM' || channel.type === 'PM' ? 'bg-red-500' : 'bg-osu-pink';
+  const badgeTone = channel.type === 'TEAM' || channel.type === 'PM' ? 'danger' : 'accent';
 
   return (
     <button
@@ -140,14 +137,7 @@ const ChannelItem: React.FC<ChannelItemProps> = ({ channel, isSelected, onClick 
         {channel.name}
       </span>
 
-      {unreadCount > 0 && (
-        <span
-          className={`flex h-[18px] min-w-[18px] flex-shrink-0 items-center justify-center rounded-full px-1 text-2xs font-bold leading-none text-white ${badgeClass}`}
-          aria-label={t('messages.sidebar.unreadCount', { count: unreadCount })}
-        >
-          {unreadCount > 99 ? '99+' : unreadCount}
-        </span>
-      )}
+      <UnreadCount value={unreadCount} tone={badgeTone} className="flex-shrink-0" />
     </button>
   );
 };

@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import RankBadge from '../UI/RankBadge';
 import LazyBackgroundImage from '../UI/LazyBackgroundImage';
 import LazyAvatar from '../UI/LazyAvatar';
-import LazyFlag from '../UI/LazyFlag';
 import { GAME_MODE_COLORS } from '../../types';
 import type { UserRanking, GameMode, RankingType } from '../../types';
+import Flag from '../primitives/Flag';
 
 interface Props {
   ranking: UserRanking;
@@ -67,11 +67,11 @@ const UserRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode, ranking
             <div className="flex items-center gap-1 mt-0.5">
               {ranking.user.country_code && (
                 <>
-                  <LazyFlag
-                    src={`/image/flag/${ranking.user.country_code.toLowerCase()}.svg`}
+                  <Flag
+                    code={ranking.user.country_code.toLowerCase()}
                     alt={ranking.user.country_code}
-                    className="w-3 h-2 sm:w-4 sm:h-3 rounded-sm flex-shrink-0"
-                    //title={ranking.user.country?.name || ranking.user.country_code}
+                    className="h-3 sm:h-3.5"
+                    title={ranking.user.country?.name || ranking.user.country_code}
                     data-tooltip-id={`country-tooltip-${ranking.user.id}`}
                     data-tooltip-content={ranking.user.country?.name || ranking.user.country_code}
                   />
@@ -85,11 +85,11 @@ const UserRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode, ranking
               )}
               {ranking.user.team && (
                 <>
-                  <LazyFlag
+                  <Flag
                     src={ranking.user.team.flag_url}
                     alt={ranking.user.team.short_name}
-                    className="w-3 h-2 sm:w-4 sm:h-3 rounded-sm flex-shrink-0 ml-1"
-                    //title={ranking.user.team.short_name}
+                    className="h-3 sm:h-3.5 ml-1"
+                    title={ranking.user.team.short_name}
                     data-tooltip-id={`team-tooltip-${ranking.user.id}`}
                     data-tooltip-content={ranking.user.team.short_name}
                   />
@@ -184,11 +184,11 @@ const UserRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode, ranking
           <div className="flex items-center gap-1 mt-0.5">
             {ranking.user.country_code && (
               <>
-                <LazyFlag
-                  src={`/image/flag/${ranking.user.country_code.toLowerCase()}.svg`}
+                <Flag
+                  code={ranking.user.country_code.toLowerCase()}
                   alt={ranking.user.country_code}
-                  className="w-3 h-2 sm:w-4 sm:h-3 rounded-sm flex-shrink-0"
-                  //title={ranking.user.country?.name || ranking.user.country_code}
+                  className="h-3 sm:h-3.5"
+                  title={ranking.user.country?.name || ranking.user.country_code}
                   data-tooltip-id={`country-tooltip-bg-${ranking.user.id}`}
                   data-tooltip-content={ranking.user.country?.name || ranking.user.country_code}
                 />
@@ -202,11 +202,11 @@ const UserRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode, ranking
             )}
             {ranking.user.team && (
               <>
-                <LazyFlag
+                <Flag
                   src={ranking.user.team.flag_url}
                   alt={ranking.user.team.short_name}
-                  className="w-3 h-2 sm:w-4 sm:h-3 rounded-sm flex-shrink-0 ml-1"
-                  //title={ranking.user.team.short_name}
+                  className="h-3 sm:h-3.5 ml-1"
+                  title={ranking.user.team.short_name}
                   data-tooltip-id={`team-tooltip-bg-${ranking.user.id}`}
                   data-tooltip-content={ranking.user.team.short_name}
                 />

@@ -28,7 +28,7 @@ export default function UnofficialProjectNotice() {
   }, []);
 
   return (
-    <Dialog open={isOpen} onClose={() => {}} className="relative z-[10000]">
+    <Dialog open={isOpen} onClose={() => {}} className="relative z-toast">
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" aria-hidden="true" />
       <div className="fixed inset-0 overflow-y-auto">
         <div className="flex min-h-full items-center justify-center p-4 sm:p-6">

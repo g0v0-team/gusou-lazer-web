@@ -161,7 +161,7 @@ const ClientVerificationPage: React.FC = () => {
             className="w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-3"
             style={{ background: 'var(--bg-accent-medium)' }}
           >
-            <FiShield className="w-6 h-6 text-osu-pink" />
+            <FiShield className="w-6 h-6 text-accent" />
           </div>
           <h2 className="text-lg font-bold text-text-primary text-center mb-1">
             {t('clientVerification.title')}

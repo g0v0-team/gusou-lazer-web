@@ -138,9 +138,9 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
 
   const getIcon = () => {
     return method === 'totp' ? (
-      <Smartphone className="w-5 h-5 text-osu-pink" />
+      <Smartphone className="w-5 h-5 text-accent" />
     ) : (
-      <Mail className="w-5 h-5 text-osu-pink" />
+      <Mail className="w-5 h-5 text-accent" />
     );
   };
 
@@ -152,7 +152,7 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+          className="fixed inset-0 z-modal flex items-center justify-center p-4"
           style={{ overflow: 'hidden' }}
         >
           {/* 背景遮罩 */}
@@ -253,7 +253,7 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
                 <button
                   onClick={handleSwitchMethod}
                   disabled={isLoading}
-                  className="w-full text-osu-pink hover:text-osu-pink/80 text-sm font-medium py-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full text-accent hover:text-accent/80 text-sm font-medium py-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {method === 'totp' ? t('verification.switchToMail') : t('verification.totpTitle')}
                 </button>

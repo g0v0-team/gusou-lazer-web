@@ -5,7 +5,6 @@ import {
   FiShield,
   FiShieldOff,
   FiHeart,
-  FiLoader,
   FiUsers,
   FiUser,
   FiUserCheck,
@@ -13,6 +12,7 @@ import {
 } from 'react-icons/fi';
 import { FaUserFriends } from 'react-icons/fa';
 import { motion } from 'framer-motion';
+import Spinner from '../primitives/Spinner';
 import {
   useFloating,
   autoUpdate,
@@ -227,7 +227,7 @@ const FriendActions: React.FC<FriendActionsProps> = ({
   // 获取主按钮的图标 - 官方单向好友系统
   const getMainIcon = () => {
     if (loading) {
-      return <FiLoader className="w-4 h-4 animate-spin text-blue-500" />;
+      return <Spinner size="sm" className="text-accent" />;
     }
 
     if (isSelf) {
@@ -325,7 +325,7 @@ const FriendActions: React.FC<FriendActionsProps> = ({
         >
           <div className="flex items-center gap-2">
             {loading || isActionLoading ? (
-              <FiLoader className="w-4 h-4 animate-spin text-blue-500" />
+              <Spinner size="sm" className="text-accent" />
             ) : (
               getMainIcon()
             )}
@@ -361,7 +361,7 @@ const FriendActions: React.FC<FriendActionsProps> = ({
         {/* 图标和数字 */}
         <div className="flex items-center gap-2">
           {loading || isActionLoading ? (
-            <FiLoader className="w-4 h-4 animate-spin text-blue-500" />
+            <Spinner size="sm" className="text-accent" />
           ) : (
             getMainIcon()
           )}
@@ -401,7 +401,7 @@ const FriendActions: React.FC<FriendActionsProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -5 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="mt-10 w-48 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-1 overflow-hidden focus:outline-none z-[9999]"
+            className="mt-10 w-48 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-1 overflow-hidden focus:outline-none z-pop"
           >
             {menuItems.map((item) => (
               <button
@@ -429,7 +429,7 @@ const FriendActions: React.FC<FriendActionsProps> = ({
                   ${item.className || 'text-gray-700 dark:text-gray-300'}
                 `}
               >
-                {isActionLoading ? <FiLoader className="w-4 h-4 animate-spin" /> : item.icon}
+                {isActionLoading ? <Spinner size="sm" /> : item.icon}
                 <span>{item.label}</span>
               </button>
             ))}

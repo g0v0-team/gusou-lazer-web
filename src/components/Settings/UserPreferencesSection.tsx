@@ -9,6 +9,7 @@ import CustomSelect from '../UI/CustomSelect';
 import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer';
 import { useProfileColor } from '../../contexts/ProfileColorContext';
 import type { UserPreferences, BeatmapsetCardSize, BeatmapDownload } from '../../types';
+import Spinner from '../primitives/Spinner';
 
 // 辅助函数：将 HEX 颜色转换为 HSL
 const hexToHue = (hex: string): number => {
@@ -203,7 +204,7 @@ const UserPreferencesSection: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-osu-pink"></div>
+        <Spinner size="lg" className="text-accent-solid" />
         <span className="ml-3 text-gray-600 dark:text-gray-400">
           {t('settings.preferences.loading')}
         </span>

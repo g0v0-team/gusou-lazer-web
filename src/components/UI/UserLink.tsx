@@ -12,7 +12,7 @@ const UserLink: React.FC<UserLinkProps> = ({ userId, username, className = '', c
   return (
     <Link
       to={`/users/${userId}`}
-      className={`hover:text-osu-pink transition-colors duration-200 ${className}`}
+      className={`hover:text-accent transition-colors duration-200 ${className}`}
       title={`查看 ${username} 的个人资料`}
     >
       {children || username}

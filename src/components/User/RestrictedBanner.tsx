@@ -18,7 +18,7 @@ const RestrictedBanner: React.FC<RestrictedBannerProps> = ({ className = '' }) =
   return (
     <>
       {/* 移动端：底部横幅 */}
-      <div className={`md:hidden fixed bottom-0 left-0 right-0 z-50 ${className}`}>
+      <div className={`md:hidden fixed bottom-0 left-0 right-0 z-nav ${className}`}>
         <div className="bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-4 shadow-lg">
           <div className="flex items-start gap-3">
             <FaExclamationTriangle className="h-6 w-6 flex-shrink-0 mt-0.5" />
@@ -40,7 +40,7 @@ const RestrictedBanner: React.FC<RestrictedBannerProps> = ({ className = '' }) =
       </div>
 
       {/* 桌面端：右下角圆角提示框 */}
-      <div className={`hidden md:block fixed bottom-6 right-6 z-50 ${className}`}>
+      <div className={`hidden md:block fixed bottom-6 right-6 z-nav ${className}`}>
         <div className="bg-gradient-to-br from-red-600 to-red-700 text-white rounded-2xl shadow-2xl max-w-md overflow-hidden">
           <div className="px-6 py-5">
             <div className="flex items-start gap-4">
