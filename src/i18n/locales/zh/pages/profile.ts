@@ -64,6 +64,7 @@ export const profilePage = {
         beatmapLoved: '谱面获得Loved',
         beatmapRevived: '谱面被复活',
         beatmapDeleted: '谱面被删除',
+        userpageUpdate: '更新了个人资料页',
         usernameChange: '更改了用户名',
         supportAgain: '再次成为了支持者',
         supportFirst: '首次成为了支持者',

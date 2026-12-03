@@ -25,6 +25,13 @@ export const rankingsPage = {
       country: 'Country',
       allCountries: 'All Countries',
     },
+    table: {
+      rank: 'Rank',
+      player: 'Player',
+      performance: 'Performance',
+      score: 'Score',
+      accuracy: 'Accuracy',
+    },
     userCard: {
       rank: 'Rank',
       performance: 'Performance',

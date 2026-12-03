@@ -64,6 +64,7 @@ export const profilePage = {
         beatmapLoved: 'beatmap was loved',
         beatmapRevived: 'beatmap was revived',
         beatmapDeleted: 'beatmap was deleted',
+        userpageUpdate: 'updated profile page',
         usernameChange: 'changed username',
         supportAgain: 'became a Supporter again',
         supportFirst: 'became a Supporter for the first time',

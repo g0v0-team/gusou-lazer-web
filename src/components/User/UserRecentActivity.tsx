@@ -4,17 +4,36 @@ import { useTranslation } from 'react-i18next';
 import { userAPI } from '../../utils/api';
 import type { UserActivity } from '../../types';
 import { getUserPageSsrActivityLimit } from '../../utils/userPageSsr';
-import { useProfileColor } from '../../contexts/ProfileColorContext';
+import { getModeIconClass, getModeLabel } from '../../utils/modeIcon';
+import { cn } from '../../utils/cn';
 import { Button, EmptyState, Skeleton, Spinner } from '../primitives';
 import BeatmapLink from '../UI/BeatmapLink';
-import { FaTrophy, FaCrown, FaUpload, FaEdit, FaHeart, FaUser } from 'react-icons/fa';
+import {
+  ArrowDown,
+  Check,
+  Heart,
+  Info,
+  PenLine,
+  RefreshCw,
+  SquarePen,
+  Trash,
+  TrendingUp,
+  Trophy,
+  Upload,
+  UserPen,
+} from 'lucide-react';
 
 interface UserRecentActivityProps {
   userId: number;
   className?: string;
   initialActivities?: UserActivity[];
   initialHasMore?: boolean;
+  /** 列表最大高度（px）；传 null 表示不限高，仅设计台预览用 */
+  maxHeight?: number | null;
 }
+
+/** 列表最大高度：超过就内部滚动，主列长度可预测（用户要求「原位 + 限高」） */
+const LIST_MAX_HEIGHT = 420;
 
 // 时间格式化函数
 const formatTimeAgo = (dateString: string, t: TFunction): string => {
@@ -58,32 +77,74 @@ const getRankIcon = (rank: string) => {
   return rankImageMap[rank] || rankImageMap['F'];
 };
 
-// 活动类型图标映射
+/**
+ * 活动类型图标。
+ */
 const getActivityIcon = (type: string) => {
-  const iconClass = 'w-3 h-3';
+  const iconClass = 'h-4 w-4';
+
   switch (type) {
     case 'rank':
-      return <FaTrophy className={`text-yellow-500 ${iconClass}`} />;
+      return <TrendingUp className={`${iconClass} text-accent`} />;
     case 'rank_lost':
-      return <FaTrophy className={`text-gray-400 ${iconClass}`} />;
+      return <ArrowDown className={`${iconClass} text-fg-subtle`} />;
     case 'achievement':
-      return <FaCrown className={`text-purple-500 ${iconClass}`} />;
+      return <Trophy className={`${iconClass} text-warning`} />;
     case 'beatmapset_upload':
-      return <FaUpload className={`text-blue-500 ${iconClass}`} />;
+      return <Upload className={`${iconClass} text-accent`} />;
     case 'beatmapset_approve':
+      return <Check className={`${iconClass} text-success`} />;
     case 'beatmapset_revive':
+      return <RefreshCw className={`${iconClass} text-accent`} />;
     case 'beatmapset_update':
-      return <FaEdit className={`text-green-500 ${iconClass}`} />;
+      return <PenLine className={`${iconClass} text-accent`} />;
+    case 'beatmapset_delete':
+      return <Trash className={`${iconClass} text-fg-subtle`} />;
     case 'user_support_again':
     case 'user_support_first':
     case 'user_support_gift':
-      return <FaHeart className={`text-red-500 ${iconClass}`} />;
+      return <Heart className={`${iconClass} text-danger`} />;
     case 'username_change':
+      return <UserPen className={`${iconClass} text-accent`} />;
     case 'userpageUpdate':
-      return <FaUser className={`text-blue-400 ${iconClass}`} />;
+      return <SquarePen className={`${iconClass} text-accent`} />;
     default:
-      return <FaTrophy className={`text-gray-500 ${iconClass}`} />;
+      return <Info className={`${iconClass} text-fg-subtle`} />;
   }
+};
+
+/** 谱面集类事件取标题/链接：优先 beatmapset，回落到 beatmap（两种字段后端都用过） */
+const getSetTitle = (activity: UserActivity) =>
+  activity.beatmapset?.title ?? activity.beatmap?.title;
+const getSetUrl = (activity: UserActivity) => activity.beatmapset?.url ?? activity.beatmap?.url;
+
+/** 标题栏：加载 / 错误 / 正常三种状态共用，装饰条固定为 accent（不再随个人色闪变） */
+const ActivityHeader: React.FC<{ title: string }> = ({ title }) => (
+  <div className="mb-4 flex items-center gap-3">
+    <div className="h-6 w-1 rounded-full bg-accent" />
+    <h3 className="text-xl font-bold text-fg">{title}</h3>
+  </div>
+);
+
+/** 谱面集类事件共用一条渲染：一句文案 + 谱面链接，避免五种类型各写一遍 */
+const SetActivity: React.FC<{ label: string; activity: UserActivity }> = ({ label, activity }) => {
+  const title = getSetTitle(activity);
+  const url = getSetUrl(activity);
+
+  return (
+    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+      <span>{label}</span>
+      {title && (
+        <BeatmapLink
+          beatmapUrl={url}
+          className="max-w-full truncate font-medium text-accent hover:underline"
+          title={title}
+        >
+          {title}
+        </BeatmapLink>
+      )}
+    </span>
+  );
 };
 
 // 获取活动描述
@@ -91,122 +152,134 @@ const getActivityDescription = (activity: UserActivity, t: TFunction) => {
   switch (activity.type) {
     case 'rank':
       return (
-        <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
-          <span className="text-xs sm:text-sm">{t('profile.activities.types.rank.prefix')}</span>
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <span>{t('profile.activities.types.rank.prefix')}</span>
           <BeatmapLink
             beatmapUrl={activity.beatmap?.url}
-            className="text-blue-600 dark:text-blue-400 hover:underline font-medium text-xs sm:text-sm truncate max-w-[120px] sm:max-w-none"
+            className="max-w-full truncate font-medium text-accent hover:underline"
             title={activity.beatmap?.title}
           >
             {activity.beatmap?.title}
           </BeatmapLink>
-          <span className="text-xs sm:text-sm">{t('profile.activities.types.rank.middle')}</span>
+          <span>{t('profile.activities.types.rank.middle')}</span>
           {activity.scorerank && (
+            /* 源文件 32 × 21.9（宽高比 ≈1.46）；原来写死 h-4 w-4 会压成方形、
+               实际图案只有 11px 高。改成只给高度、宽度自动，撑满 24px 行高。 */
             <img
               src={getRankIcon(activity.scorerank || 'C')}
               alt={activity.scorerank}
-              className="w-5 h-5"
+              className="h-6 w-auto shrink-0 object-contain"
             />
           )}
-          <span className="text-xs sm:text-sm">{t('profile.activities.types.rank.grade')}</span>
+          <span>{t('profile.activities.types.rank.grade')}</span>
           {activity.rank && (
-            <>
-              <span className="text-xs sm:text-sm">
-                {t('profile.activities.types.rank.rankPrefix')}
-              </span>
-              <span className="font-bold text-yellow-600 dark:text-yellow-400 text-xs sm:text-sm">
-                {activity.rank}
-              </span>
-            </>
+            <span>
+              {t('profile.activities.types.rank.rankPrefix')}
+              <span className="font-semibold tabular-nums text-fg">{activity.rank}</span>
+            </span>
           )}
-        </div>
+        </span>
       );
     case 'rank_lost':
       return (
-        <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
-          <span className="text-xs sm:text-sm">
-            {t('profile.activities.types.rankLost.prefix')}
-          </span>
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <span>{t('profile.activities.types.rankLost.prefix')}</span>
           <BeatmapLink
             beatmapUrl={activity.beatmap?.url}
-            className="text-blue-600 dark:text-blue-400 hover:underline font-medium text-xs sm:text-sm truncate max-w-[120px] sm:max-w-none"
+            className="max-w-full truncate font-medium text-accent hover:underline"
             title={activity.beatmap?.title}
           >
             {activity.beatmap?.title}
           </BeatmapLink>
-          <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            {t('profile.activities.types.rankLost.suffix')}
-          </span>
-        </div>
+          <span className="text-fg-muted">{t('profile.activities.types.rankLost.suffix')}</span>
+        </span>
       );
     case 'achievement':
       return (
-        <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
-          <span className="text-xs sm:text-sm">{t('profile.activities.types.achievement')}</span>
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <span>{t('profile.activities.types.achievement')}</span>
           {activity.achievement && (
-            <>
-              <a
-                href={`https://inex.osekai.net/medals/${activity.achievement.name || activity.achievement.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 hover:underline text-xs sm:text-sm truncate max-w-[100px] sm:max-w-none"
-                title={activity.achievement.name || activity.achievement.slug}
-              >
-                {activity.achievement.name || activity.achievement.slug}
-              </a>
-            </>
+            <a
+              href={`https://inex.osekai.net/medals/${activity.achievement.name || activity.achievement.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="max-w-full truncate font-medium text-accent hover:underline"
+              title={activity.achievement.name || activity.achievement.slug}
+            >
+              {activity.achievement.name || activity.achievement.slug}
+            </a>
           )}
-        </div>
+        </span>
       );
     case 'beatmapset_upload':
-      return (
-        <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
-          <span className="text-xs sm:text-sm">{t('profile.activities.types.beatmapUpload')}</span>
-          {activity.beatmap && (
-            <BeatmapLink
-              beatmapUrl={activity.beatmap.url}
-              className="text-blue-600 dark:text-blue-400 hover:underline font-medium text-xs sm:text-sm truncate max-w-[120px] sm:max-w-none"
-              title={activity.beatmap.title}
-            >
-              {activity.beatmap.title}
-            </BeatmapLink>
-          )}
-        </div>
-      );
+      return <SetActivity label={t('profile.activities.types.beatmapUpload')} activity={activity} />;
     case 'beatmapset_approve':
       return (
-        <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
-          <span className="text-xs sm:text-sm">{t('profile.activities.types.beatmapRanked')}:</span>
-          {activity.beatmap && (
-            <BeatmapLink
-              beatmapUrl={activity.beatmap.url}
-              className="text-blue-600 dark:text-blue-400 hover:underline font-medium text-xs sm:text-sm truncate max-w-[120px] sm:max-w-none"
-              title={activity.beatmap.title}
-            >
-              {activity.beatmap.title}
-            </BeatmapLink>
-          )}
-        </div>
+        <SetActivity
+          label={`${t('profile.activities.types.beatmapRanked')}:`}
+          activity={activity}
+        />
+      );
+    case 'beatmapset_revive':
+      return (
+        <SetActivity label={t('profile.activities.types.beatmapRevived')} activity={activity} />
+      );
+    case 'beatmapset_update':
+      return (
+        <SetActivity label={t('profile.activities.types.beatmapUpdate')} activity={activity} />
+      );
+    case 'beatmapset_delete':
+      return (
+        <SetActivity label={t('profile.activities.types.beatmapDeleted')} activity={activity} />
       );
     case 'username_change':
-      return (
-        <span className="text-xs sm:text-sm">{t('profile.activities.types.usernameChange')}</span>
-      );
+      return <span>{t('profile.activities.types.usernameChange')}</span>;
+    case 'userpageUpdate':
+      return <span>{t('profile.activities.types.userpageUpdate')}</span>;
     case 'user_support_again':
-      return (
-        <span className="text-xs sm:text-sm">{t('profile.activities.types.supportAgain')}</span>
-      );
+      return <span>{t('profile.activities.types.supportAgain')}</span>;
     case 'user_support_first':
-      return (
-        <span className="text-xs sm:text-sm">{t('profile.activities.types.supportFirst')}</span>
-      );
+      return <span>{t('profile.activities.types.supportFirst')}</span>;
     case 'user_support_gift':
-      return (
-        <span className="text-xs sm:text-sm">{t('profile.activities.types.supportGift')}</span>
-      );
+      return <span>{t('profile.activities.types.supportGift')}</span>;
     default:
-      return <span className="text-xs sm:text-sm">{t('profile.activities.types.activity')}</span>;
+      return <span>{t('profile.activities.types.activity')}</span>;
   }
+};
+
+/**
+ * 一条活动的 meta：模式 + 相对时间。
+ * 模式用仓库已有的 Extra 图标字体（`fa-extra-mode-*`），未知模式回落成文字；
+ * 图标态用 sr-only 保留可读文本，屏幕阅读器不会只剩一个空 <i>。
+ * 宽屏靠右成列（`hidden sm:flex`），窄屏落回描述下方（`sm:hidden`），共用同一份 DOM 内容。
+ */
+const ActivityMeta: React.FC<{ activity: UserActivity; className?: string }> = ({
+  activity,
+  className,
+}) => {
+  const { t } = useTranslation();
+  const iconClass = getModeIconClass(activity.mode);
+
+  return (
+    <div className={cn('items-center gap-1.5 text-xs text-fg-subtle', className)}>
+      {activity.mode && (
+        <>
+          {iconClass ? (
+            <span
+              className="inline-flex items-center text-sm text-fg-muted"
+              title={getModeLabel(activity.mode)}
+            >
+              <i className={iconClass} aria-hidden />
+              <span className="sr-only">{getModeLabel(activity.mode)}</span>
+            </span>
+          ) : (
+            <span>{activity.mode}</span>
+          )}
+        </>
+      )}
+      <span className="tabular-nums">{formatTimeAgo(activity.createdAt, t)}</span>
+    </div>
+  );
 };
 
 const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
@@ -214,9 +287,9 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
   className = '',
   initialActivities,
   initialHasMore,
+  maxHeight = LIST_MAX_HEIGHT,
 }) => {
   const { t } = useTranslation();
-  const { profileColor } = useProfileColor();
   const activityLimit = getUserPageSsrActivityLimit();
   const hasInitialActivities = initialActivities !== undefined;
   const [activities, setActivities] = useState<UserActivity[]>(() => initialActivities ?? []);
@@ -290,20 +363,15 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
     }
   };
 
+  const title = t('profile.activities.title');
+
   if (loading) {
     return (
-      <div className={`${className}`}>
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-              {t('profile.activities.title')}
-            </h3>
-          </div>
-        </div>
-        <div className="space-y-2">
+      <div className={className}>
+        <ActivityHeader title={title} />
+        <div className="space-y-3">
           {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} lines={2} className="p-2" />
+            <Skeleton key={index} lines={2} />
           ))}
         </div>
       </div>
@@ -312,15 +380,8 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
 
   if (error) {
     return (
-      <div className={`${className}`}>
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-              {t('profile.activities.title')}
-            </h3>
-          </div>
-        </div>
+      <div className={className}>
+        <ActivityHeader title={title} />
         <EmptyState
           title={error}
           action={
@@ -334,67 +395,62 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
   }
 
   return (
-    <div className={`${className}`}>
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-1 h-6 bg-osu-pink rounded-full"></div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-            {t('profile.activities.title')}
-          </h3>
-        </div>
-      </div>
+    <div className={className}>
+      <ActivityHeader title={title} />
 
       {activities.length === 0 ? (
         <EmptyState title={t('profile.activities.noActivities')} className="py-6" />
       ) : (
-        <div className="space-y-2">
-          {activities.map((activity) => (
-            <div
-              key={activity.id}
-              className="flex items-start gap-2 p-2 rounded border border-gray-200/50 dark:border-gray-600/30"
-            >
-              <div className="flex-shrink-0 mt-0.5">{getActivityIcon(activity.type)}</div>
+        <>
+          <div
+            className="overflow-y-auto pr-1"
+            style={maxHeight === null ? undefined : { maxHeight }}
+          >
+            <ol className="relative space-y-3 pl-6">
+              {/* 时间轴竖线：起止都落在首/末节点的圆心（圆心在 12px） */}
+              <span aria-hidden className="absolute bottom-3 left-[2.5px] top-3 w-px bg-line" />
 
-              <div className="flex-grow min-w-0">
-                <div className="text-gray-900 dark:text-gray-100">
-                  {getActivityDescription(activity, t)}
-                </div>
-                {/* 手机端时间显示在描述下方 */}
-                <div className="flex items-center gap-2 mt-1 sm:hidden">
-                  {activity.mode && (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200">
-                      {activity.mode}
+              {activities.map((activity) => (
+                <li key={activity.id} className="relative">
+                  {/* 节点圆点：6px，top 9px ⇒ 圆心 12px，与首行文字、图标、右侧 meta 同一水平线 */}
+                  <span
+                    aria-hidden
+                    className="absolute -left-6 top-[9px] h-1.5 w-1.5 rounded-full bg-line-strong"
+                  />
+
+                  {/* 首行统一 24px（leading-6 + h-6）：图标、文字、右侧信息都在这条线上居中对齐 */}
+                  <div className="flex items-start gap-2.5">
+                    <span className="flex h-6 shrink-0 items-center">
+                      {getActivityIcon(activity.type)}
                     </span>
-                  )}
-                  <div className="text-xs text-gray-500 dark:text-gray-400">
-                    {formatTimeAgo(activity.createdAt, t)}
-                  </div>
-                </div>
-              </div>
 
-              {/* 桌面端时间显示在右侧 */}
-              <div className="flex-shrink-0 items-center gap-2 hidden sm:flex">
-                {activity.mode && (
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200">
-                    {activity.mode}
-                  </span>
-                )}
-                <div className="text-xs text-gray-500 dark:text-gray-400">
-                  {formatTimeAgo(activity.createdAt, t)}
-                </div>
-              </div>
-            </div>
-          ))}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm leading-6 text-fg">
+                        {getActivityDescription(activity, t)}
+                      </div>
+
+                      {/* 一份 meta：窄屏落回描述下方，宽屏移到右侧 */}
+                      <ActivityMeta activity={activity} className="mt-0.5 flex sm:hidden" />
+                    </div>
+
+                    <ActivityMeta
+                      activity={activity}
+                      className="hidden h-6 shrink-0 sm:flex"
+                    />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
 
           {hasMore && (
-            <div className="flex justify-center pt-2">
-              <button
+            <div className="mt-3 flex justify-center">
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="min-w-[80px] sm:min-w-[100px] h-[32px] px-3 py-1.5 disabled:bg-gray-400 text-white rounded text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5"
-                style={{ backgroundColor: loadingMore ? undefined : profileColor }}
-                onMouseEnter={(e) => !loadingMore && (e.currentTarget.style.opacity = '0.9')}
-                onMouseLeave={(e) => !loadingMore && (e.currentTarget.style.opacity = '1')}
+                className="min-w-24"
               >
                 {loadingMore ? (
                   <>
@@ -404,10 +460,10 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
                 ) : (
                   <span>{t('profile.activities.loadMore')}</span>
                 )}
-              </button>
+              </Button>
             </div>
           )}
-        </div>
+        </>
       )}
     </div>
   );

@@ -25,6 +25,13 @@ export const rankingsPage = {
       country: '国家/地区',
       allCountries: '全部国家',
     },
+    table: {
+      rank: '名次',
+      player: '玩家',
+      performance: '表现分',
+      score: '总分',
+      accuracy: '准确率',
+    },
     userCard: {
       rank: '排名',
       performance: '表现分',
