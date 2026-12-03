@@ -48,6 +48,7 @@ export const rankingsPage = {
     errors: {
       loadFailed: '加载排行榜失败',
       noData: '暂无数据',
+      noDataHint: '当前模式下还没有可排名的玩家，换个模式或国家/地区试试',
     },
   },
 } as const;

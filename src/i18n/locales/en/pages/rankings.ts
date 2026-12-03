@@ -48,6 +48,7 @@ export const rankingsPage = {
     errors: {
       loadFailed: 'Failed to load rankings',
       noData: 'No data available',
+      noDataHint: 'No ranked players for this mode yet. Try another mode or country.',
     },
   },
 } as const;
