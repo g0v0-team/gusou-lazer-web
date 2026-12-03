@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import { Tooltip } from 'react-tooltip';
 import { useTranslation } from 'react-i18next';
 import RankBadge from '../UI/RankBadge';
-import LazyBackgroundImage from '../UI/LazyBackgroundImage';
 import LazyAvatar from '../UI/LazyAvatar';
-import { GAME_MODE_COLORS } from '../../types';
-import type { UserRanking, GameMode, RankingType } from '../../types';
+import { cn } from '../../utils/cn';
 import Flag from '../primitives/Flag';
+import type { UserRanking, GameMode, RankingType } from '../../types';
 
 interface Props {
   ranking: UserRanking;
@@ -16,247 +15,106 @@ interface Props {
   rankingType: RankingType;
 }
 
+/**
+ * 行与表头共用的列定义：名次 / 头像 / 玩家 / 准确率 / 主分数。
+ * 行与表头必须用同一串 class，否则列会错位 —— 所以导出给 UserRankingsList 用。
+ * 准确率在左、主分数在右：主分数是读得最多的数字，放最后一列贴住行尾最稳。
+ * <sm 收起「准确率」列（并进身份列第二行），避免窄屏把名字挤没。
+ */
+export const RANKING_ROW_GRID =
+  'grid grid-cols-[2.5rem_2rem_minmax(0,1fr)_4.75rem] items-center gap-2 ' +
+  'sm:grid-cols-[3rem_2.5rem_minmax(0,1fr)_4.5rem_9rem] sm:gap-4';
+
+/**
+ * 排行榜的一行。
+ */
 const UserRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode, rankingType }) => {
   const { t } = useTranslation();
-  const isTopThree = rank <= 3;
+  const user = ranking.user;
+  const userPath = `/users/${user.id}?mode=${selectedMode}`;
 
-  // Filter out default cover URLs
-  const rawCoverUrl = ranking.user.cover_url || ranking.user.cover?.url;
-  const defaultCoverUrls = [
-    'https://assets-ppy.g0v0.top/user-profile-covers/default.jpeg',
-    'https://assets.ppy.sh/user-profile-covers/default.jpeg',
-    // Other possible default URL variants
-  ];
-  const coverUrl = rawCoverUrl && !defaultCoverUrls.includes(rawCoverUrl) ? rawCoverUrl : undefined;
+  const accuracy =
+    ranking.hit_accuracy === undefined ? '—' : `${ranking.hit_accuracy.toFixed(2)}%`;
 
-  // Decide rendering method based on whether there's a background image
-  if (!coverUrl) {
-    // When there's no background image, use regular div with default background
-    return (
-      <div
-        className={`relative overflow-hidden hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors duration-200 ${
-          isTopThree
-            ? 'bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/10'
-            : 'bg-card'
-        }`}
-      >
-        <div className="relative flex items-center gap-3 sm:gap-4 px-4 py-3">
-          {/* Rank badge */}
-          <div className="flex-shrink-0">
-            <RankBadge rank={rank} size="sm" />
-          </div>
+  const primary =
+    rankingType === 'performance'
+      ? `${Math.round(ranking.pp ?? 0).toLocaleString()}pp`
+      : `${(ranking.ranked_score ?? 0).toLocaleString()}`;
 
-          {/* User avatar */}
-          <Link to={`/users/${ranking.user.id}?mode=${selectedMode}`} className="flex-shrink-0">
-            <LazyAvatar
-              src={ranking.user.avatar_url}
-              alt={ranking.user.username}
-              size="md"
-              className="hover:border-blue-400 dark:hover:border-blue-500"
-            />
-          </Link>
+  // 另一个指标放在主分数下面一行，仍然右对齐、同一列宽，不参与列定义
+  const secondary =
+    rankingType === 'performance'
+      ? ranking.ranked_score !== undefined
+        ? `${t('common.score')} ${ranking.ranked_score.toLocaleString()}`
+        : null
+      : ranking.pp !== undefined
+        ? `${Math.round(ranking.pp).toLocaleString()}pp`
+        : null;
 
-          {/* User info */}
-          <div className="flex-1 min-w-0">
-            <Link
-              to={`/users/${ranking.user.id}?mode=${selectedMode}`}
-              className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate block"
-            >
-              {ranking.user.username}
-            </Link>
-            <div className="flex items-center gap-1 mt-0.5">
-              {ranking.user.country_code && (
-                <>
-                  <Flag
-                    code={ranking.user.country_code.toLowerCase()}
-                    alt={ranking.user.country_code}
-                    className="h-3 sm:h-3.5"
-                    title={ranking.user.country?.name || ranking.user.country_code}
-                    data-tooltip-id={`country-tooltip-${ranking.user.id}`}
-                    data-tooltip-content={ranking.user.country?.name || ranking.user.country_code}
-                  />
-                  <Tooltip
-                    id={`country-tooltip-${ranking.user.id}`}
-                    place="bottom"
-                    float={true}
-                    style={{ zIndex: 9999 }}
-                  />
-                </>
-              )}
-              {ranking.user.team && (
-                <>
-                  <Flag
-                    src={ranking.user.team.flag_url}
-                    alt={ranking.user.team.short_name}
-                    className="h-3 sm:h-3.5 ml-1"
-                    title={ranking.user.team.short_name}
-                    data-tooltip-id={`team-tooltip-${ranking.user.id}`}
-                    data-tooltip-content={ranking.user.team.short_name}
-                  />
-                  <Tooltip
-                    id={`team-tooltip-${ranking.user.id}`}
-                    place="bottom"
-                    float={true}
-                    style={{ zIndex: 9999 }}
-                  />
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Score display */}
-          <div className="flex flex-col gap-1 text-right flex-shrink-0">
-            {/* PP/分数 */}
-            <div
-              className="text-base sm:text-lg font-bold"
-              style={{ color: GAME_MODE_COLORS[selectedMode] }}
-            >
-              {rankingType === 'performance'
-                ? `${Math.round(ranking.pp || 0).toLocaleString()}pp`
-                : `${(ranking.ranked_score || 0).toLocaleString()}`}
-            </div>
-
-            {/* 分数/PP 和准确率 */}
-            <div className="flex flex-col sm:flex-row sm:gap-3 text-xs text-gray-500 dark:text-gray-400">
-              {rankingType === 'performance'
-                ? // 按表现分排序时显示分数
-                  ranking.ranked_score !== undefined && (
-                    <div className="whitespace-nowrap">
-                      {t('common.score')}: {ranking.ranked_score.toLocaleString()}
-                    </div>
-                  )
-                : // 按分数排序时显示 PP
-                  ranking.pp !== undefined && (
-                    <div className="whitespace-nowrap">
-                      PP: {Math.round(ranking.pp).toLocaleString()}
-                    </div>
-                  )}
-              {ranking.hit_accuracy !== undefined && (
-                <div className="whitespace-nowrap">
-                  {t('rankings.userCard.accuracy')}: {ranking.hit_accuracy.toFixed(2)}%
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // When there's a background image, use LazyBackgroundImage
   return (
-    <LazyBackgroundImage
-      src={coverUrl}
-      className="overflow-hidden transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-800/50"
-    >
-      {/* Background overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/85 to-white/80 dark:from-gray-900/90 dark:via-gray-900/85 dark:to-gray-900/80 hover:from-white/85 hover:via-white/80 hover:to-white/75 dark:hover:from-gray-900/85 dark:hover:via-gray-900/80 dark:hover:to-gray-900/75 transition-all duration-300" />
+    <div className={cn('h-14 px-3 transition-colors hover:bg-surface-2 sm:px-4', RANKING_ROW_GRID)}>
+      <RankBadge rank={rank} size="sm" className="justify-self-end" />
 
-      {/* TOP 3 special effect overlay */}
-      {isTopThree && (
-        <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/10 via-orange-400/5 to-transparent" />
-      )}
+      <Link to={userPath} className="justify-self-center" tabIndex={-1} aria-hidden>
+        <LazyAvatar src={user.avatar_url} alt={user.username} size="md" />
+      </Link>
 
-      <div className="relative flex items-center gap-3 sm:gap-4 px-4 py-3">
-        {/* Rank badge */}
-        <div className="flex-shrink-0">
-          <RankBadge rank={rank} size="sm" />
-        </div>
-
-        {/* User avatar */}
-        <Link to={`/users/${ranking.user.id}?mode=${selectedMode}`} className="flex-shrink-0">
-          <LazyAvatar
-            src={ranking.user.avatar_url}
-            alt={ranking.user.username}
-            size="md"
-            className="hover:border-blue-400 dark:hover:border-blue-500"
-          />
+      <div className="min-w-0">
+        <Link
+          to={userPath}
+          className="block truncate text-md font-semibold text-fg transition-colors hover:text-accent"
+        >
+          {user.username}
         </Link>
-
-        {/* User info */}
-        <div className="flex-1 min-w-0">
-          <Link
-            to={`/users/${ranking.user.id}?mode=${selectedMode}`}
-            className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate block"
-          >
-            {ranking.user.username}
-          </Link>
-          <div className="flex items-center gap-1 mt-0.5">
-            {ranking.user.country_code && (
-              <>
-                <Flag
-                  code={ranking.user.country_code.toLowerCase()}
-                  alt={ranking.user.country_code}
-                  className="h-3 sm:h-3.5"
-                  title={ranking.user.country?.name || ranking.user.country_code}
-                  data-tooltip-id={`country-tooltip-bg-${ranking.user.id}`}
-                  data-tooltip-content={ranking.user.country?.name || ranking.user.country_code}
-                />
-                <Tooltip
-                  id={`country-tooltip-bg-${ranking.user.id}`}
-                  place="bottom"
-                  float={true}
-                  style={{ zIndex: 9999 }}
-                />
-              </>
+        <div className="mt-1 flex items-center gap-1.5 text-xs tabular-nums text-fg-subtle">
+          {user.country_code && (
+            <>
+              <Flag
+                code={user.country_code.toLowerCase()}
+                alt={user.country_code}
+                className="h-3"
+                data-tooltip-id={`country-tooltip-${user.id}`}
+                data-tooltip-content={user.country?.name || user.country_code}
+              />
+              <Tooltip id={`country-tooltip-${user.id}`} place="bottom" float={true} />
+            </>
+          )}
+          {user.team && (
+            <>
+              <Flag
+                src={user.team.flag_url}
+                alt={user.team.short_name}
+                className="h-3"
+                data-tooltip-id={`team-tooltip-${user.id}`}
+                data-tooltip-content={user.team.short_name}
+              />
+              <Tooltip id={`team-tooltip-${user.id}`} place="bottom" float={true} />
+            </>
+          )}
+          <span className="sm:hidden">
+            {(user.country_code || user.team) && (
+              <span aria-hidden className="mr-1 opacity-50">
+                ·
+              </span>
             )}
-            {ranking.user.team && (
-              <>
-                <Flag
-                  src={ranking.user.team.flag_url}
-                  alt={ranking.user.team.short_name}
-                  className="h-3 sm:h-3.5 ml-1"
-                  title={ranking.user.team.short_name}
-                  data-tooltip-id={`team-tooltip-bg-${ranking.user.id}`}
-                  data-tooltip-content={ranking.user.team.short_name}
-                />
-                <Tooltip
-                  id={`team-tooltip-bg-${ranking.user.id}`}
-                  place="bottom"
-                  float={true}
-                  style={{ zIndex: 9999 }}
-                />
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Score display */}
-        <div className="flex flex-col gap-1 text-right flex-shrink-0">
-          {/* PP/分数 */}
-          <div
-            className="text-base sm:text-lg font-bold"
-            style={{ color: GAME_MODE_COLORS[selectedMode] }}
-          >
-            {rankingType === 'performance'
-              ? `${Math.round(ranking.pp || 0).toLocaleString()}pp`
-              : `${(ranking.ranked_score || 0).toLocaleString()}`}
-          </div>
-
-          {/* 分数/PP 和准确率 */}
-          <div className="flex flex-col sm:flex-row sm:gap-3 text-xs text-gray-500 dark:text-gray-400">
-            {rankingType === 'performance'
-              ? // 按表现分排序时显示分数
-                ranking.ranked_score !== undefined && (
-                  <div className="whitespace-nowrap">
-                    {t('common.score')}: {ranking.ranked_score.toLocaleString()}
-                  </div>
-                )
-              : // 按分数排序时显示 PP
-                ranking.pp !== undefined && (
-                  <div className="whitespace-nowrap">
-                    PP: {Math.round(ranking.pp).toLocaleString()}
-                  </div>
-                )}
-            {ranking.hit_accuracy !== undefined && (
-              <div className="whitespace-nowrap">
-                {t('rankings.userCard.accuracy')}: {ranking.hit_accuracy.toFixed(2)}%
-              </div>
-            )}
-          </div>
+            {accuracy}
+          </span>
         </div>
       </div>
-    </LazyBackgroundImage>
+
+      <div className="hidden text-right text-sm tabular-nums text-fg-muted sm:block">
+        {accuracy}
+      </div>
+
+      <div className="text-right">
+        <div className="text-md font-semibold tabular-nums text-accent">{primary}</div>
+        {secondary && (
+          <div className="mt-0.5 hidden text-sm tabular-nums text-fg-subtle sm:block">
+            {secondary}
+          </div>
+        )}
+      </div>
+    </div>
   );
 };
 
