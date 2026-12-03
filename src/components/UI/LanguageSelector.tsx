@@ -132,12 +132,12 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
           whileTap={{ scale: 0.95 }}
           onClick={handleToggle}
           className={`
-          flex items-center space-x-2 rounded-xl transition-all duration-200 group
+          flex items-center space-x-2 rounded-lg transition-all duration-200 group
           ${isMobile ? 'px-3 py-2 text-xs font-medium' : 'px-3 py-2 text-sm font-medium'}
           ${
             isOpen
-              ? 'text-osu-pink bg-osu-pink/10'
-              : 'text-gray-600 dark:text-gray-300 hover:text-osu-pink hover:bg-gray-50 dark:hover:bg-gray-800/50'
+              ? 'text-accent bg-accent-soft'
+              : 'text-fg-muted hover:text-accent hover:bg-surface-2/50'
           }
         `}
           aria-label={t('common.language.label')}
@@ -152,7 +152,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
               <img
                 src={`/image/flag/${currentLanguage.flag}.svg`}
                 alt={`${currentLanguage.name} flag`}
-                className="w-5 h-4 rounded-sm object-cover"
+                className="h-3.5 w-5 shrink-0 rounded-[3px] object-contain ring-1 ring-line"
               />
             )}
 
@@ -192,8 +192,8 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
                 ease: [0.16, 1, 0.3, 1],
               }}
               className={`
-              absolute right-0 mt-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl 
-              rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 
+              absolute right-0 mt-2 bg-elevated backdrop-blur-xl 
+              rounded-lg shadow-xl border border-line 
               py-2 z-50 overflow-hidden
               ${isMobile ? 'w-40' : 'w-48'}
             `}
@@ -218,8 +218,8 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
                       transition-all duration-200 group
                       ${
                         isSelected
-                          ? 'text-osu-pink bg-osu-pink/10'
-                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:text-osu-pink'
+                          ? 'text-accent bg-accent-soft'
+                          : 'text-fg hover:bg-surface-2/50 hover:text-accent'
                       }
                     `}
                       role="option"
@@ -229,11 +229,11 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
                         <img
                           src={`/image/flag/${language.flag}.svg`}
                           alt={`${language.name} flag`}
-                          className="w-5 h-4 rounded-sm object-cover flex-shrink-0"
+                          className="h-3.5 w-5 shrink-0 rounded-[3px] object-contain ring-1 ring-line"
                         />
                         <div className="flex flex-col items-start">
                           <span className="font-medium">{language.nativeName}</span>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                          <span className="text-xs text-fg-subtle">
                             {language.name}
                           </span>
                         </div>
@@ -241,7 +241,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
 
                       {/* 选中指示器 */}
                       {isSelected && (
-                        <div className="text-osu-pink">
+                        <div className="text-accent">
                           <FiCheck size={16} />
                         </div>
                       )}
@@ -251,7 +251,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
               </div>
 
               {/* 装饰性渐变 */}
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-osu-pink/5 via-transparent to-osu-blue/5 pointer-events-none" />
+              <div className="absolute inset-0 rounded-lg bg-accent-soft pointer-events-none" />
             </motion.div>
           )}
         </AnimatePresence>

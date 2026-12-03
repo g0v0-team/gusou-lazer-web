@@ -653,7 +653,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
               <span className="text-sm text-text-primary">
                 {t(`profile.bbcodeEditor.fontSize.${size.labelKey}`)}
               </span>
-              <span className="ml-auto font-mono text-[10px] text-text-muted">{size.value}</span>
+              <span className="ml-auto font-mono text-2xs text-text-muted">{size.value}</span>
             </button>
           ))}
         </div>

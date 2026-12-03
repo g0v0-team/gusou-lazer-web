@@ -18,7 +18,7 @@ const GameStatsCard: React.FC<GameStatsCardProps> = ({ statistics, isUpdatingMod
   >
     <div className="grid grid-cols-2 gap-4">
       <div className="text-center">
-        <p className="text-lg font-bold text-gray-900 dark:text白">
+        <p className="text-lg font-bold text-fg">
           {isUpdatingMode || !statistics ? (
             <TextSkeleton>{statistics?.play_count?.toLocaleString() || '999,999'}</TextSkeleton>
           ) : (
@@ -28,7 +28,7 @@ const GameStatsCard: React.FC<GameStatsCardProps> = ({ statistics, isUpdatingMod
         <p className="text-sm text-gray-600 dark:text-gray-400">游戏次数</p>
       </div>
       <div className="text-center">
-        <p className="text-lg font-bold text-gray-900 dark:text白">
+        <p className="text-lg font-bold text-fg">
           {isUpdatingMode || !statistics ? (
             <TextSkeleton>{statistics?.total_score?.toLocaleString() || '99,999,999'}</TextSkeleton>
           ) : (
@@ -38,7 +38,7 @@ const GameStatsCard: React.FC<GameStatsCardProps> = ({ statistics, isUpdatingMod
         <p className="text-sm text-gray-600 dark:text-gray-400">总分</p>
       </div>
       <div className="text-center">
-        <p className="text-lg font-bold text-gray-900 dark:text白">
+        <p className="text-lg font-bold text-fg">
           {isUpdatingMode || !statistics ? (
             <TextSkeleton>
               {statistics?.ranked_score?.toLocaleString() || '99,999,999'}
@@ -50,7 +50,7 @@ const GameStatsCard: React.FC<GameStatsCardProps> = ({ statistics, isUpdatingMod
         <p className="text-sm text-gray-600 dark:text-gray-400">排名分数</p>
       </div>
       <div className="text-center">
-        <p className="text-lg font-bold text-gray-900 dark:text白">
+        <p className="text-lg font-bold text-fg">
           {isUpdatingMode || !statistics ? (
             <TextSkeleton>
               {statistics?.play_time

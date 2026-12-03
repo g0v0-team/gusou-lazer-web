@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { FiPlus, FiEdit, FiEye } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
@@ -11,6 +10,7 @@ import PaginationControls from '../components/Rankings/PaginationControls';
 import GameModeSelector from '../components/UI/GameModeSelector';
 import type { GameMode, TeamRankingsResponse, RankingType } from '../types';
 import { useSsrData } from '../contexts/useSsrData';
+import { PageShell, PageHeader, Button } from '../components/primitives';
 
 const TeamsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -90,91 +90,68 @@ const TeamsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-primary)' }}>
-      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 sm:py-8">
-        {/* 页面标题 */}
-        <div className="mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
-                {t('teams.title')}
-              </h1>
-              <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400">
-                {t('teams.description')}
-              </p>
-            </div>
-
-            {isAuthenticated &&
-              (user?.team ? (
-                // 检查用户是否是队长
-                user.id === user.team.leader_id ? (
-                  <Link
-                    to={`/teams/${user.team.id}/edit`}
-                    className="inline-flex items-center px-4 py-2 bg-osu-pink text-white rounded-lg hover:bg-osu-pink/90 transition-colors self-start sm:self-auto"
-                  >
-                    <FiEdit className="mr-2" />
-                    {t('teams.editTeam')}
-                  </Link>
-                ) : (
-                  <Link
-                    to={`/teams/${user.team.id}`}
-                    className="inline-flex items-center px-4 py-2 bg-osu-pink text-white rounded-lg hover:bg-osu-pink/80 transition-colors self-start sm:self-auto"
-                  >
-                    <FiEye className="mr-2" />
-                    {t('teams.viewTeam')}
-                  </Link>
-                )
+    <PageShell width="wide">
+      <PageHeader
+        title={t('teams.title')}
+        description={t('teams.description')}
+        actions={
+          isAuthenticated ? (
+            user?.team ? (
+              user.id === user.team.leader_id ? (
+                <Button to={`/teams/${user.team.id}/edit`} variant="secondary" leftIcon={<FiEdit />}>
+                  {t('teams.editTeam')}
+                </Button>
               ) : (
-                <Link
-                  to="/teams/create"
-                  className="inline-flex items-center px-4 py-2 bg-osu-pink text-white rounded-lg hover:bg-osu-pink/90 transition-colors self-start sm:self-auto"
-                >
-                  <FiPlus className="mr-2" />
-                  {t('teams.createTeam')}
-                </Link>
-              ))}
-          </div>
+                <Button to={`/teams/${user.team.id}`} variant="secondary" leftIcon={<FiEye />}>
+                  {t('teams.viewTeam')}
+                </Button>
+              )
+            ) : (
+              <Button to="/teams/create" variant="primary" leftIcon={<FiPlus />}>
+                {t('teams.createTeam')}
+              </Button>
+            )
+          ) : null
+        }
+      />
+
+      {/* 控制面板：模式选择 + 筛选选项 */}
+      <div className="mb-4 flex flex-col gap-4 sm:mb-6 xl:flex-row xl:items-center xl:gap-6">
+        {/* 游戏模式选择 */}
+        <div className="rounded-lg border border-line bg-surface p-1.5">
+          <GameModeSelector
+            selectedMode={selectedMode}
+            onModeChange={handleModeChange}
+            variant="compact"
+            className=""
+          />
         </div>
 
-        {/* 控制面板：模式选择 + 筛选选项 */}
-        <div className="flex flex-col xl:flex-row xl:items-center gap-4 sm:gap-6 mb-4 sm:mb-6">
-          {/* 游戏模式选择 */}
-          <div className="bg-card rounded-lg shadow-sm border-card p-2">
-            <GameModeSelector
-              selectedMode={selectedMode}
-              onModeChange={handleModeChange}
-              variant="compact"
-              className=""
-            />
-          </div>
-
-          {/* 筛选选项 */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 xl:flex-1">
-            <div className="w-full sm:w-48">
-              <RankingTypeSelector value={rankingType} onChange={handleRankingTypeChange} />
-            </div>
+        {/* 筛选选项 */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 xl:flex-1">
+          <div className="w-full sm:w-48">
+            <RankingTypeSelector value={rankingType} onChange={handleRankingTypeChange} />
           </div>
         </div>
+      </div>
 
-        {/* 排行榜内容 */}
-        <div className="-mx-4 sm:mx-0 sm:bg-card sm:rounded-xl sm:shadow-sm sm:border-card sm:p-6">
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-16 px-4 sm:px-0">
-              <LoadingSpinner size="lg" className="mb-4" />
-              <p className="text-gray-500 dark:text-gray-400 font-medium">
-                {t('teams.loadingTeams')}
-              </p>
-            </div>
-          ) : (
-            <TeamRankingsList
-              rankings={teamRankings}
-              currentPage={currentPage}
-              selectedMode={selectedMode}
-              rankingType={rankingType}
-            />
-          )}
+      {/* 排行榜内容 */}
+      <div className="-mx-4 sm:mx-0 sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:p-5">
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center px-4 py-16 sm:px-0">
+            <LoadingSpinner size="lg" className="mb-4" />
+            <p className="font-medium text-fg-subtle">{t('teams.loadingTeams')}</p>
+          </div>
+        ) : (
+          <TeamRankingsList
+            rankings={teamRankings}
+            currentPage={currentPage}
+            selectedMode={selectedMode}
+            rankingType={rankingType}
+          />
+        )}
 
-          {/* 分页 */}
+        {/* 分页 */}
           {!isLoading && (
             <PaginationControls
               total={teamRankings?.total || 0}
@@ -183,8 +160,7 @@ const TeamsPage: React.FC = () => {
             />
           )}
         </div>
-      </div>
-    </div>
+    </PageShell>
   );
 };
 

@@ -1,6 +1,7 @@
 export const rankingsPage = {
   rankings: {
     title: '排行榜',
+    subtitle: '按表现分与总分查看各模式下的玩家与国家排名',
     tabs: {
       users: '玩家排行',
       countries: '国家排行',

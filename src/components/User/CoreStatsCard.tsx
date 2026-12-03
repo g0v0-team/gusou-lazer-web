@@ -25,7 +25,7 @@ const CoreStatsCard: React.FC<CoreStatsCardProps> = ({
   >
     <div className="grid grid-cols-2 gap-4">
       <div className="text-center">
-        <div className="text-lg font-bold text-gray-900 dark:text白">
+        <div className="text-lg font-bold text-fg">
           {isUpdatingMode || !statistics ? (
             <TextSkeleton>
               {statistics?.global_rank ? `#${statistics.global_rank.toLocaleString()}` : '#999,999'}
@@ -39,7 +39,7 @@ const CoreStatsCard: React.FC<CoreStatsCardProps> = ({
         <div className="text-sm text-gray-600 dark:text-gray-400">全球排名</div>
       </div>
       <div className="text-center">
-        <div className="text-lg font-bold text-gray-900 dark:text白">
+        <div className="text-lg font-bold text-fg">
           {isUpdatingMode || !statistics ? (
             <TextSkeleton>
               {statistics?.country_rank
@@ -67,7 +67,7 @@ const CoreStatsCard: React.FC<CoreStatsCardProps> = ({
         <div className="text-sm text-gray-600 dark:text-gray-400">表现分数</div>
       </div>
       <div className="text-center">
-        <div className="text-lg font-bold text-gray-900 dark:text白">
+        <div className="text-lg font-bold text-fg">
           {isUpdatingMode || !statistics ? (
             <TextSkeleton>
               {statistics?.hit_accuracy ? `${statistics.hit_accuracy.toFixed(1)}%` : '99.9%'}

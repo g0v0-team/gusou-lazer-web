@@ -858,7 +858,7 @@ const BeatmapsetsPage = () => {
                   }}
                   className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 font-medium transition ${
                     searchState.sortField === option.value
-                      ? 'bg-osu-pink text-white shadow-lg shadow-osu-pink/20'
+                      ? 'bg-osu-pink text-white shadow-lg'
                       : 'bg-btn-bg text-text-secondary hover:bg-btn-bg-hover hover:text-osu-pink'
                   }`}
                 >
@@ -972,7 +972,7 @@ const BeatmapsetsPage = () => {
           <button
             type="button"
             onClick={scrollToTop}
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-border-color bg-navbar text-osu-pink shadow-xl backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-osu-pink/40 hover:bg-osu-pink hover:text-white hover:shadow-osu-pink/25"
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-border-color bg-navbar text-osu-pink shadow-xl backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-osu-pink/40 hover:bg-osu-pink hover:text-white hover:"
             aria-label={t('common.back')}
             title={t('common.back')}
           >
@@ -1007,7 +1007,7 @@ const FilterPill = ({
     onClick={onClick}
     className={`rounded-md px-2 py-0.5 text-xs font-semibold transition sm:text-sm ${
       active
-        ? 'bg-osu-pink text-white shadow-sm shadow-osu-pink/20'
+        ? 'bg-osu-pink text-white shadow-sm'
         : 'text-text-secondary hover:bg-btn-bg-hover hover:text-osu-pink'
     }`}
   >
@@ -1124,7 +1124,7 @@ const DifficultyDetailsPopover = ({
             style={floatingStyles}
             {...getFloatingProps({
               className:
-                'z-[100] w-[min(18rem,calc(100vw-2rem))] max-h-80 overflow-y-auto rounded-2xl border border-osu-pink/50 bg-card-hover p-2 text-sm font-semibold text-text-primary shadow-2xl shadow-osu-pink/20 backdrop-blur-md',
+                'z-[100] w-[min(18rem,calc(100vw-2rem))] max-h-80 overflow-y-auto rounded-2xl border border-osu-pink/50 bg-card-hover p-2 text-sm font-semibold text-text-primary shadow-2xl backdrop-blur-md',
             })}
           >
             {modeGroups.map((group, groupIndex) => (
@@ -1311,7 +1311,7 @@ const BeatmapsetCard = ({
                 </p>
               </div>
               {beatmapset.spotlight && (
-                <span className="rounded-full bg-sky-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">
+                <span className="rounded-full bg-sky-400/90 px-2 py-0.5 text-2xs font-bold text-slate-950">
                   {t('beatmapsets.general.spotlights')}
                 </span>
               )}

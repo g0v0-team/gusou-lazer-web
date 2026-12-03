@@ -2069,7 +2069,7 @@ const MessageCenterContent: React.FC = () => {
                 <FiBell size={14} />
                 <span>{t('messages.sidebar.tabs.notifications')}</span>
                 {unreadCount.total > 0 && (
-                  <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
+                  <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-2xs font-bold leading-none text-white">
                     {unreadCount.total > 99 ? '99+' : unreadCount.total}
                   </span>
                 )}

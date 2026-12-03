@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import NextTopLoader from 'nextjs-toploader';
 import { notFound } from 'next/navigation';
+import '../../styles/tokens.css';
 import '../../index.css';
 import { SUPPORTED_LANGUAGES, isSupportedLanguage } from '../../i18n/config';
 import { SITE_URL } from '../../utils/seo';

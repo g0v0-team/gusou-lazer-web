@@ -84,7 +84,7 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, currentUser, isGrouped
 
       {isGrouped && (
         <span
-          className="pointer-events-none absolute right-2 top-1 text-[10px] leading-3 tabular-nums text-text-muted opacity-0 group-hover:opacity-100"
+          className="pointer-events-none absolute right-2 top-1 text-2xs leading-3 tabular-nums text-text-muted opacity-0 group-hover:opacity-100"
           aria-hidden="true"
         >
           {timeLabel}

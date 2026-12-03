@@ -11,6 +11,9 @@ import GameModeSelector from '../components/UI/GameModeSelector';
 import { useAvailableCountries } from '../hooks/useAvailableCountries';
 import type { GameMode, TopUsersResponse, CountryResponse, TabType, RankingType } from '../types';
 import { useSsrData } from '../contexts/useSsrData';
+import { PageShell, PageHeader, Tabs, tabId, tabPanelId } from '../components/primitives';
+
+const RANKINGS_TABS_ID = 'rankings-scope';
 
 const RankingsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -142,85 +145,71 @@ const RankingsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-primary)' }}>
-      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 sm:py-8">
-        {/* Page title */}
-        <div className="mb-6 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
-            {t('rankings.title')}
-          </h1>
-          <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400">
-            {t('nav.rankings')}
-          </p>
+    <PageShell width="wide">
+      <PageHeader
+        title={t('rankings.title')}
+        description={t('rankings.subtitle')}
+        eyebrow={t('nav.rankings')}
+      />
+
+      {/* Control panel: mode selection + tabs and filter options */}
+      <div className="mb-4 flex flex-col gap-4 sm:mb-6 xl:flex-row xl:items-center xl:gap-6">
+        {/* Game mode selection */}
+        <div className="rounded-lg border border-line bg-surface p-1.5">
+          <GameModeSelector
+            selectedMode={selectedMode}
+            onModeChange={setSelectedMode}
+            variant="compact"
+            className=""
+          />
         </div>
 
-        {/* Control panel: mode selection + tabs and filter options */}
-        <div className="flex flex-col xl:flex-row xl:items-center gap-4 sm:gap-6 mb-4 sm:mb-6">
-          {/* Game mode selection */}
-          <div className="bg-card rounded-lg shadow-sm border-card p-2">
-            <GameModeSelector
-              selectedMode={selectedMode}
-              onModeChange={setSelectedMode}
-              variant="compact"
-              className=""
-            />
-          </div>
+        {/* Tabs and filter options */}
+        <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center xl:flex-1">
+          <Tabs
+            id={RANKINGS_TABS_ID}
+            items={[
+              { value: 'users', label: t('rankings.tabs.users') },
+              { value: 'countries', label: t('rankings.tabs.countries') },
+            ]}
+            value={selectedTab}
+            onChange={(next) => setSelectedTab(next as TabType)}
+            variant="segmented"
+            ariaLabel={t('rankings.title')}
+            className="shrink-0 self-start"
+          />
 
-          {/* Tabs and filter options */}
-          <div className="flex flex-col lg:flex-row lg:items-center gap-3 sm:gap-4 xl:flex-1">
-            {/* Tab switching */}
-            <div className="flex-1">
-              <div className="inline-flex bg-card rounded-lg sm:rounded-xl p-1.5 sm:p-2 shadow-sm border-card min-h-[44px] sm:min-h-[48px] items-center">
-                <button
-                  onClick={() => setSelectedTab('users')}
-                  className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-md sm:rounded-lg font-medium transition-colors text-sm sm:text-base ${
-                    selectedTab === 'users'
-                      ? 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700/50'
-                  }`}
-                >
-                  {t('rankings.tabs.users')}
-                </button>
-                <button
-                  onClick={() => setSelectedTab('countries')}
-                  className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-md sm:rounded-lg font-medium transition-colors text-sm sm:text-base ${
-                    selectedTab === 'countries'
-                      ? 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700/50'
-                  }`}
-                >
-                  {t('rankings.tabs.countries')}
-                </button>
+          {/* Filter options for user rankings */}
+          {selectedTab === 'users' && (
+            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 lg:ml-auto">
+              <div className="w-full sm:w-48">
+                <RankingTypeSelector value={rankingType} onChange={setRankingType} />
+              </div>
+
+              <div className="w-full sm:w-64">
+                <CountrySelect
+                  value={selectedCountry}
+                  onChange={setSelectedCountry}
+                  placeholder={t('rankings.filters.country')}
+                  countries={availableCountries}
+                  isLoading={isLoadingCountries}
+                />
               </div>
             </div>
-
-            {/* Filter options for user rankings */}
-            {selectedTab === 'users' && (
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                <div className="w-full sm:w-48">
-                  <RankingTypeSelector value={rankingType} onChange={setRankingType} />
-                </div>
-
-                <div className="w-full sm:w-64">
-                  <CountrySelect
-                    value={selectedCountry}
-                    onChange={setSelectedCountry}
-                    placeholder={t('rankings.filters.country')}
-                    countries={availableCountries}
-                    isLoading={isLoadingCountries}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+          )}
         </div>
-
-        {/* Rankings content */}
-        <div className="-mx-4 sm:mx-0 sm:bg-card sm:rounded-xl sm:shadow-sm sm:border-card sm:p-6">
+        </div>
+      {/* Rankings content */}
+        <div
+          role="tabpanel"
+          id={tabPanelId(RANKINGS_TABS_ID)}
+          aria-labelledby={tabId(RANKINGS_TABS_ID, selectedTab)}
+          className="-mx-4 sm:mx-0 sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:p-5"
+        >
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 px-4 sm:px-0">
               <LoadingSpinner size="lg" className="mb-4" />
-              <p className="text-gray-500 dark:text-gray-400 font-medium">{t('common.loading')}</p>
+              <p className="text-fg-subtle font-medium">{t('common.loading')}</p>
             </div>
           ) : selectedTab === 'users' ? (
             <UserRankingsList
@@ -248,8 +237,7 @@ const RankingsPage: React.FC = () => {
             />
           )}
         </div>
-      </div>
-    </div>
+    </PageShell>
   );
 };
 

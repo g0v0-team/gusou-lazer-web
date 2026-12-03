@@ -27,6 +27,7 @@ import TrustedDeviceManagement from '../components/Device/TrustedDeviceManagemen
 import PasswordResetSection from '../components/Settings/PasswordResetSection';
 import UserPreferencesSection from '../components/Settings/UserPreferencesSection';
 import OAuthAppsSection from '../components/Settings/OAuthAppsSection';
+import { PageShell } from '../components/primitives';
 
 const SettingsPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -78,7 +79,7 @@ const SettingsPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-osu-pink"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
@@ -91,10 +92,10 @@ const SettingsPage: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
         <div className="text-6xl mb-4">😕</div>
-        <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-2">
+        <h2 className="text-2xl font-bold text-fg mb-2">
           {t('settings.errors.loadFailed')}
         </h2>
-        <p className="text-gray-600 dark:text-gray-400">{t('settings.errors.tryRefresh')}</p>
+        <p className="text-fg-muted">{t('settings.errors.tryRefresh')}</p>
       </div>
     );
   }
@@ -159,17 +160,16 @@ const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 sm:space-y-8">
+    <PageShell width="narrow" className="space-y-6 sm:space-y-8">
       {/* 页面标题 */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-center"
       >
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+        <h1 className="text-xl font-semibold tracking-tight text-fg sm:text-2xl">
           {t('settings.title')}
         </h1>
-        <p className="text-gray-600 dark:text-gray-400">{t('settings.description')}</p>
+        <p className="text-fg-muted">{t('settings.description')}</p>
       </motion.div>
 
       {/* 用户名设置 */}
@@ -177,23 +177,23 @@ const SettingsPage: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="bg-card rounded-xl shadow-lg p-6"
+        className="rounded-lg border border-line bg-surface p-5 sm:p-6"
       >
         <div className="flex items-center gap-3 mb-6">
-          <FiUser className="w-6 h-6 text-osu-pink" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <FiUser className="w-6 h-6 text-accent" />
+          <h2 className="text-xl font-semibold text-fg">
             {t('settings.username.title')}
           </h2>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-fg mb-2">
               {t('settings.username.current')}
             </label>
             {!isEditing ? (
               <div className="flex items-center justify-between">
-                <span className="text-lg font-medium text-gray-900 dark:text-white">
+                <span className="text-lg font-medium text-fg">
                   {user.username}
                 </span>
                 <button onClick={handleStartEdit} className="btn-secondary !px-4 !py-2 text-sm">
@@ -207,11 +207,11 @@ const SettingsPage: React.FC = () => {
                     type="text"
                     value={newUsername}
                     onChange={(e) => setNewUsername(e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-osu-pink focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    className="w-full px-4 py-3 border border-line rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent bg-white dark:bg-gray-700 text-fg"
                     placeholder={t('settings.username.placeholder')}
                     maxLength={50}
                   />
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  <p className="text-xs text-fg-subtle mt-1">
                     {t('settings.username.hint')}
                   </p>
                 </div>
@@ -245,18 +245,18 @@ const SettingsPage: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15 }}
-        className="bg-card rounded-xl shadow-lg p-6"
+        className="rounded-lg border border-line bg-surface p-5 sm:p-6"
       >
         <div className="flex items-center gap-3 mb-6">
-          <FiCamera className="w-6 h-6 text-osu-pink" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <FiCamera className="w-6 h-6 text-accent" />
+          <h2 className="text-xl font-semibold text-fg">
             {t('settings.avatar.title')}
           </h2>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-fg mb-2">
               {t('settings.avatar.current')}
             </label>
             <div className="flex items-center gap-4">
@@ -277,7 +277,7 @@ const SettingsPage: React.FC = () => {
                   <FiCamera className="w-4 h-4" />
                   {t('settings.avatar.change')}
                 </button>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                <p className="text-xs text-fg-subtle mt-2">
                   {t('settings.avatar.hint')}
                 </p>
               </div>
@@ -291,21 +291,21 @@ const SettingsPage: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="bg-card rounded-xl shadow-lg p-6"
+        className="rounded-lg border border-line bg-surface p-5 sm:p-6"
       >
         <div className="flex items-center gap-3 mb-6">
-          <FiImage className="w-6 h-6 text-osu-pink" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <FiImage className="w-6 h-6 text-accent" />
+          <h2 className="text-xl font-semibold text-fg">
             {t('settings.cover.title')}
           </h2>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-fg mb-2">
               {t('settings.cover.label')}
             </label>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+            <p className="text-xs text-fg-subtle mb-4">
               {t('settings.cover.hint')}
             </p>
             <EditableCover
@@ -330,11 +330,11 @@ const SettingsPage: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.225 }}
-        className="bg-card rounded-xl shadow-lg p-6"
+        className="rounded-lg border border-line bg-surface p-5 sm:p-6"
       >
         <div className="flex items-center gap-3 mb-6">
-          <FiLock className="w-6 h-6 text-osu-pink" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <FiLock className="w-6 h-6 text-accent" />
+          <h2 className="text-xl font-semibold text-fg">
             {t('settings.password.title')}
           </h2>
         </div>
@@ -347,24 +347,24 @@ const SettingsPage: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25 }}
-        className="bg-card rounded-xl shadow-lg p-6"
+        className="rounded-lg border border-line bg-surface p-5 sm:p-6"
       >
         <div className="flex items-center gap-3 mb-6">
-          <FiShield className="w-6 h-6 text-osu-pink" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <FiShield className="w-6 h-6 text-accent" />
+          <h2 className="text-xl font-semibold text-fg">
             {t('settings.totp.title')}
           </h2>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-fg mb-2">
               {t('settings.totp.status')}
             </label>
             {isLoadingTotpStatus ? (
               <div className="flex items-center gap-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-osu-pink"></div>
-                <span className="text-sm text-gray-500 dark:text-gray-400">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-accent"></div>
+                <span className="text-sm text-fg-subtle">
                   {t('settings.totp.checking')}
                 </span>
               </div>
@@ -376,14 +376,14 @@ const SettingsPage: React.FC = () => {
                   ></div>
                   <div>
                     <span
-                      className={`font-medium ${totpStatus.enabled ? 'text-green-600 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}`}
+                      className={`font-medium ${totpStatus.enabled ? 'text-green-600 dark:text-green-400' : 'text-fg-subtle'}`}
                     >
                       {totpStatus.enabled
                         ? t('settings.totp.enabled')
                         : t('settings.totp.disabled')}
                     </span>
                     {totpStatus.enabled && totpStatus.created_at && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                      <p className="text-xs text-fg-subtle">
                         {t('settings.totp.enabledSince', {
                           date: new Date(totpStatus.created_at).toLocaleDateString(
                             i18n.language === 'zh' ? 'zh-CN' : 'en-US',
@@ -434,11 +434,11 @@ const SettingsPage: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.26 }}
-        className="bg-card rounded-xl shadow-lg p-6"
+        className="rounded-lg border border-line bg-surface p-5 sm:p-6"
       >
         <div className="flex items-center gap-3 mb-6">
-          <FiKey className="w-6 h-6 text-osu-pink" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <FiKey className="w-6 h-6 text-accent" />
+          <h2 className="text-xl font-semibold text-fg">
             {t('settings.oauth.title')}
           </h2>
         </div>
@@ -451,17 +451,17 @@ const SettingsPage: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.275 }}
-        className="bg-card rounded-xl shadow-lg p-6"
+        className="rounded-lg border border-line bg-surface p-5 sm:p-6"
       >
         <div className="flex items-center gap-3 mb-6">
-          <FiSettings className="w-6 h-6 text-osu-pink" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <FiSettings className="w-6 h-6 text-accent" />
+          <h2 className="text-xl font-semibold text-fg">
             {t('settings.preferences.title')}
           </h2>
         </div>
 
         <div className="mb-4">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-fg-muted">
             {t('settings.preferences.description')}
           </p>
         </div>
@@ -474,17 +474,17 @@ const SettingsPage: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
-        className="bg-card rounded-xl shadow-lg p-6"
+        className="rounded-lg border border-line bg-surface p-5 sm:p-6"
       >
         <div className="flex items-center gap-3 mb-6">
-          <FiMonitor className="w-6 h-6 text-osu-pink" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <FiMonitor className="w-6 h-6 text-accent" />
+          <h2 className="text-xl font-semibold text-fg">
             {t('settings.device.title')}
           </h2>
         </div>
 
         <div className="mb-6">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-fg-muted">
             {t('settings.device.description')}
           </p>
         </div>
@@ -508,29 +508,29 @@ const SettingsPage: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="bg-card rounded-xl shadow-lg p-6"
+        className="rounded-lg border border-line bg-surface p-5 sm:p-6"
       >
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+        <h2 className="text-xl font-semibold text-fg mb-6">
           {t('settings.account.title')}
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-fg mb-2">
               {t('settings.account.userId')}
             </label>
-            <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <span className="text-gray-900 dark:text-white font-mono">{user.id}</span>
+            <div className="px-4 py-3 bg-surface-2 rounded-lg">
+              <span className="text-fg font-mono">{user.id}</span>
             </div>
           </div>
 
           {user.join_date && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-fg mb-2">
                 {t('settings.account.joinDate')}
               </label>
-              <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                <span className="text-gray-900 dark:text-white">
+              <div className="px-4 py-3 bg-surface-2 rounded-lg">
+                <span className="text-fg">
                   {new Date(user.join_date).toLocaleDateString(
                     i18n.language === 'zh' ? 'zh-CN' : 'en-US',
                     {
@@ -546,17 +546,17 @@ const SettingsPage: React.FC = () => {
 
           {user.country && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-fg mb-2">
                 {t('settings.account.country')}
               </label>
-              <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div className="px-4 py-3 bg-surface-2 rounded-lg">
                 <div className="flex items-center gap-2">
                   <img
                     src={`https://flagcdn.com/w20/${user.country.code.toLowerCase()}.png`}
                     alt={user.country.code}
                     className="w-5 h-auto"
                   />
-                  <span className="text-gray-900 dark:text-white">{user.country.name}</span>
+                  <span className="text-fg">{user.country.name}</span>
                 </div>
               </div>
             </div>
@@ -564,11 +564,11 @@ const SettingsPage: React.FC = () => {
 
           {user.last_visit && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-fg mb-2">
                 {t('settings.account.lastVisit')}
               </label>
-              <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                <span className="text-gray-900 dark:text-white">
+              <div className="px-4 py-3 bg-surface-2 rounded-lg">
+                <span className="text-fg">
                   {new Date(user.last_visit).toLocaleDateString(
                     i18n.language === 'zh' ? 'zh-CN' : 'en-US',
                     {
@@ -609,7 +609,7 @@ const SettingsPage: React.FC = () => {
         onClose={() => setShowTotpDisable(false)}
         onSuccess={handleTotpDisableSuccess}
       />
-    </div>
+    </PageShell>
   );
 };
 

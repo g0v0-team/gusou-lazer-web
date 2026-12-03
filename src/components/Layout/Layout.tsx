@@ -12,29 +12,18 @@ const Layout: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
   const location = useLocation();
 
-  // 检查是否在主页
-  const isHomePage = location.pathname === '/';
-  // 登录/注册/找回密码页面不需要顶部内边距
-  const noTopPaddingRoutes = ['/', '/login', '/register', '/password-reset'];
-  const shouldApplyTopPadding = !noTopPaddingRoutes.includes(location.pathname);
+  // 只有首页的 hero 需要钻到固定顶栏下面；其余页面一律由 --h-nav 提供精确偏移。
+  // 改造前这里是 pt-[56px] md:pt-20，而顶栏实际是 56/64 —— 桌面端多出 16px 空白，
+  // 且登录/注册页又各自写了 pt-16/20 再叠一次。
+  const shouldApplyTopPadding = location.pathname !== '/';
 
   return (
     <NotificationProvider isAuthenticated={isAuthenticated} user={user}>
       <MessageCenterProvider>
-        <div
-          className="min-h-screen bg-gray-50 dark:bg-gray-900"
-          style={{
-            background: 'var(--bg-primary)',
-          }}
-        >
+        <div className="min-h-screen bg-page">
           <Navbar />
           <UnofficialProjectNotice />
-          <main
-            className={shouldApplyTopPadding ? 'pt-[56px] md:pt-20' : ''}
-            style={{
-              background: isHomePage ? 'transparent' : 'var(--bg-primary)',
-            }}
-          >
+          <main className={shouldApplyTopPadding ? 'pt-nav' : ''}>
             <Outlet />
           </main>
           <Toaster
@@ -46,22 +35,22 @@ const Layout: React.FC = () => {
             toastOptions={{
               duration: 4000,
               style: {
-                background: 'var(--bg-secondary)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '8px',
-                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                background: 'var(--surface-elevated)',
+                color: 'var(--fg)',
+                border: '1px solid var(--line)',
+                borderRadius: '10px',
+                boxShadow: '0 8px 24px rgba(10, 15, 20, 0.12)',
               },
               success: {
                 iconTheme: {
-                  primary: 'var(--osu-pink, #5CA9E5)',
-                  secondary: 'white',
+                  primary: 'var(--accent)',
+                  secondary: 'var(--surface-elevated)',
                 },
               },
               error: {
                 iconTheme: {
-                  primary: '#ef4444',
-                  secondary: 'white',
+                  primary: 'var(--danger)',
+                  secondary: 'var(--surface-elevated)',
                 },
               },
             }}
