@@ -1,70 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { FiChevronDown, FiGlobe, FiCheck } from 'react-icons/fi';
+import { FiChevronDown, FiCheck } from 'react-icons/fi';
 import { useLocation } from 'react-router-dom';
 import type { AppLanguages } from '../../i18n/resources';
-
-// 语言配置接口
-interface LanguageConfig {
-  code: AppLanguages;
-  name: string;
-  nativeName: string;
-  flag: string;
-}
-
-// 支持的语言列表
-const SUPPORTED_LANGUAGES: LanguageConfig[] = [
-  {
-    code: 'en',
-    name: 'English',
-    nativeName: 'English',
-    flag: 'us',
-  },
-  {
-    code: 'zh',
-    name: 'Chinese',
-    nativeName: '中文',
-    flag: 'cn',
-  },
-  // // 其他支持的语言
-  // {
-  //   code: 'ja',
-  //   name: 'Japanese',
-  //   nativeName: '日本語',
-  //   flag: 'jp'
-  // },
-  // {
-  //   code: 'ko',
-  //   name: 'Korean',
-  //   nativeName: '한국어',
-  //   flag: 'kr'
-  // },
-  // {
-  //   code: 'es',
-  //   name: 'Spanish',
-  //   nativeName: 'Español',
-  //   flag: 'es'
-  // },
-  // {
-  //   code: 'fr',
-  //   name: 'French',
-  //   nativeName: 'Français',
-  //   flag: 'fr'
-  // },
-  // {
-  //   code: 'de',
-  //   name: 'German',
-  //   nativeName: 'Deutsch',
-  //   flag: 'de'
-  // },
-  // {
-  //   code: 'ru',
-  //   name: 'Russian',
-  //   nativeName: 'Русский',
-  //   flag: 'ru'
-  // },
-];
+import { LANGUAGES, buildLanguagePath, resolveLanguage } from '../../i18n/languages';
+import { Languages } from 'lucide-react';
 
 interface LanguageSelectorProps {
   variant?: 'desktop' | 'mobile';
@@ -79,9 +20,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     // 获取当前语言配置
-    const currentLanguage =
-      SUPPORTED_LANGUAGES.find((lang) => lang.code === (i18n.resolvedLanguage ?? i18n.language)) ||
-      SUPPORTED_LANGUAGES[0];
+    const currentLanguage = resolveLanguage(i18n.resolvedLanguage ?? i18n.language);
 
     // 切换下拉菜单
     const handleToggle = useCallback(() => {
@@ -95,8 +34,9 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
         localStorage.setItem('app-language', languageCode);
         document.cookie = `app-language=${languageCode}; Path=/; Max-Age=31536000; SameSite=Lax`;
 
-        const pathname = location.pathname === '/' ? '' : location.pathname;
-        window.location.assign(`/${languageCode}${pathname}${location.search}${location.hash}`);
+        window.location.assign(
+          buildLanguagePath(languageCode, location.pathname, location.search, location.hash)
+        );
       },
       [location.hash, location.pathname, location.search]
     );
@@ -144,17 +84,8 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
           aria-expanded={isOpen}
           aria-haspopup="listbox"
         >
-          {/* 地球图标或国旗 */}
           <div className="flex items-center space-x-1.5">
-            {isMobile ? (
-              <FiGlobe size={14} />
-            ) : (
-              <img
-                src={`/image/flag/${currentLanguage.flag}.svg`}
-                alt={`${currentLanguage.name} flag`}
-                className="h-3.5 w-5 shrink-0 rounded-[3px] object-contain ring-1 ring-line"
-              />
-            )}
+            <Languages className="h-4 w-4" />
 
             {/* 语言名称 */}
             <span className="whitespace-nowrap">
@@ -194,7 +125,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
               className={`
               absolute right-0 mt-2 bg-elevated backdrop-blur-xl 
               rounded-lg shadow-xl border border-line 
-              py-2 z-50 overflow-hidden
+              py-2 z-pop overflow-hidden
               ${isMobile ? 'w-40' : 'w-48'}
             `}
               style={{
@@ -206,7 +137,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
             >
               {/* 语言选项 */}
               <div className="py-1">
-                {SUPPORTED_LANGUAGES.map((language) => {
+                {LANGUAGES.map((language) => {
                   const isSelected = language.code === currentLanguage.code;
 
                   return (
@@ -226,16 +157,10 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = memo(
                       aria-selected={isSelected}
                     >
                       <div className="flex items-center space-x-3">
-                        <img
-                          src={`/image/flag/${language.flag}.svg`}
-                          alt={`${language.name} flag`}
-                          className="h-3.5 w-5 shrink-0 rounded-[3px] object-contain ring-1 ring-line"
-                        />
+                        {/* 只使用语言代码，避免旗子比例造成的对齐问题 */}
+                        <span className="font-mono font-medium">{language.code.toUpperCase()}</span>
                         <div className="flex flex-col items-start">
                           <span className="font-medium">{language.nativeName}</span>
-                          <span className="text-xs text-fg-subtle">
-                            {language.name}
-                          </span>
                         </div>
                       </div>
 

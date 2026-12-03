@@ -13,30 +13,8 @@ import { useTranslation } from 'react-i18next';
 import Avatar from './Avatar';
 import type { User } from '../../types';
 import type { AppLanguages } from '../../i18n/resources';
-
-// 语言配置接口
-interface LanguageConfig {
-  code: AppLanguages;
-  name: string;
-  nativeName: string;
-  flag: string;
-}
-
-// 支持的语言列表
-const SUPPORTED_LANGUAGES: LanguageConfig[] = [
-  {
-    code: 'zh',
-    name: 'Chinese',
-    nativeName: '中文',
-    flag: 'cn',
-  },
-  {
-    code: 'en',
-    name: 'English',
-    nativeName: 'English',
-    flag: 'us',
-  },
-];
+import { LANGUAGES, resolveLanguage } from '../../i18n/languages';
+import { Languages } from 'lucide-react';
 
 interface UserDropdownProps {
   user: User;
@@ -50,9 +28,7 @@ const UserDropdown: React.FC<UserDropdownProps> = memo(({ user, onLogout }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // 获取当前语言配置
-  const currentLanguage =
-    SUPPORTED_LANGUAGES.find((lang) => lang.code === (i18n.resolvedLanguage ?? i18n.language)) ||
-    SUPPORTED_LANGUAGES[0];
+  const currentLanguage = resolveLanguage(i18n.resolvedLanguage ?? i18n.language);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -171,7 +147,7 @@ const UserDropdown: React.FC<UserDropdownProps> = memo(({ user, onLogout }) => {
               duration: 0.15,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="absolute right-0 mt-3 w-52 bg-elevated backdrop-blur-xl rounded-lg shadow-xl border border-line py-2 z-50 overflow-visible"
+            className="absolute right-0 mt-3 w-52 bg-elevated backdrop-blur-xl rounded-lg shadow-xl border border-line py-2 z-pop overflow-visible"
             style={{
               boxShadow:
                 '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05)',
@@ -200,11 +176,7 @@ const UserDropdown: React.FC<UserDropdownProps> = memo(({ user, onLogout }) => {
                   className="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium text-fg hover:bg-surface-2/50 hover:text-accent dark:hover:text-accent transition-all duration-200"
                 >
                   <div className="flex items-center space-x-3">
-                    <img
-                      src={`/image/flag/${currentLanguage.flag}.svg`}
-                      alt={`${currentLanguage.name} flag`}
-                      className="w-5 h-4 rounded object-cover flex-shrink-0"
-                    />
+                    <Languages className="w-4 h-4" />
                     <span className="font-medium">{currentLanguage.nativeName}</span>
                   </div>
                   <motion.div
@@ -223,13 +195,13 @@ const UserDropdown: React.FC<UserDropdownProps> = memo(({ user, onLogout }) => {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -10, scale: 0.95 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute top-full left-0 right-0 mt-2 bg-card rounded-lg border border-line py-2 shadow-xl z-[60] overflow-hidden min-w-[200px]"
+                      className="absolute top-full left-0 right-0 mt-2 bg-card rounded-lg border border-line py-2 shadow-xl z-pop overflow-hidden min-w-[200px]"
                       style={{
                         boxShadow:
                           '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
                       }}
                     >
-                      {SUPPORTED_LANGUAGES.map((language) => {
+                      {LANGUAGES.map((language) => {
                         const isSelected = language.code === currentLanguage.code;
 
                         return (
@@ -247,11 +219,9 @@ const UserDropdown: React.FC<UserDropdownProps> = memo(({ user, onLogout }) => {
                             `}
                           >
                             <div className="flex items-center space-x-3">
-                              <img
-                                src={`/image/flag/${language.flag}.svg`}
-                                alt={`${language.name} flag`}
-                                className="w-5 h-4 rounded object-cover flex-shrink-0"
-                              />
+                              <span className="font-mono font-medium">
+                                {language.code.toUpperCase()}
+                              </span>
                               <span className="font-medium">{language.nativeName}</span>
                             </div>
 
