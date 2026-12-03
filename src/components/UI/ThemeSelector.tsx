@@ -175,7 +175,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="
-              absolute left-0 mt-2 bg-elevated backdrop-blur-xl
+              absolute right-0 mt-3 bg-elevated backdrop-blur-xl
               rounded-lg shadow-xl border border-line
               py-2 z-pop overflow-hidden whitespace-nowrap
             "
