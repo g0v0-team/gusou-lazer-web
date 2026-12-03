@@ -51,6 +51,10 @@ export default {
         success: 'var(--success)',
         warning: 'var(--warning)',
         danger: 'var(--danger)',
+        'danger-fg': 'var(--fg-on-danger)',
+        'medal-1': 'var(--medal-1)',
+        'medal-2': 'var(--medal-2)',
+        'medal-3': 'var(--medal-3)',
 
         /* ---------- 个人色（仅头像环 / 个人页 hero / 图表） ---------- */
         'profile-color': themeColor('--profile-color', '#5CA9E5'),
@@ -122,6 +126,15 @@ export default {
       },
       height: {
         nav: 'var(--h-nav)',
+      },
+      /* 层叠：新代码只用这六档，不要再写 z-[9999] */
+      zIndex: {
+        nav: 'var(--z-nav)',
+        pop: 'var(--z-pop)',
+        overlay: 'var(--z-overlay)',
+        modal: 'var(--z-modal)',
+        toast: 'var(--z-toast)',
+        tooltip: 'var(--z-tooltip)',
       },
       padding: {
         nav: 'var(--h-nav)',
