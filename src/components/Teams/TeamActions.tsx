@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiEdit, FiTrash2, FiUserPlus, FiLogOut, FiMoreHorizontal } from 'react-icons/fi';
+import ConfirmDialog from '../primitives/ConfirmDialog';
 import { useTranslation } from 'react-i18next';
 import { teamsAPI, handleApiError } from '../../utils/api';
 import { useAuth } from '../../hooks/useAuth';
@@ -19,6 +20,7 @@ const TeamActions: React.FC<Props> = ({ team, members, onTeamUpdate }) => {
   const navigate = useNavigate();
   const [showActions, setShowActions] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'leave' | 'delete' | null>(null);
 
   const isLeader = user?.id === (team.leader?.id ?? team.leader_id);
   const isMember = members.some((member) => member.id === user?.id);
@@ -40,7 +42,7 @@ const TeamActions: React.FC<Props> = ({ team, members, onTeamUpdate }) => {
 
   // 退出战队
   const handleLeaveTeam = async () => {
-    if (!user || !confirm(t('teams.detail.confirmLeave'))) return;
+    if (!user) return;
 
     setIsSubmitting(true);
     try {
@@ -56,8 +58,6 @@ const TeamActions: React.FC<Props> = ({ team, members, onTeamUpdate }) => {
 
   // 删除战队
   const handleDeleteTeam = async () => {
-    if (!confirm(t('teams.detail.confirmDelete'))) return;
-
     setIsSubmitting(true);
     try {
       await teamsAPI.deleteTeam(team.id);
@@ -91,7 +91,7 @@ const TeamActions: React.FC<Props> = ({ team, members, onTeamUpdate }) => {
         {/* 退出战队按钮 */}
         {isMember && !isLeader && (
           <button
-            onClick={handleLeaveTeam}
+            onClick={() => setConfirmAction('leave')}
             disabled={isSubmitting}
             className="inline-flex items-center px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
@@ -128,7 +128,7 @@ const TeamActions: React.FC<Props> = ({ team, members, onTeamUpdate }) => {
                     <button
                       onClick={() => {
                         setShowActions(false);
-                        handleDeleteTeam();
+                        setConfirmAction('delete');
                       }}
                       disabled={isSubmitting}
                       className="flex items-center w-full px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50"
@@ -146,6 +146,32 @@ const TeamActions: React.FC<Props> = ({ team, members, onTeamUpdate }) => {
 
       {/* 点击外部关闭菜单 */}
       {showActions && <div className="fixed inset-0 z-nav" onClick={() => setShowActions(false)} />}
+
+      <ConfirmDialog
+        open={confirmAction === 'leave'}
+        onClose={() => setConfirmAction(null)}
+        onConfirm={() => {
+          setConfirmAction(null);
+          void handleLeaveTeam();
+        }}
+        tone="danger"
+        loading={isSubmitting}
+        title={t('teams.detail.confirmLeave')}
+        confirmLabel={t('teams.detail.leaveTeam')}
+      />
+
+      <ConfirmDialog
+        open={confirmAction === 'delete'}
+        onClose={() => setConfirmAction(null)}
+        onConfirm={() => {
+          setConfirmAction(null);
+          void handleDeleteTeam();
+        }}
+        tone="danger"
+        loading={isSubmitting}
+        title={t('teams.detail.confirmDelete')}
+        confirmLabel={t('teams.detail.deleteTeam')}
+      />
     </div>
   );
 };

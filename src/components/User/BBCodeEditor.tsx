@@ -27,7 +27,7 @@ import {
   Video,
 } from 'lucide-react';
 import LoadingSpinner from '../UI/LoadingSpinner';
-import AnchoredPopover from '../UI/AnchoredPopover';
+import { Popover } from '../primitives/Popover';
 import { formatBBCodeIssue, formatBBCodeWarning } from '../../utils/bbcodeParser';
 import { useBBCodeParse } from '../../hooks/useBBCodeParse';
 import BBCodeRenderer from '../BBCode/BBCodeRenderer';
@@ -627,11 +627,14 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
         }}
       />
 
-      <AnchoredPopover
+      <Popover
         open={activePopover === 'size'}
         anchor={popoverAnchors.current.size}
         onClose={() => setActivePopover(null)}
         width={184}
+        role="dialog"
+        autoFocus={false}
+        z="toast"
       >
         <div className="p-1">
           {FONT_SIZES.map((size) => (
@@ -657,7 +660,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
             </button>
           ))}
         </div>
-      </AnchoredPopover>
+      </Popover>
     </div>
   );
 };

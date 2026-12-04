@@ -231,7 +231,7 @@ const Navbar: React.FC = () => {
         >
           <div className="px-4 md:px-6 lg:px-8">
             {/* 使用 grid 布局来确保导航项真正居中 */}
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center h-16 gap-2 md:gap-3 lg:gap-4">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center h-16 gap-2 md:gap-3 lg:gap-4">
               {/* Logo - Left */}
               <div className="flex items-center justify-start">
                 <motion.div
@@ -300,18 +300,26 @@ const Navbar: React.FC = () => {
                 ) : (
                   !isLoading && (
                     <div className="flex items-center space-x-1.5 md:space-x-2 lg:space-x-3">
-                      <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="shrink-0"
+                      >
                         <Link
                           to="/login"
-                          className="px-3 md:px-4 lg:px-5 py-2 md:py-2.5 text-xs md:text-sm font-medium rounded-lg border border-line text-fg hover:bg-surface-2 transition-all duration-200"
+                          className="whitespace-nowrap px-3 md:px-4 lg:px-5 py-2 md:py-2.5 text-xs md:text-sm font-medium rounded-lg border border-line text-fg hover:bg-surface-2 transition-all duration-200"
                         >
                           {t('nav.login')}
                         </Link>
                       </motion.div>
-                      <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="shrink-0"
+                      >
                         <Link
                           to="/register"
-                          className="px-3 md:px-4 lg:px-5 py-2 md:py-2.5 text-xs md:text-sm font-medium rounded-lg bg-accent-solid text-accent-fg hover:bg-accent-solid-hover transition-all duration-200"
+                          className="whitespace-nowrap px-3 md:px-4 lg:px-5 py-2 md:py-2.5 text-xs md:text-sm font-medium rounded-lg bg-accent-solid text-accent-fg hover:bg-accent-solid-hover transition-all duration-200"
                         >
                           {t('nav.register')}
                         </Link>

@@ -1,106 +1,71 @@
-import React, { useState, useRef, useEffect, memo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  FiUser,
-  FiLogOut,
-  FiSettings,
-  FiChevronDown,
-  FiChevronRight,
-  FiCheck,
-} from 'react-icons/fi';
+import React, { useCallback, useRef, useState, memo } from 'react';
+import { FiChevronDown, FiChevronRight, FiLogOut, FiSettings, FiUser } from 'react-icons/fi';
+import { ArrowLeft, Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Avatar from './Avatar';
-import type { User } from '../../types';
+import LanguageOptions from './LanguageOptions';
+import { Popover, PopoverItem, PopoverSeparator } from '../primitives/Popover';
 import type { AppLanguages } from '../../i18n/resources';
-import { LANGUAGES, resolveLanguage } from '../../i18n/languages';
-import { Languages } from 'lucide-react';
+import { resolveLanguage } from '../../i18n/languages';
+import type { User } from '../../types';
 
 interface UserDropdownProps {
   user: User;
   onLogout: () => void;
 }
 
+/**
+ * 用户菜单。语言改成「下钻」而不是右侧/下方的二级浮层：
+ * 208px 宽的菜单里再浮一层，小屏上必然要翻方向，而且父级浮层被 portal 出去后
+ * 子级点击会计入「点外部」。下钻只是换内容，宽度、位置、层级都不动。
+ */
 const UserDropdown: React.FC<UserDropdownProps> = memo(({ user, onLogout }) => {
   const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // 获取当前语言配置
   const currentLanguage = resolveLanguage(i18n.resolvedLanguage ?? i18n.language);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-        setLanguageOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+  const closeAll = useCallback(() => {
+    setIsOpen(false);
+    setLanguageOpen(false);
   }, []);
 
-  // Close dropdown when pressing escape
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      return () => {
-        document.removeEventListener('keydown', handleEscape);
-      };
-    }
-  }, [isOpen]);
-
   const handleToggle = useCallback(() => {
+    setAnchor(triggerRef.current);
     setIsOpen((prev) => !prev);
+    setLanguageOpen(false);
   }, []);
 
   const handleLogout = useCallback(() => {
-    setIsOpen(false);
+    closeAll();
     onLogout();
-  }, [onLogout]);
-
-  const handleMenuItemClick = useCallback(() => {
-    setIsOpen(false);
-  }, []);
-
-  const handleLanguageToggle = useCallback(() => {
-    setLanguageOpen((prev) => !prev);
-  }, []);
+  }, [closeAll, onLogout]);
 
   const handleLanguageSelect = useCallback(
     (languageCode: AppLanguages) => {
       void i18n.changeLanguage(languageCode);
-      setLanguageOpen(false);
-      setIsOpen(false);
+      closeAll();
     },
-    [i18n]
+    [closeAll, i18n]
   );
 
   return (
-    <div className="relative" ref={dropdownRef}>
-      {/* User Avatar/Button */}
+    <div className="relative">
       <button
+        ref={triggerRef}
+        type="button"
         onClick={handleToggle}
-        className={`flex items-center space-x-2 px-3 py-2.5 rounded-lg font-medium transition-all duration-200 ${
+        className={`flex items-center gap-2 rounded-lg px-3 py-2.5 font-medium transition-colors ${
           isOpen
-            ? 'text-accent bg-accent-soft shadow-sm'
-            : 'text-fg-muted hover:text-accent dark:hover:text-accent hover:bg-surface-2/50'
+            ? 'bg-accent-soft text-accent'
+            : 'text-fg-muted hover:bg-surface-2/50 hover:text-accent'
         }`}
         aria-expanded={isOpen}
-        aria-haspopup="true"
+        aria-haspopup="menu"
       >
-        {/* Avatar */}
         <Avatar
           userId={user.id}
           username={user.username}
@@ -109,177 +74,88 @@ const UserDropdown: React.FC<UserDropdownProps> = memo(({ user, onLogout }) => {
           editable={false}
         />
 
-        {/* Username */}
-        <span className="hidden sm:inline font-medium max-w-24 truncate">{user.username}</span>
+        <span className="hidden max-w-24 truncate font-medium sm:inline">{user.username}</span>
 
-        {/* Dropdown Icon */}
-        <motion.div
-          animate={{
-            rotate: isOpen ? 180 : 0,
-          }}
-          transition={{ duration: 0.2 }}
-          className="hidden sm:block"
-        >
-          <FiChevronDown size={14} />
-        </motion.div>
+        <FiChevronDown
+          size={14}
+          className={`hidden transition-transform duration-200 sm:block ${
+            isOpen ? 'rotate-180' : ''
+          }`}
+        />
       </button>
 
-      {/* Dropdown Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{
-              opacity: 0,
-              scale: 0.95,
-              y: -10,
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              y: 0,
-            }}
-            exit={{
-              opacity: 0,
-              scale: 0.95,
-              y: -10,
-            }}
-            transition={{
-              duration: 0.15,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="absolute right-0 mt-3 w-52 bg-elevated backdrop-blur-xl rounded-lg shadow-xl border border-line py-2 z-pop overflow-visible"
-            style={{
-              boxShadow:
-                '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05)',
-            }}
-          >
-            {/* Menu Items */}
-            <div className="py-2">
-              <DropdownItem
-                to={`/users/${user.id}`}
-                icon={FiUser}
-                label={t('nav.profile')}
-                onClick={handleMenuItemClick}
-              />
+      <Popover
+        open={isOpen}
+        anchor={anchor}
+        onClose={closeAll}
+        placement="bottom-end"
+        width={208}
+        role="menu"
+        label={user.username}
+      >
+        {languageOpen ? (
+          <>
+            <PopoverItem
+              role="menuitem"
+              icon={<ArrowLeft className="h-3.5 w-3.5" />}
+              className="text-xs text-fg-subtle"
+              onClick={() => setLanguageOpen(false)}
+            >
+              {t('common.back')}
+            </PopoverItem>
+            <PopoverSeparator />
+            <LanguageOptions
+              current={currentLanguage.code}
+              onSelect={handleLanguageSelect}
+              role="menuitem"
+            />
+          </>
+        ) : (
+          <>
+            <PopoverItem
+              role="menuitem"
+              to={`/users/${user.id}`}
+              icon={<FiUser size={16} />}
+              onClick={closeAll}
+            >
+              {t('nav.profile')}
+            </PopoverItem>
 
-              <DropdownItem
-                to="/settings"
-                icon={FiSettings}
-                label={t('nav.settings')}
-                onClick={handleMenuItemClick}
-              />
+            <PopoverItem
+              role="menuitem"
+              to="/settings"
+              icon={<FiSettings size={16} />}
+              onClick={closeAll}
+            >
+              {t('nav.settings')}
+            </PopoverItem>
 
-              {/* Language Selector */}
-              <div className="relative">
-                <button
-                  onClick={handleLanguageToggle}
-                  className="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium text-fg hover:bg-surface-2/50 hover:text-accent dark:hover:text-accent transition-all duration-200"
-                >
-                  <div className="flex items-center space-x-3">
-                    <Languages className="w-4 h-4" />
-                    <span className="font-medium">{currentLanguage.nativeName}</span>
-                  </div>
-                  <motion.div
-                    animate={{ rotate: languageOpen ? 90 : 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <FiChevronRight size={14} />
-                  </motion.div>
-                </button>
+            <PopoverItem
+              role="menuitem"
+              icon={<Languages className="h-4 w-4" />}
+              trailing={<FiChevronRight size={14} className="shrink-0" />}
+              onClick={() => setLanguageOpen(true)}
+            >
+              {currentLanguage.nativeName}
+            </PopoverItem>
 
-                {/* Language Submenu - Floating below */}
-                <AnimatePresence>
-                  {languageOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute top-full left-0 right-0 mt-2 bg-card rounded-lg border border-line py-2 shadow-xl z-pop overflow-hidden min-w-[200px]"
-                      style={{
-                        boxShadow:
-                          '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-                      }}
-                    >
-                      {LANGUAGES.map((language) => {
-                        const isSelected = language.code === currentLanguage.code;
+            <PopoverSeparator />
 
-                        return (
-                          <button
-                            key={language.code}
-                            onClick={() => handleLanguageSelect(language.code)}
-                            className={`
-                              w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium 
-                              transition-all duration-200
-                              ${
-                                isSelected
-                                  ? 'text-accent bg-accent-soft'
-                                  : 'text-fg hover:bg-surface-2 hover:text-accent'
-                              }
-                            `}
-                          >
-                            <div className="flex items-center space-x-3">
-                              <span className="font-mono font-medium">
-                                {language.code.toUpperCase()}
-                              </span>
-                              <span className="font-medium">{language.nativeName}</span>
-                            </div>
-
-                            {/* 选中指示器 */}
-                            {isSelected && (
-                              <div className="text-accent">
-                                <FiCheck size={16} />
-                              </div>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
-
-            {/* Logout */}
-            <div className="border-t border-line mt-2 pt-2">
-              <button
-                onClick={handleLogout}
-                className="flex items-center w-full px-4 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-300 transition-all duration-200"
-              >
-                <FiLogOut size={16} className="mr-3" />
-                {t('nav.logout')}
-              </button>
-            </div>
-
-            {/* Decorative gradient */}
-            <div className="absolute inset-0 rounded-lg bg-accent-soft pointer-events-none" />
-          </motion.div>
+            <PopoverItem
+              role="menuitem"
+              tone="danger"
+              icon={<FiLogOut size={16} />}
+              onClick={handleLogout}
+            >
+              {t('nav.logout')}
+            </PopoverItem>
+          </>
         )}
-      </AnimatePresence>
+      </Popover>
     </div>
   );
 });
 
-// Dropdown item component for consistency
-interface DropdownItemProps {
-  to: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  label: string;
-  onClick: () => void;
-}
-
-const DropdownItem: React.FC<DropdownItemProps> = memo(({ to, icon: Icon, label, onClick }) => {
-  return (
-    <Link to={to} onClick={onClick} className="block">
-      <div className="flex items-center px-4 py-2.5 text-sm font-medium text-fg hover:bg-surface-2/50 hover:text-accent dark:hover:text-accent transition-all duration-200">
-        <Icon size={16} className="mr-3" />
-        {label}
-      </div>
-    </Link>
-  );
-});
-
-DropdownItem.displayName = 'DropdownItem';
 UserDropdown.displayName = 'UserDropdown';
 
 export default UserDropdown;

@@ -26,7 +26,7 @@ import { getNotificationAction } from '../../utils/notificationText';
 import { getApiErrorStatus } from '../../utils/typeGuards';
 import toast from 'react-hot-toast';
 import Spinner from '../primitives/Spinner';
-import UnreadCount from '../primitives/UnreadCount';
+import Tabs, { tabId, tabPanelId } from '../primitives/Tabs';
 
 // UTC时间转换为本地时间
 const convertUTCToLocal = (utcTimeString: string): string => {
@@ -111,6 +111,9 @@ const raiseMessageCursor = (store: Map<number, number>, channelId: number, messa
 const lastSelectedChannel = { channelId: null as number | null };
 
 type ActiveTab = 'channels' | 'notifications';
+
+/** tab / tabpanel 的 id 基名 */
+const MESSAGES_TABS_ID = 'message-center';
 type ChannelSectionKey = 'public' | 'team' | 'private';
 
 const MessageCenterContent: React.FC = () => {
@@ -2043,35 +2046,39 @@ const MessageCenterContent: React.FC = () => {
               </div>
             </div>
 
-            {/* 标签页切换 */}
-            <div className="flex flex-shrink-0 gap-1 border-b border-default px-3 py-2">
-              <button
-                onClick={() => setActiveTab('channels')}
-                className={`flex h-[30px] flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  activeTab === 'channels'
-                    ? 'bg-osu-pink/10 text-accent'
-                    : 'text-text-muted hover:bg-black/[0.03] hover:text-text-secondary dark:hover:bg-white/[0.04]'
-                }`}
-              >
-                <FiMessageCircle size={14} />
-                <span>{t('messages.sidebar.tabs.channels')}</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('notifications')}
-                className={`flex h-[30px] flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  activeTab === 'notifications'
-                    ? 'bg-osu-pink/10 text-accent'
-                    : 'text-text-muted hover:bg-black/[0.03] hover:text-text-secondary dark:hover:bg-white/[0.04]'
-                }`}
-              >
-                <FiBell size={14} />
-                <span>{t('messages.sidebar.tabs.notifications')}</span>
-                <UnreadCount value={unreadCount.total} />
-              </button>
+            {/* 标签页切换：与排行榜共用 Tabs，补 tablist/tab 语义与方向键 */}
+            <div className="flex flex-shrink-0 border-b border-default px-3 py-2">
+              <Tabs
+                id={MESSAGES_TABS_ID}
+                items={[
+                  {
+                    value: 'channels',
+                    label: t('messages.sidebar.tabs.channels'),
+                    icon: <FiMessageCircle size={14} />,
+                  },
+                  {
+                    value: 'notifications',
+                    label: t('messages.sidebar.tabs.notifications'),
+                    icon: <FiBell size={14} />,
+                    count: unreadCount.total,
+                  },
+                ]}
+                value={activeTab}
+                onChange={(next) => setActiveTab(next as ActiveTab)}
+                variant="segmented"
+                size="sm"
+                stretch
+                ariaLabel={t('messages.sidebar.title')}
+              />
             </div>
 
             {/* 内容区域 */}
-            <div className="flex min-h-0 flex-1 flex-col">
+            <div
+              role="tabpanel"
+              id={tabPanelId(MESSAGES_TABS_ID)}
+              aria-labelledby={tabId(MESSAGES_TABS_ID, activeTab)}
+              className="flex min-h-0 flex-1 flex-col"
+            >
               {activeTab === 'channels' ? (
                 <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2.5">
                   {isLoading ? (

@@ -1,8 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FiChevronDown } from 'react-icons/fi';
 import { getCountryName } from '../../utils/countryName';
 import Spinner from '../primitives/Spinner';
 import Flag from '../primitives/Flag';
+import { Popover, PopoverItem, PopoverNote } from '../primitives/Popover';
 
 export interface Country {
   code: string;
@@ -13,8 +15,9 @@ interface CountrySelectProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
-  countries?: Country[]; // 新增：支持外部传入国家列表
-  isLoading?: boolean; // 新增：加载状态
+  /** 外部传入的国家列表 */
+  countries?: Country[];
+  isLoading?: boolean;
 }
 
 const CountrySelect: React.FC<CountrySelectProps> = ({
@@ -28,8 +31,8 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [inputValue, setInputValue] = useState(value);
-  const [dropdownPosition, setDropdownPosition] = useState<'bottom' | 'top'>('bottom');
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // 为每个国家添加翻译名称
@@ -49,40 +52,16 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
     setInputValue(value);
   }, [value]);
 
-  // 检查下拉菜单应该向上还是向下展开
-  useEffect(() => {
-    if (isOpen && dropdownRef.current) {
-      const rect = dropdownRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const spaceAbove = rect.top;
-      const dropdownHeight = 240; // max-h-60 的高度
+  const openList = () => {
+    setAnchor(fieldRef.current);
+    setIsOpen(true);
+  };
 
-      // 如果下方空间不足且上方空间更多，则向上展开
-      if (spaceBelow < dropdownHeight && spaceAbove > spaceBelow) {
-        setDropdownPosition('top');
-      } else {
-        setDropdownPosition('bottom');
-      }
-    }
-  }, [isOpen]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-        setSearchTerm('');
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = e.target.value.toUpperCase();
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = event.target.value.toUpperCase();
     setInputValue(newValue);
     setSearchTerm(newValue);
-    setIsOpen(true);
+    openList();
     onChange(newValue);
   };
 
@@ -100,96 +79,101 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
     inputRef.current?.focus();
   };
 
-  const selectedCountry = translatedCountries.find((c) => c.code === value);
+  const selectedCountry = translatedCountries.find((country) => country.code === value);
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative">
       <div className="flex gap-2">
-        <div className="relative flex-1">
+        <div ref={fieldRef} className="relative flex-1">
           <input
             ref={inputRef}
             type="text"
             value={inputValue}
             onChange={handleInputChange}
-            onFocus={() => setIsOpen(true)}
+            onFocus={openList}
             placeholder={placeholder}
             disabled={isLoading}
-            className="w-full px-3 sm:px-4 py-2 sm:py-2.5 pr-10 border border-gray-200 dark:border-gray-700 rounded-lg sm:rounded-xl bg-card text-gray-900 dark:text-white shadow-sm min-h-[44px] sm:min-h-[48px] focus:ring-2 focus:ring-blue-500 focus:border-transparent font-medium text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-11 w-full rounded-lg border border-line bg-surface py-2 pl-3 pr-16 text-sm font-medium text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-12 sm:px-4 sm:pr-16"
           />
 
           {/* 国旗显示 */}
           {selectedCountry && (
-            <div className="absolute right-8 top-1/2 transform -translate-y-1/2">
+            <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2">
               <Flag
                 code={selectedCountry.code.toLowerCase()}
                 alt={selectedCountry.code}
                 className="h-4"
                 title={selectedCountry.translatedName}
               />
-            </div>
+            </span>
           )}
 
-          {/* 下拉箭头 */}
           <button
             type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            onClick={() => (isOpen ? setIsOpen(false) : openList())}
+            aria-label={t('common.expand')}
+            aria-expanded={isOpen}
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-fg-subtle transition-colors hover:text-fg"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
+            <FiChevronDown
+              size={14}
+              className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+            />
           </button>
         </div>
 
         {/* 清除按钮 */}
         {value && (
           <button
+            type="button"
             onClick={handleClear}
-            className="px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-500 text-white rounded-lg sm:rounded-xl hover:bg-gray-600 transition-colors shadow-sm font-medium text-sm sm:text-base min-h-[44px] sm:min-h-[48px] flex items-center justify-center"
+            className="min-h-11 shrink-0 rounded-lg border border-line bg-surface-2 px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-3 sm:min-h-12 sm:px-4"
           >
-            清除
+            {t('common.clear')}
           </button>
         )}
       </div>
 
-      {/* 下拉列表 */}
-      {isOpen && (
-        <div
-          className={`absolute z-pop w-full bg-card border border-gray-200 dark:border-gray-700 rounded-lg sm:rounded-xl shadow-lg max-h-60 overflow-y-auto ${dropdownPosition === 'bottom' ? 'mt-1' : 'mb-1 bottom-full'}`}
-        >
-          {isLoading ? (
-            <div className="px-3 py-4 text-gray-500 dark:text-gray-400 text-center">
-              <Spinner size="md" className="text-fg-subtle" />
-              <span className="ml-2">加载中...</span>
-            </div>
-          ) : filteredCountries.length > 0 ? (
-            filteredCountries.map((country) => (
-              <button
-                key={country.code}
-                onClick={() => handleSelectCountry(country)}
-                className="w-full px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-600 focus:bg-gray-100 dark:focus:bg-gray-600 focus:outline-none flex items-center gap-3"
-              >
-                <Flag code={country.code.toLowerCase()} alt={country.code} className="h-4" />
-                <span className="text-gray-900 dark:text-white">{country.translatedName}</span>
-                <span className="text-gray-500 dark:text-gray-400 text-sm">{country.code}</span>
-              </button>
-            ))
-          ) : countries.length === 0 && !searchTerm ? (
-            <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-center">
-              暂无可用国家
-            </div>
-          ) : searchTerm ? (
-            <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-center">
-              未找到匹配的国家
-            </div>
-          ) : null}
-        </div>
-      )}
+      <Popover
+        open={isOpen}
+        anchor={anchor}
+        onClose={() => {
+          setIsOpen(false);
+          setSearchTerm('');
+        }}
+        matchAnchorWidth
+        gap={4}
+        maxHeight={240}
+        role="listbox"
+        label={placeholder}
+        autoFocus={false}
+      >
+        {isLoading ? (
+          <div className="flex items-center justify-center gap-2 px-3 py-4 text-xs text-fg-subtle">
+            <Spinner size="sm" />
+            <span>{t('common.loading')}</span>
+          </div>
+        ) : filteredCountries.length > 0 ? (
+          filteredCountries.map((country) => (
+            <PopoverItem
+              key={country.code}
+              selected={country.code === value}
+              hideCheck
+              icon={<Flag code={country.code.toLowerCase()} alt={country.code} className="h-4" />}
+              trailing={
+                <span className="shrink-0 font-mono text-xs text-fg-subtle">{country.code}</span>
+              }
+              onClick={() => handleSelectCountry(country)}
+            >
+              {country.translatedName}
+            </PopoverItem>
+          ))
+        ) : countries.length === 0 && !searchTerm ? (
+          <PopoverNote>{t('common.noDataFound')}</PopoverNote>
+        ) : (
+          <PopoverNote>{t('common.noResults')}</PopoverNote>
+        )}
+      </Popover>
     </div>
   );
 };

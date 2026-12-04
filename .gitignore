@@ -34,6 +34,7 @@ gashamkal-main/*
 osu-web-master/*
 fuwari-main/*
 .vercel
+.workbuddy/
 
 # pnpm store
 .pnpm-store

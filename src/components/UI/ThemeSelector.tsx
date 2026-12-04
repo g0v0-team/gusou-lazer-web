@@ -1,12 +1,11 @@
-import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useCallback, useMemo, useRef, useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiSun, FiMoon, FiMonitor, FiCheck } from 'react-icons/fi';
+import { FiSun, FiMoon, FiMonitor } from 'react-icons/fi';
+import { ArrowLeft } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 import type { Theme } from '../../types';
-import { ArrowLeft } from 'lucide-react';
+import { Popover, PopoverItem } from '../primitives/Popover';
 
-// 主题选项配置
 interface ThemeOption {
   value: Theme;
   icon: React.ComponentType<{ size?: number; className?: string }>;
@@ -20,6 +19,7 @@ const THEME_OPTIONS: ThemeOption[] = [
 
 interface ThemeSelectorProps {
   className?: string;
+  /** menu 变体：在手机端折叠菜单里就地展开，不 Floating */
   variant?: 'dropdown' | 'menu';
 }
 
@@ -28,25 +28,20 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
     const { t } = useTranslation();
     const { theme, setTheme, isDark } = useTheme();
     const [isOpen, setIsOpen] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
 
-    // 获取当前显示的图标：
-    // - 如果主题是 'system'，根据系统实际模式显示 sun（亮色）或 moon（深色）图标
-    // - 否则显示用户选择的主题对应的图标
-    const getCurrentIcon = (): React.ComponentType<{ size?: number; className?: string }> => {
-      if (theme === 'system') {
-        return isDark ? FiMoon : FiSun;
-      }
+    // system 跟随实际明暗，图标随当前观感走，而不是固定显示器图标
+    const CurrentIcon = useMemo(() => {
+      if (theme === 'system') return isDark ? FiMoon : FiSun;
       return theme === 'light' ? FiSun : FiMoon;
-    };
-    const CurrentIcon = getCurrentIcon();
+    }, [isDark, theme]);
 
-    // 切换下拉菜单
     const handleToggle = useCallback(() => {
+      setAnchor(triggerRef.current);
       setIsOpen((prev) => !prev);
     }, []);
 
-    // 选择主题
     const handleThemeSelect = useCallback(
       (newTheme: Theme) => {
         setTheme(newTheme);
@@ -55,38 +50,16 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
       [setTheme]
     );
 
-    // 点击外部关闭
-    useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
-        if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-          setIsOpen(false);
-        }
-      };
-
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => {
-        document.removeEventListener('mousedown', handleClickOutside);
-      };
-    }, []);
-
-    // 键盘导航支持
-    const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    }, []);
-
     if (variant === 'menu') {
-      const CurrentMenuIcon = getCurrentIcon();
-
       if (!isOpen) {
         return (
           <button
+            type="button"
             onClick={handleToggle}
-            className={`w-full flex items-center px-4 py-3 text-sm font-medium text-fg hover:bg-surface-2/50 hover:text-accent transition-all duration-200 ${className}`}
+            className={`flex min-h-11 w-full items-center gap-3 px-3 py-2 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-2/70 hover:text-fg ${className}`}
             aria-expanded={isOpen}
           >
-            <CurrentMenuIcon size={16} className="mr-3" />
+            <CurrentIcon size={16} />
             <span>
               {t('common.theme.label')}: {t(`common.theme.${theme}`)}
             </span>
@@ -95,132 +68,77 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = memo(
       }
 
       return (
-        <div className={`px-2 py-1 ${className}`} onKeyDown={handleKeyDown}>
-          <button
+        <div className={`px-1 ${className}`}>
+          <PopoverItem
+            role="none"
+            icon={<ArrowLeft className="h-3.5 w-3.5" />}
+            className="min-h-9 text-xs text-fg-subtle"
             onClick={handleToggle}
-            className="w-full flex items-center px-2 py-2 text-xs font-medium text-fg-subtle hover:text-accent transition-all duration-200"
           >
-            <ArrowLeft className="w-3 h-3 mr-1" /> {t('common.back')}
-          </button>
-          <div className="mt-1">
-            {THEME_OPTIONS.map((option) => {
-              const isSelected = option.value === theme;
-              const IconComponent = option.icon;
-
-              return (
-                <button
-                  key={option.value}
-                  onClick={() => handleThemeSelect(option.value)}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg transition-all duration-200 ${
-                    isSelected ? 'text-accent bg-accent-soft' : 'text-fg hover:bg-surface-2/50'
-                  }`}
-                  aria-current={isSelected ? 'true' : undefined}
-                >
-                  <div className="flex items-center">
-                    <IconComponent size={16} className="mr-3" />
-                    <span>{t(`common.theme.${option.value}`)}</span>
-                  </div>
-                  {isSelected && <FiCheck size={16} />}
-                </button>
-              );
-            })}
-          </div>
+            {t('common.back')}
+          </PopoverItem>
+          {THEME_OPTIONS.map((option) => {
+            const IconComponent = option.icon;
+            return (
+              <PopoverItem
+                key={option.value}
+                role="none"
+                selected={option.value === theme}
+                hideCheck
+                icon={<IconComponent size={16} />}
+                className="min-h-11"
+                onClick={() => handleThemeSelect(option.value)}
+              >
+                {t(`common.theme.${option.value}`)}
+              </PopoverItem>
+            );
+          })}
         </div>
       );
     }
 
     return (
-      <div className={`relative ${className}`} ref={dropdownRef} onKeyDown={handleKeyDown}>
-        {/* 主题切换按钮 */}
-        <motion.button
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
+      <div className={`relative ${className}`}>
+        <button
+          ref={triggerRef}
+          type="button"
           onClick={handleToggle}
-          className={`
-          p-2 md:p-2.5 rounded-lg transition-all duration-200
-          ${
+          className={`rounded-lg p-2 transition-colors md:p-2.5 ${
             isOpen
-              ? 'text-accent bg-accent-soft'
-              : 'text-fg-muted hover:text-accent hover:bg-surface-2/50'
-          }
-        `}
+              ? 'bg-accent-soft text-accent'
+              : 'text-fg-muted hover:bg-surface-2/50 hover:text-accent'
+          }`}
           aria-label={t(`common.theme.${theme}`)}
           aria-expanded={isOpen}
           aria-haspopup="listbox"
         >
           <CurrentIcon size={18} />
-        </motion.button>
+        </button>
 
-        {/* 下拉菜单 */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{
-                opacity: 0,
-                scale: 0.95,
-                y: -10,
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-                y: 0,
-              }}
-              exit={{
-                opacity: 0,
-                scale: 0.95,
-                y: -10,
-              }}
-              transition={{
-                duration: 0.15,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="
-              absolute right-0 mt-3 bg-elevated backdrop-blur-xl
-              rounded-lg shadow-xl border border-line
-              py-2 z-pop overflow-hidden whitespace-nowrap
-            "
-              style={{
-                boxShadow:
-                  '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05)',
-              }}
-              role="listbox"
-              aria-label={t('common.theme.light')}
-            >
-              <div className="py-1">
-                {THEME_OPTIONS.map((option) => {
-                  const isSelected = option.value === theme;
-                  const IconComponent = option.icon;
-
-                  return (
-                    <button
-                      key={option.value}
-                      onClick={() => handleThemeSelect(option.value)}
-                      className={`
-                      w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium
-                      transition-all duration-200 group
-                      ${
-                        isSelected
-                          ? 'text-accent bg-accent-soft'
-                          : 'text-fg hover:bg-surface-2/50 hover:text-accent'
-                      }
-                    `}
-                      role="option"
-                      aria-selected={isSelected}
-                    >
-                      <div className="flex items-center space-x-3">
-                        <IconComponent size={16} />
-                        <span>{t(`common.theme.${option.value}`)}</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* 装饰性渐变 */}
-              <div className="absolute inset-0 rounded-lg bg-accent-soft pointer-events-none" />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <Popover
+          open={isOpen}
+          anchor={anchor}
+          onClose={() => setIsOpen(false)}
+          placement="bottom-end"
+          gap={10}
+          role="listbox"
+          label={t('common.theme.label')}
+        >
+          {THEME_OPTIONS.map((option) => {
+            const IconComponent = option.icon;
+            return (
+              <PopoverItem
+                key={option.value}
+                selected={option.value === theme}
+                icon={<IconComponent size={16} />}
+                onClick={() => handleThemeSelect(option.value)}
+                className="whitespace-nowrap"
+              >
+                {t(`common.theme.${option.value}`)}
+              </PopoverItem>
+            );
+          })}
+        </Popover>
       </div>
     );
   }

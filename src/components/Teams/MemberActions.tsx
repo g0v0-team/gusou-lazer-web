@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { FiUserX, FiMoreHorizontal } from 'react-icons/fi';
+import ConfirmDialog from '../primitives/ConfirmDialog';
 import { useTranslation } from 'react-i18next';
 import { teamsAPI, handleApiError } from '../../utils/api';
 import { useAuth } from '../../hooks/useAuth';
@@ -17,6 +18,7 @@ const MemberActions: React.FC<Props> = ({ member, team, onMemberRemoved }) => {
   const { user } = useAuth();
   const [showActions, setShowActions] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmKick, setConfirmKick] = useState(false);
 
   const leaderId = team.leader?.id ?? team.leader_id;
   const isLeader = user?.id === leaderId;
@@ -25,8 +27,6 @@ const MemberActions: React.FC<Props> = ({ member, team, onMemberRemoved }) => {
 
   // 踢出成员
   const handleKickMember = async () => {
-    if (!confirm(t('teams.detail.confirmKick', { username: member.username }))) return;
-
     setIsSubmitting(true);
     try {
       await teamsAPI.removeMember(team.id, member.id);
@@ -56,7 +56,10 @@ const MemberActions: React.FC<Props> = ({ member, team, onMemberRemoved }) => {
           <div className="absolute right-0 top-full mt-1 w-32 bg-card border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-pop">
             <div className="py-1">
               <button
-                onClick={handleKickMember}
+                onClick={() => {
+                  setShowActions(false);
+                  setConfirmKick(true);
+                }}
                 disabled={isSubmitting}
                 className="flex items-center w-full px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50"
               >
@@ -70,6 +73,19 @@ const MemberActions: React.FC<Props> = ({ member, team, onMemberRemoved }) => {
           <div className="fixed inset-0 z-nav" onClick={() => setShowActions(false)} />
         </>
       )}
+
+      <ConfirmDialog
+        open={confirmKick}
+        onClose={() => setConfirmKick(false)}
+        onConfirm={() => {
+          setConfirmKick(false);
+          void handleKickMember();
+        }}
+        tone="danger"
+        loading={isSubmitting}
+        title={t('teams.detail.confirmKick', { username: member.username })}
+        confirmLabel={t('teams.detail.kickMember')}
+      />
     </div>
   );
 };

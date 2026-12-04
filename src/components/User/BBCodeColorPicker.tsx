@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaCheck } from 'react-icons/fa';
-import AnchoredPopover from '../UI/AnchoredPopover';
+import { Popover } from '../primitives/Popover';
 
 interface BBCodeColorPickerProps {
   open: boolean;
@@ -195,7 +195,15 @@ const BBCodeColorPicker: React.FC<BBCodeColorPickerProps> = ({
   const markerTop = WHEEL_SIZE / 2 - Math.cos(markerAngle) * WHEEL_KNOB_RADIUS;
 
   return (
-    <AnchoredPopover open={open} anchor={anchor} onClose={onClose} width={300}>
+    <Popover
+      open={open}
+      anchor={anchor}
+      onClose={onClose}
+      width={300}
+      role="dialog"
+      autoFocus={false}
+      z="toast"
+    >
       <div className="space-y-4 p-3.5">
         <section className="space-y-2">
           <h3 className="text-sm font-semibold tracking-[0.06em] text-text-secondary">
@@ -323,7 +331,7 @@ const BBCodeColorPicker: React.FC<BBCodeColorPickerProps> = ({
           </div>
         </section>
       </div>
-    </AnchoredPopover>
+    </Popover>
   );
 };
 
