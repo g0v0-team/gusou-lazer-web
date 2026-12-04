@@ -292,13 +292,13 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
               />
             </div>
           </div>
-          {/* 用户名 + 国家 + 团队旗帜 */}
+          {/* 用户名 + 国家/地区 + 团队旗帜 */}
           <div className="flex-1">
             <h1 className="mt-[-12px] md:mt-[-15px] ml-0 md:ml-[-10px] text-xl md:text-3xl font-bold mb-3 md:mb-2 text-fg">
               {user.username}
             </h1>
             <div className="flex mt-[-10px] items-center gap-2 md:gap-4 md:mt-[10px] md:ml-[-8px] flex-wrap">
-              {/* 国旗和国家名 */}
+              {/* 国家/地区旗和名称 */}
               {user.country?.code && (
                 <div className="flex items-center gap-2">
                   <Flag

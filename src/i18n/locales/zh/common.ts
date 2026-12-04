@@ -137,8 +137,8 @@ export const common = {
     disabledShort: '关',
   },
   country: {
-    selectPlaceholder: '选择国家或输入国家代码',
-    unknown: '国家',
+    selectPlaceholder: '选择国家/地区，或输入对应代码',
+    unknown: '国家/地区',
   },
   toggleMenu: '切换菜单',
   hueSelector: '色相选择器',

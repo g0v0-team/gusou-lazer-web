@@ -43,7 +43,7 @@ export const teamsPage = {
       captain: '队长',
       averageRank: '平均排名',
       totalPerformance: '总表现分',
-      country: '国家',
+      country: '国家/地区',
     },
     pagination: {
       previous: '上一页',

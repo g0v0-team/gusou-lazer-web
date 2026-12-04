@@ -25,7 +25,7 @@ export const profilePage = {
       medals: '奖章',
       pp: 'PP',
       performance: '表现分数',
-      countryRank: '国家排名',
+      countryRank: '地区排名',
       gameTime: '游戏时间',
       playTime: '游玩时间',
     },

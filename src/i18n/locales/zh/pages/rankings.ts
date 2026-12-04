@@ -1,10 +1,10 @@
 export const rankingsPage = {
   rankings: {
     title: '排行榜',
-    subtitle: '按表现分与总分查看各模式下的玩家、国家与战队排名',
+    subtitle: '按表现分与总分查看各模式下的玩家、地区与战队排名',
     tabs: {
       users: '玩家排行',
-      countries: '国家排行',
+      countries: '地区排行',
       teams: '战队排行',
     },
     rankingTypes: {
@@ -26,7 +26,7 @@ export const rankingsPage = {
     filters: {
       clearFilters: '清除筛选',
       country: '国家/地区',
-      allCountries: '全部国家',
+      allCountries: '全部国家/地区',
     },
     table: {
       rank: '名次',
@@ -41,11 +41,11 @@ export const rankingsPage = {
       performance: '表现分',
       accuracy: '准确率',
       playCount: '游戏次数',
-      country: '国家',
+      country: '国家/地区',
     },
     countryCard: {
       rank: '排名',
-      country: '国家',
+      country: '国家/地区',
       averagePerformance: '平均表现分',
       totalPerformance: '总表现分',
       activeUsers: '活跃用户',

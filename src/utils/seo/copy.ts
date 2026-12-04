@@ -22,7 +22,7 @@ const STATIC_SEO: Record<string, Record<AppLanguages, SeoCopy>> = {
     },
     zh: {
       title: '玩家与战队排行榜 | 咕哦！',
-      description: '查看咕哦！各游戏模式的玩家、国家和战队排行榜。',
+      description: '查看咕哦！各游戏模式的玩家、国家/地区和战队排行榜。',
     },
   },
   '/teams': {
