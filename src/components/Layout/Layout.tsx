@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { NotificationProvider } from '../../contexts/NotificationContext';
 import { MessageCenterProvider } from '../../contexts/MessageCenterContext';
 import MessageCenterOverlay from '../Chat/MessageCenterOverlay';
+import RouteGuard from '../Auth/RouteGuard';
 
 const Layout: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
@@ -24,7 +25,9 @@ const Layout: React.FC = () => {
           <Navbar />
           <UnofficialProjectNotice />
           <main className={shouldApplyTopPadding ? 'pt-nav' : ''}>
-            <Outlet />
+            <RouteGuard>
+              <Outlet />
+            </RouteGuard>
           </main>
           <Toaster
             position="top-right"

@@ -14,7 +14,6 @@ import {
 } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
-import { Navigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { userAPI, type TOTPStatus } from '../utils/api';
 import EditableCover from '../components/UI/EditableCover';
@@ -83,10 +82,6 @@ const SettingsPage: React.FC = () => {
         <Spinner size="lg" className="text-accent" />
       </div>
     );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
   }
 
   if (!user) {

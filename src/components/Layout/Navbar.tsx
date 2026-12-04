@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiHome, FiTrendingUp, FiMusic, FiUsers, FiServer } from 'react-icons/fi';
 import ThemeSelector from '../UI/ThemeSelector';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
@@ -15,6 +14,7 @@ import MobileMenuDropdown from './MobileMenuDropdown';
 import type { NavItem } from '../../types';
 import type { AppLanguages } from '../../i18n/resources';
 import { createPageMetadata } from '../../utils/seo';
+import { NAV_ROUTES } from '../../config/routeMeta';
 
 // 将 NavItem 组件提取并使用 memo 优化，防止不必要的重新渲染
 const NavItem = memo<{ item: NavItem }>(({ item }) => {
@@ -197,21 +197,14 @@ const Navbar: React.FC = () => {
   const isFullyConnected = isConnected && chatConnected;
   //const location = useLocation();
 
-  const navItems: NavItem[] = React.useMemo(
-    () => [
-      // 核心功能
-      { path: '/', title: t('nav.home'), icon: FiHome },
-      { path: '/rankings', title: t('nav.rankings'), icon: FiTrendingUp, requireAuth: true },
-      { path: '/beatmapsets', title: t('nav.beatmaps'), icon: FiMusic, requireAuth: true },
-      { path: '/teams', title: t('nav.teams'), icon: FiUsers, requireAuth: true },
-      { path: '/how-to-join', title: t('nav.join'), icon: FiServer },
-    ],
-    [t]
-  );
-
   const filteredNavItems = React.useMemo(
-    () => navItems.filter((item) => !item.requireAuth || (item.requireAuth && isAuthenticated)),
-    [navItems, isAuthenticated]
+    () =>
+      NAV_ROUTES.filter((route) => !route.auth || isAuthenticated).map((route) => ({
+        path: route.path,
+        title: t(route.labelKey ?? ''),
+        icon: route.icon,
+      })),
+    [t, isAuthenticated]
   );
 
   const handleLogout = useCallback(() => {
