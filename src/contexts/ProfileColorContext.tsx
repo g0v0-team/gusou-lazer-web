@@ -2,9 +2,12 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { preferencesAPI } from '../utils/api';
+import { hexToHue, normalizeHexColor } from '../utils/oklch';
 
 interface ProfileColorContextType {
   profileColor: string;
+  // 已落库的颜色：只在加载完成或保存成功后变化，不会被拖动预览改动
+  savedProfileColor: string;
   setProfileColor: (color: string) => Promise<void>;
   // 设置临时颜色（仅应用于前端，不持久化到服务器）
   setProfileColorLocal: (color: string) => void;
@@ -35,7 +38,7 @@ const getLocalProfileColor = (): string => {
   if (typeof window === 'undefined') return DEFAULT_PROFILE_COLOR;
 
   try {
-    return window.localStorage.getItem(LOCAL_STORAGE_KEY) || DEFAULT_PROFILE_COLOR;
+    return normalizeHexColor(window.localStorage.getItem(LOCAL_STORAGE_KEY), DEFAULT_PROFILE_COLOR);
   } catch {
     return DEFAULT_PROFILE_COLOR;
   }
@@ -71,12 +74,7 @@ export const ProfileColorProvider: React.FC<ProfileColorProviderProps> = ({ chil
       try {
         // 后台从服务器获取用户设置的颜色
         const preferences = await preferencesAPI.getPreferences();
-        let serverColor = preferences.profile_colour || DEFAULT_PROFILE_COLOR;
-
-        // 确保颜色值以 # 开头
-        if (serverColor && !serverColor.startsWith('#')) {
-          serverColor = `#${serverColor}`;
-        }
+        const serverColor = normalizeHexColor(preferences.profile_colour, DEFAULT_PROFILE_COLOR);
 
         // 只有当服务端颜色和本地存储不一样时才更新
         if (serverColor !== storedColor) {
@@ -104,43 +102,21 @@ export const ProfileColorProvider: React.FC<ProfileColorProviderProps> = ({ chil
   const applyColorToDOM = (color: string) => {
     if (typeof document === 'undefined') return;
 
-    document.documentElement.style.setProperty('--profile-color', color);
+    const normalizedColor = normalizeHexColor(color, DEFAULT_PROFILE_COLOR);
+    document.documentElement.style.setProperty('--profile-color', normalizedColor);
 
-    // 将 HEX 颜色转换为 Hue 值，供图表等需要色相而非具体色值的场景使用
-    const hexToHue = (hex: string): number => {
-      const cleanHex = hex.replace('#', '');
-      const r = parseInt(cleanHex.substring(0, 2), 16) / 255;
-      const g = parseInt(cleanHex.substring(2, 4), 16) / 255;
-      const b = parseInt(cleanHex.substring(4, 6), 16) / 255;
-
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      const delta = max - min;
-
-      let h = 0;
-      if (delta !== 0) {
-        if (max === r) {
-          h = ((g - b) / delta + (g < b ? 6 : 0)) / 6;
-        } else if (max === g) {
-          h = ((b - r) / delta + 2) / 6;
-        } else {
-          h = ((r - g) / delta + 4) / 6;
-        }
-      }
-      return Math.round(h * 360);
-    };
-
-    document.documentElement.style.setProperty('--profile-hue', String(hexToHue(color)));
+    // 色相按 OKLCH 计算，与颜色选择器的生成方式一致（见 utils/oklch.ts），
+    // 否则同一个颜色在两处会得到两个不同的角度。
+    const hue = hexToHue(normalizedColor);
+    if (hue !== null) {
+      document.documentElement.style.setProperty('--profile-hue', String(hue));
+    }
   };
 
   // 设置个人颜色并保存到服务器和本地存储
   const setProfileColor = async (color: string) => {
     try {
-      // 确保颜色值以 # 开头
-      let normalizedColor = color;
-      if (normalizedColor && !normalizedColor.startsWith('#')) {
-        normalizedColor = `#${normalizedColor}`;
-      }
+      const normalizedColor = normalizeHexColor(color, DEFAULT_PROFILE_COLOR);
 
       setProfileColorState(normalizedColor);
       applyColorToDOM(normalizedColor);
@@ -163,11 +139,7 @@ export const ProfileColorProvider: React.FC<ProfileColorProviderProps> = ({ chil
 
   // 设置临时颜色（不持久化）
   const setProfileColorLocal = (color: string) => {
-    // 确保颜色值以 # 开头
-    let normalizedColor = color;
-    if (normalizedColor && !normalizedColor.startsWith('#')) {
-      normalizedColor = `#${normalizedColor}`;
-    }
+    const normalizedColor = normalizeHexColor(color, DEFAULT_PROFILE_COLOR);
     setProfileColorState(normalizedColor);
     applyColorToDOM(normalizedColor);
   };
@@ -180,6 +152,7 @@ export const ProfileColorProvider: React.FC<ProfileColorProviderProps> = ({ chil
 
   const value: ProfileColorContextType = {
     profileColor,
+    savedProfileColor,
     setProfileColor,
     setProfileColorLocal,
     resetProfileColor,
