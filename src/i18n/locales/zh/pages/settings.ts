@@ -216,13 +216,6 @@ export const settingsPage = {
         loading: '加载统计中...',
         loadError: '加载统计失败',
       },
-      deviceTypes: {
-        desktop: '桌面设备',
-        mobile: '移动设备',
-        tablet: '平板设备',
-        unknown: '未知设备',
-        app: '桌面应用',
-      },
       browsers: {
         chrome: 'Chrome',
         firefox: 'Firefox',

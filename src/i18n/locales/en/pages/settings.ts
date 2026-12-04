@@ -227,13 +227,6 @@ export const settingsPage = {
         loading: 'Loading statistics...',
         loadError: 'Failed to load statistics',
       },
-      deviceTypes: {
-        desktop: 'Desktop',
-        mobile: 'Mobile',
-        tablet: 'Tablet',
-        unknown: 'Unknown Device',
-        app: 'Desktop App',
-      },
       browsers: {
         chrome: 'Chrome',
         firefox: 'Firefox',
