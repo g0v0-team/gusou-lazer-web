@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface ProfileCoverProps {
   coverUrl?: string;
@@ -13,6 +14,7 @@ const ProfileCover: React.FC<ProfileCoverProps> = ({
   children,
   className = '',
 }) => {
+  const { t } = useTranslation();
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
@@ -51,7 +53,7 @@ const ProfileCover: React.FC<ProfileCoverProps> = ({
         {(coverUrl || fallbackUrl) && (
           <img
             src={coverUrl || fallbackUrl}
-            alt="Profile cover"
+            alt={t('common.media.profileCover')}
             className="hidden"
             onLoad={() => setImageLoaded(true)}
             onError={() => setImageError(true)}

@@ -3,6 +3,7 @@ import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
 import type { ModDefinition, ModSettingDefinition, ScoreMod } from '../../types/mods';
 import { getModDefinition, getModTypeColor } from '../../data/mods';
+import { t } from '../../utils/i18n';
 
 type ModIconSize = 'sm' | 'md' | 'lg';
 
@@ -56,7 +57,7 @@ const formatSettingName = (name: string): string =>
 
 const formatSettingValue = (value: unknown): string => {
   if (typeof value === 'boolean') {
-    return value ? '开启' : '关闭';
+    return value ? t('common.mods.enabled') : t('common.mods.disabled');
   }
 
   if (typeof value === 'number' || typeof value === 'string') {
@@ -125,7 +126,7 @@ const formatCompactSettingValue = (value: unknown): string => {
   }
 
   if (typeof value === 'boolean') {
-    return value ? 'ON' : 'OFF';
+    return value ? t('common.mods.enabledShort') : t('common.mods.disabledShort');
   }
 
   return formatSettingValue(value);

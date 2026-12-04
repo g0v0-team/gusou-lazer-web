@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import '../../styles/bbcode.css';
 
 interface BBCodeRendererProps {
@@ -25,6 +26,7 @@ const BBCodeRenderer: React.FC<BBCodeRendererProps> = ({
   className = '',
   chunked = false,
 }) => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ const BBCodeRenderer: React.FC<BBCodeRendererProps> = ({
     container.querySelectorAll('.spoiler').forEach((spoiler) => {
       spoiler.setAttribute('tabindex', '0');
       spoiler.setAttribute('role', 'button');
-      spoiler.setAttribute('aria-label', '点击显示隐藏内容');
+      spoiler.setAttribute('aria-label', t('profile.bbcodeEditor.spoilerAria'));
     });
 
     container.querySelectorAll('.js-spoilerbox__link').forEach((button) => {
@@ -149,7 +151,7 @@ const BBCodeRenderer: React.FC<BBCodeRendererProps> = ({
       container.removeEventListener('keydown', handleKeyDown);
       imageObserver?.disconnect();
     };
-  }, [html]);
+  }, [html, t]);
 
   return (
     <div

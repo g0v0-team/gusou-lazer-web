@@ -366,6 +366,10 @@ export const settingsPage = {
         coverExpandedDescription: 'Expand profile cover by default',
         colour: 'Profile Color',
         colourDescription: 'Customize profile theme color',
+        colourApply: 'Apply',
+        colourReset: 'Reset',
+        colourUnsaved: 'Preview not saved yet',
+        colourSaved: 'Currently saved color',
       },
 
       // Scoring and sorting

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { friendsAPI, handleApiError } from '../utils/api';
 import { getApiErrorStatus, getApiErrorMessage, getErrorMessage } from '../utils/typeGuards';
@@ -43,6 +44,7 @@ const mapRelationshipResponse = (
 });
 
 export function useFriendRelationship(targetUserId: number, selfUserId: number) {
+  const { t } = useTranslation();
   const mountedRef = useRef(true);
 
   // 添加调试日志
@@ -217,7 +219,7 @@ export function useFriendRelationship(targetUserId: number, selfUserId: number) 
 
     if (!isValidUserId(targetUserId)) {
       console.error('Cannot add friend - invalid targetUserId:', targetUserId);
-      toast.error('无效的用户ID');
+      toast.error(t('profile.friendActions.toasts.invalidUser'));
       return Promise.reject(new Error('Invalid targetUserId'));
     }
 
@@ -227,9 +229,9 @@ export function useFriendRelationship(targetUserId: number, selfUserId: number) 
         console.log('Calling friendsAPI.addFriend with targetUserId:', targetUserId);
         return friendsAPI.addFriend(targetUserId);
       },
-      '已关注该用户'
+      t('profile.friendActions.toasts.followed')
     );
-  }, [targetUserId, currentIsSelf, withOptimisticUpdate]);
+  }, [targetUserId, currentIsSelf, withOptimisticUpdate, t]);
 
   const remove = useCallback(() => {
     if (currentIsSelf) return Promise.resolve();
@@ -237,9 +239,9 @@ export function useFriendRelationship(targetUserId: number, selfUserId: number) 
     return withOptimisticUpdate(
       (s) => ({ ...s, isFriend: false, isMutual: false }),
       () => friendsAPI.removeFriend(targetUserId),
-      '已取消关注'
+      t('profile.friendActions.toasts.unfollowed')
     );
-  }, [targetUserId, currentIsSelf, withOptimisticUpdate]);
+  }, [targetUserId, currentIsSelf, withOptimisticUpdate, t]);
 
   const block = useCallback(() => {
     if (currentIsSelf) return Promise.resolve();
@@ -247,9 +249,9 @@ export function useFriendRelationship(targetUserId: number, selfUserId: number) 
     return withOptimisticUpdate(
       (s) => ({ ...s, isBlocked: true, isFriend: false, isMutual: false }),
       () => friendsAPI.blockUser(targetUserId),
-      '已屏蔽该用户'
+      t('profile.friendActions.toasts.blocked')
     );
-  }, [targetUserId, currentIsSelf, withOptimisticUpdate]);
+  }, [targetUserId, currentIsSelf, withOptimisticUpdate, t]);
 
   const unblock = useCallback(() => {
     if (currentIsSelf) return Promise.resolve();
@@ -257,9 +259,9 @@ export function useFriendRelationship(targetUserId: number, selfUserId: number) 
     return withOptimisticUpdate(
       (s) => ({ ...s, isBlocked: false }),
       () => friendsAPI.unblockUser(targetUserId),
-      '已取消屏蔽'
+      t('profile.friendActions.toasts.unblocked')
     );
-  }, [targetUserId, currentIsSelf, withOptimisticUpdate]);
+  }, [targetUserId, currentIsSelf, withOptimisticUpdate, t]);
   console.log('Current status:', status);
   return {
     status,

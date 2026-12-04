@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { FiCamera } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { userAPI } from '../../utils/api';
 import AvatarUpload from './AvatarUpload';
 import { useAuth } from '../../contexts/AuthContext';
@@ -77,6 +78,7 @@ const Avatar: React.FC<AvatarProps> = ({
   showUploadHint = true,
   onAvatarUpdate,
 }) => {
+  const { t } = useTranslation();
   const [imageError, setImageError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [currentImageUrl, setCurrentImageUrl] = useState<string>('');
@@ -233,14 +235,14 @@ const Avatar: React.FC<AvatarProps> = ({
               <span
                 className={`text-white text-xs ${hoverOverlaySizes[size]} text-center px-1 leading-tight`}
               >
-                点击上传
+                {t('common.media.avatarUploadHint')}
               </span>
             )}
           </motion.div>
         )}
       </AnimatePresence>
     ),
-    [shouldShowUpload, isHovering, radius, size, showUploadHint]
+    [shouldShowUpload, isHovering, radius, size, showUploadHint, t]
   );
 
   return (
@@ -283,7 +285,11 @@ const Avatar: React.FC<AvatarProps> = ({
               }
             : undefined
         }
-        title={shouldShowUpload ? '点击上传头像' : `${username}的头像`}
+        title={
+          shouldShowUpload
+            ? t('common.media.avatarUploadTitle')
+            : t('common.media.avatarTitle', { username })
+        }
         role={shouldShowUpload ? 'button' : 'img'}
         tabIndex={shouldShowUpload ? 0 : -1}
         onKeyDown={
@@ -301,7 +307,7 @@ const Avatar: React.FC<AvatarProps> = ({
         {shouldShowImage ? (
           <ImageBlock
             src={currentImageUrl}
-            alt={`${username}的头像`}
+            alt={t('common.media.avatarTitle', { username })}
             radiusClass={radius}
             isLoading={isLoading}
             onLoad={handleImageLoad}

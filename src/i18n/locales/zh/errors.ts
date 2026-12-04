@@ -1,5 +1,6 @@
 export const errors = {
   unknown: '发生了不好的事情，请稍后再试。',
+  missing_access_token: '未找到访问令牌，请重新登录',
   internal_error: '我们这边出了错，请稍后再试。',
   not_authenticated: '需要认证',
   invalid_or_expired_token: '令牌无效或已过期',

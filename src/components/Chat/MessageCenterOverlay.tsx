@@ -2703,7 +2703,7 @@ const MessageCenterOverlay: React.FC = () => {
           onClick={closeMessageCenter}
           role="dialog"
           aria-modal="true"
-          aria-label="Message center"
+          aria-label={t('messages.sidebar.title')}
         >
           <motion.div
             className="relative flex h-full w-full max-w-[1280px] flex-col overflow-hidden border-default bg-card shadow-2xl sm:h-[calc(100vh-3rem)] sm:max-h-[792px] sm:rounded-xl sm:border"

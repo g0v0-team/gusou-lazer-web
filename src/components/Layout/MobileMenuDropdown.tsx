@@ -166,7 +166,7 @@ const MobileMenuDropdown = memo<{
             ? 'bg-accent-soft text-accent'
             : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
         }`}
-        aria-label="Toggle menu"
+        aria-label={t('common.toggleMenu')}
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >

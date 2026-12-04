@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface ImagePlaceholderProps {
   className?: string;
@@ -8,9 +9,12 @@ interface ImagePlaceholderProps {
 
 const ImagePlaceholder: React.FC<ImagePlaceholderProps> = ({
   className = '',
-  text = '加载中...',
+  text,
   showIcon = true,
 }) => {
+  const { t } = useTranslation();
+  const label = text ?? t('common.loading');
+
   return (
     <div
       className={`animate-pulse flex items-center justify-center ${className}`}
@@ -26,7 +30,7 @@ const ImagePlaceholder: React.FC<ImagePlaceholderProps> = ({
             />
           </svg>
         )}
-        <span className="text-xs">{text}</span>
+        <span className="text-xs">{label}</span>
       </div>
     </div>
   );

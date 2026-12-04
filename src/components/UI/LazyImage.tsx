@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface LazyImageProps {
   src: string;
@@ -23,6 +24,7 @@ const LazyImage: React.FC<LazyImageProps> = ({
   threshold = 0.1,
   rootMargin = '50px',
 }) => {
+  const { t } = useTranslation();
   const [isLoaded, setIsLoaded] = useState(false);
   const [isError, setIsError] = useState(false);
   const [inView, setInView] = useState(false);
@@ -105,7 +107,7 @@ const LazyImage: React.FC<LazyImageProps> = ({
                 clipRule="evenodd"
               />
             </svg>
-            <span className="text-xs">图片加载失败</span>
+            <span className="text-xs">{t('common.media.imageLoadFailed')}</span>
           </div>
         </div>
       )}

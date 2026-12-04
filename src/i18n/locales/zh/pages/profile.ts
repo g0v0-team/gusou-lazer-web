@@ -14,6 +14,7 @@ export const profilePage = {
     },
     stats: {
       rankedScore: '计分成绩总分',
+      rankedScoreShort: '排名分数',
       accuracy: '准确率',
       playCount: '游戏次数',
       totalScore: '总分',
@@ -23,6 +24,9 @@ export const profilePage = {
       replaysWatched: '回放被观看次数',
       medals: '奖章',
       pp: 'PP',
+      performance: '表现分数',
+      countryRank: '国家排名',
+      gameTime: '游戏时间',
       playTime: '游玩时间',
     },
     rankHistory: {
@@ -184,6 +188,13 @@ export const profilePage = {
       followBack: '回关 (互相关注)',
       follow: '关注',
       message: '发私信',
+      toasts: {
+        followed: '已关注该用户',
+        unfollowed: '已取消关注',
+        blocked: '已屏蔽该用户',
+        unblocked: '已取消屏蔽',
+        invalidUser: '无效的用户 ID',
+      },
     },
     bbcodeEditor: {
       placeholder: '在这里输入BBCode内容...',
@@ -310,6 +321,7 @@ export const profilePage = {
         generateFailed: '无法生成预览',
         generating: '生成预览中...',
       },
+      spoilerAria: '点击显示隐藏内容',
       validation: {
         networkError: '验证失败，请检查网络连接',
         validating: '验证中',

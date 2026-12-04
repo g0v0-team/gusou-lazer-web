@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, useSpring, useTransform } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 interface ProgressBarProps {
   progress: number;
@@ -30,6 +31,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
     mass: 0.8,
   },
 }) => {
+  const { t } = useTranslation();
   // 确保进度值在0-100之间
   const clampedProgress = Math.min(100, Math.max(0, progress));
 
@@ -79,8 +81,12 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.2 }}
         >
-          <span>进度: {clampedProgress.toFixed(1)}%</span>
-          <span>剩余: {(100 - clampedProgress).toFixed(1)}%</span>
+          <span>
+            {t('common.progress.label')}: {clampedProgress.toFixed(1)}%
+          </span>
+          <span>
+            {t('common.progress.remaining')}: {(100 - clampedProgress).toFixed(1)}%
+          </span>
         </motion.div>
       )}
     </div>

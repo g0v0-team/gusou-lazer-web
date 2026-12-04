@@ -1,4 +1,5 @@
 import React, { memo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface HueSliderProps {
   hue: number;
@@ -12,6 +13,7 @@ interface HueSliderProps {
  * 使用 memo 优化，避免不必要的重渲染
  */
 const HueSlider: React.FC<HueSliderProps> = memo(({ hue, onChange, className = '' }) => {
+  const { t } = useTranslation();
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       onChange(Number(e.target.value));
@@ -29,7 +31,7 @@ const HueSlider: React.FC<HueSliderProps> = memo(({ hue, onChange, className = '
         value={hue}
         onChange={handleChange}
         className="hue-slider"
-        aria-label="Hue selector"
+        aria-label={t('common.hueSelector')}
       />
     </div>
   );

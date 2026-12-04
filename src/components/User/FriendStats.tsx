@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import { Bell } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import FriendStatsRow from './FriendStatsRow';
 import { useFriendRelationship } from '../../hooks/useFriendRelationship';
 import { useAuth } from '../../contexts/AuthContext';
@@ -7,6 +8,7 @@ import { MessageCenterContext } from '../../contexts/messageCenterContextCore';
 import type { User } from '@/types';
 
 export default function FriendStats({ user, selfId }: { user: User; selfId?: number }) {
+  const { t } = useTranslation();
   const { user: self } = useAuth();
   const resolvedSelfId = selfId ?? self?.id;
 
@@ -28,7 +30,7 @@ export default function FriendStats({ user, selfId }: { user: User; selfId?: num
     return (
       <div className="flex gap-3">
         <div className="bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-full flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-          <span>加载中...</span>
+          <span>{t('profile.friends.loading')}</span>
         </div>
         <div className="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 px-4 py-2 rounded-full flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 friend-button-shadow">
           <Bell className="w-4 h-4" />

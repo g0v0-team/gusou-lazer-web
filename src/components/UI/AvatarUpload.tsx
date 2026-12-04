@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FiUpload, FiX } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { userAPI } from '../../utils/api';
 import ImageCropper from './ImageCropper';
@@ -19,6 +20,7 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
   onUploadSuccess,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [imgSrc, setImgSrc] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
   const [step, setStep] = useState<'select' | 'crop'>('select');
@@ -46,13 +48,13 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
   const processFile = (file: File) => {
     // 验证文件类型
     if (!['image/png', 'image/jpeg', 'image/gif'].includes(file.type)) {
-      toast.error('只支持 PNG、JPEG、GIF 格式的图片');
+      toast.error(t('common.upload.imageOnly'));
       return;
     }
 
     // 验证文件大小 (5MB)
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('文件大小不能超过 5MB');
+      toast.error(t('common.upload.fileTooLarge', { size: 5 }));
       return;
     }
 
@@ -90,14 +92,14 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
   // 处理裁剪完成
   const handleCropComplete = async (croppedFile: File) => {
     if (!userId) {
-      toast.error('用户 ID 不存在');
+      toast.error(t('common.upload.userIdMissing'));
       return;
     }
 
     setIsUploading(true);
     try {
       const response = await userAPI.uploadAvatar(croppedFile);
-      toast.success('头像上传成功');
+      toast.success(t('common.upload.avatarSuccess'));
       onUploadSuccess(response.avatar_url);
       onClose();
     } catch (error: unknown) {
@@ -106,7 +108,7 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
       if (apiMessage) {
         toast.error(apiMessage);
       } else {
-        toast.error('头像上传失败，请重试');
+        toast.error(t('common.upload.avatarFailed'));
       }
     } finally {
       setIsUploading(false);
@@ -151,7 +153,9 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
         {/* 头部 */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {step === 'select' ? '上传头像' : '裁剪头像'}
+            {step === 'select'
+              ? t('common.upload.avatarTitle')
+              : t('common.upload.avatarCropTitle')}
           </h3>
           <button
             type="button"
@@ -177,10 +181,12 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
 
               {currentAvatarUrl && (
                 <div className="mb-6">
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">当前头像</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    {t('common.upload.currentAvatar')}
+                  </p>
                   <img
                     src={currentAvatarUrl}
-                    alt="当前头像"
+                    alt={t('common.upload.currentAvatar')}
                     className="w-24 h-24 rounded-full mx-auto object-cover border-2 border-gray-200 dark:border-gray-600"
                   />
                 </div>
@@ -203,13 +209,13 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
                 <p
                   className={`mb-2 ${isDragOver ? 'text-accent' : 'text-gray-600 dark:text-gray-400'}`}
                 >
-                  {isDragOver ? '释放文件开始上传' : '点击选择图片或拖拽图片到此处'}
+                  {isDragOver ? t('common.upload.dropToUpload') : t('common.upload.chooseOrDrop')}
                 </p>
                 <p className="text-sm text-gray-500 dark:text-gray-500">
-                  支持 PNG、JPEG、GIF 格式，最大 5MB
+                  {t('common.upload.avatarHint')}
                 </p>
                 <p className="text-xs text-gray-400 dark:text-gray-400 mt-1">
-                  头像将自动调整为 256x256 像素
+                  {t('common.upload.avatarResizeHint')}
                 </p>
               </div>
 
@@ -218,7 +224,7 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
                 onClick={() => fileInputRef.current?.click()}
                 className="bg-osu-pink hover:bg-osu-pink/90 text-white px-6 py-2 rounded-lg transition-colors"
               >
-                选择图片
+                {t('common.upload.chooseImage')}
               </button>
             </div>
           )}
@@ -237,7 +243,7 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
           onCancel={handleCropCancel}
           fileName={originalFileName}
           isUploading={isUploading}
-          uploadingText="上传头像中..."
+          uploadingText={t('common.upload.uploadingAvatar')}
         />
       )}
     </div>,

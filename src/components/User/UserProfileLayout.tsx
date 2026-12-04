@@ -305,10 +305,10 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
                     code={user.country.code.toLowerCase()}
                     alt={user.country.name}
                     className="h-5 md:h-[25px] cursor-help"
-                    data-tooltip-content={user.country?.name || '国家'}
+                    data-tooltip-content={user.country?.name || t('common.country.unknown')}
                   />
                   <span className="text-fg-muted text-sm md:text-base">
-                    {user.country?.code || '国家'}
+                    {user.country?.code || t('common.country.unknown')}
                   </span>
                 </div>
               )}
@@ -318,7 +318,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
                 <div className="flex items-center gap-2">
                   <img
                     src={user.team.flag_url}
-                    alt="团队旗帜"
+                    alt={t('common.media.teamFlag')}
                     className="h-[20px] md:h-[25px] w-auto rounded-sm object-contain cursor-help"
                     loading="lazy"
                     decoding="async"

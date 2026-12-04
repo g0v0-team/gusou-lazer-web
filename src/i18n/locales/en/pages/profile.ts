@@ -14,6 +14,7 @@ export const profilePage = {
     },
     stats: {
       rankedScore: 'Ranked Score',
+      rankedScoreShort: 'Ranked Score',
       accuracy: 'Accuracy',
       playCount: 'Play Count',
       totalScore: 'Total Score',
@@ -23,6 +24,9 @@ export const profilePage = {
       replaysWatched: 'Replays Watched',
       medals: 'Medals',
       pp: 'PP',
+      performance: 'Performance',
+      countryRank: 'Country Rank',
+      gameTime: 'Play Time',
       playTime: 'Play Time',
     },
     rankHistory: {
@@ -185,6 +189,13 @@ export const profilePage = {
       followBack: 'Follow back (mutual follow)',
       follow: 'Follow',
       message: 'Send message',
+      toasts: {
+        followed: 'You are now following this user',
+        unfollowed: 'Unfollowed',
+        blocked: 'This user has been blocked',
+        unblocked: 'Unblocked',
+        invalidUser: 'Invalid user ID',
+      },
     },
     bbcodeEditor: {
       placeholder: 'Enter BBCode content here...',
@@ -338,6 +349,7 @@ export const profilePage = {
         generateFailed: 'Unable to generate preview',
         generating: 'Generating preview...',
       },
+      spoilerAria: 'Click to reveal hidden content',
       validation: {
         networkError: 'Validation failed, please check network connection',
         validating: 'Validating',

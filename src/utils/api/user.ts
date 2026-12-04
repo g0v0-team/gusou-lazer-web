@@ -1,6 +1,7 @@
 import type { AxiosRequestConfig } from 'axios';
 
 import { API_BASE_URL, api } from './client';
+import { t } from '../i18n';
 
 // TOTP 相关类型定义
 export interface TOTPStatus {
@@ -75,7 +76,7 @@ export const userAPI = {
 
     const token = localStorage.getItem('access_token');
     if (!token) {
-      throw new Error('未找到访问令牌，请重新登录');
+      throw new Error(t('errors.missing_access_token'));
     }
 
     console.log('准备发送请求到:', `${API_BASE_URL}/api/private/avatar/upload`);
@@ -106,7 +107,7 @@ export const userAPI = {
 
     const token = localStorage.getItem('access_token');
     if (!token) {
-      throw new Error('未找到访问令牌');
+      throw new Error(t('errors.missing_access_token'));
     }
 
     const response = await fetch(`${API_BASE_URL}/api/private/rename`, {
@@ -152,7 +153,7 @@ export const userAPI = {
 
     const token = localStorage.getItem('access_token');
     if (!token) {
-      throw new Error('未找到访问令牌');
+      throw new Error(t('errors.missing_access_token'));
     }
 
     console.log('准备发送请求到:', `${API_BASE_URL}/api/private/cover/upload`);
@@ -284,7 +285,7 @@ export const userAPI = {
 
     const token = localStorage.getItem('access_token');
     if (!token) {
-      throw new Error('未找到访问令牌');
+      throw new Error(t('errors.missing_access_token'));
     }
 
     const formData = new URLSearchParams();

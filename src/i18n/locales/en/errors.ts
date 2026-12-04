@@ -1,5 +1,6 @@
 export const errors = {
   unknown: 'Something bad has happened, please try again later.',
+  missing_access_token: 'Access token not found, please sign in again',
   internal_error: 'Something has gone wrong on our side, please try again later.',
   not_authenticated: 'Not authenticated',
   invalid_or_expired_token: 'Invalid or expired token',

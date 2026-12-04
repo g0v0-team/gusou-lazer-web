@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback } from 'react';
 import ReactCrop, { centerCrop, makeAspectCrop } from 'react-image-crop';
 import type { Crop, PixelCrop } from 'react-image-crop';
 import { FiX, FiCheck, FiRotateCw } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 import 'react-image-crop/dist/ReactCrop.css';
 import Spinner from '../primitives/Spinner';
 
@@ -126,8 +127,10 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
   onCancel,
   fileName = 'cropped-image.jpg',
   isUploading = false,
-  uploadingText = '上传中...',
+  uploadingText,
 }) => {
+  const { t } = useTranslation();
+  const uploadLabel = uploadingText ?? t('common.upload.uploading');
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
   const [rotation, setRotation] = useState(0);
@@ -223,7 +226,9 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
       <div className="bg-card rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
         {/* 头部 */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">裁剪图片</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {t('common.cropper.title')}
+          </h3>
           <button
             type="button"
             onClick={onCancel}
@@ -243,12 +248,15 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
               className="flex items-center gap-2 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <FiRotateCw className="w-4 h-4" />
-              旋转
+              {t('common.cropper.rotate')}
             </button>
           </div>
 
           <div className="text-sm text-gray-500 dark:text-gray-400">
-            {aspectRatio ? `比例 ${aspectRatio}:1` : '自由裁剪'} | 最大尺寸 {maxWidth}x{maxHeight}px
+            {aspectRatio
+              ? t('common.cropper.ratio', { ratio: aspectRatio })
+              : t('common.cropper.free')}{' '}
+            | {t('common.cropper.maxSize', { width: maxWidth, height: maxHeight })}
           </div>
         </div>
 
@@ -267,7 +275,7 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
               <img
                 ref={imgRef}
                 src={src}
-                alt="Crop preview"
+                alt={t('common.cropper.previewAlt')}
                 onLoad={onImageLoad}
                 className="max-w-full max-h-[500px] object-contain"
                 style={{
@@ -286,7 +294,7 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
             onClick={onCancel}
             className="px-4 py-2 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
-            取消
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -297,17 +305,17 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
             {isUploading ? (
               <>
                 <Spinner size="sm" className="text-white" />
-                {uploadingText}
+                {uploadLabel}
               </>
             ) : isProcessing ? (
               <>
                 <Spinner size="sm" className="text-white" />
-                处理中...
+                {t('common.cropper.processing')}
               </>
             ) : (
               <>
                 <FiCheck className="w-4 h-4" />
-                确认裁剪
+                {t('common.cropper.confirm')}
               </>
             )}
           </button>

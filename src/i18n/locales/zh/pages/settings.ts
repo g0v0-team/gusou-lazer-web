@@ -352,6 +352,10 @@ export const settingsPage = {
         coverExpandedDescription: '默认展开个人资料头图',
         colour: '个人资料颜色',
         colourDescription: '自定义个人资料主题色',
+        colourApply: '应用',
+        colourReset: '重置',
+        colourUnsaved: '预览中，尚未保存',
+        colourSaved: '当前已保存的颜色',
       },
 
       // 计分和排序

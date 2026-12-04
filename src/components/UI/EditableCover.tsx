@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FiEdit2 } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 import CoverUpload from './CoverUpload';
 
 interface EditableCoverProps {
@@ -19,6 +20,7 @@ const EditableCover: React.FC<EditableCoverProps> = ({
   editable = false,
   onCoverUpdate,
 }) => {
+  const { t } = useTranslation();
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [currentCoverUrl, setCurrentCoverUrl] = useState(coverUrl);
   const [imageError, setImageError] = useState(false);
@@ -67,7 +69,7 @@ const EditableCover: React.FC<EditableCoverProps> = ({
             {isLoading && <div className="absolute inset-0 osu-gradient animate-pulse" />}
             <img
               src={displayCoverUrl}
-              alt={`${username}的头图`}
+              alt={t('common.media.coverTitle', { username })}
               className={`w-full h-full object-cover transition-opacity duration-200 ${
                 isLoading ? 'opacity-0' : 'opacity-100'
               }`}
@@ -84,7 +86,7 @@ const EditableCover: React.FC<EditableCoverProps> = ({
           >
             <div className="text-white text-center">
               <FiEdit2 className="w-6 h-6 mx-auto mb-2" />
-              <span className="text-sm font-medium">更换头图</span>
+              <span className="text-sm font-medium">{t('common.media.changeCover')}</span>
             </div>
           </button>
         )}

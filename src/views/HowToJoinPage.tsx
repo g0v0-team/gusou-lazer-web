@@ -321,7 +321,7 @@ const HowToJoinPage: React.FC = () => {
                   <div className="hidden items-end justify-center lg:flex">
                     <img
                       src="/htj/p1.webp"
-                      alt="Character"
+                      alt={t('common.media.decorativeImage')}
                       className="w-32 translate-y-4 object-contain"
                     />
                   </div>
@@ -334,7 +334,7 @@ const HowToJoinPage: React.FC = () => {
                     {t('howToJoin.method1.steps.step2.title')}
                   </h3>
                   <div className="ml-1 hidden flex-shrink-0 sm:block">
-                    <img src="/htj/p3.webp" alt="Character" className="w-32 object-contain" />
+                    <img src="/htj/p3.webp" alt={t('common.media.decorativeImage')} className="w-32 object-contain" />
                   </div>
                 </div>
               </StepItem>
@@ -381,7 +381,7 @@ const HowToJoinPage: React.FC = () => {
               <div className="pointer-events-none absolute bottom-0 right-2 hidden sm:block">
                 <img
                   src="/htj/p6.webp"
-                  alt="Character"
+                  alt={t('common.media.decorativeImage')}
                   className="w-32 translate-x-4 translate-y-9 object-contain"
                 />
               </div>

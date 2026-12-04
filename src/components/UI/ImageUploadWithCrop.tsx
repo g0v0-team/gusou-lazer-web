@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { FiUpload } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 import ImageCropper from './ImageCropper';
 import toast from 'react-hot-toast';
 
@@ -27,13 +28,16 @@ const ImageUploadWithCrop: React.FC<ImageUploadWithCropProps> = ({
   maxHeight = 800,
   maxFileSize = 10, // 10MB
   acceptedTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
-  placeholder = '选择图片',
+  placeholder,
   description,
   icon,
   className = '',
   isUploading = false,
-  uploadingText = '上传中...',
+  uploadingText,
 }) => {
+  const { t } = useTranslation();
+  const placeholderLabel = placeholder ?? t('common.upload.chooseImage');
+  const uploadLabel = uploadingText ?? t('common.upload.uploading');
   const [showCropper, setShowCropper] = useState(false);
   const [originalImageSrc, setOriginalImageSrc] = useState<string>('');
   const [originalFileName, setOriginalFileName] = useState<string>('');
@@ -52,14 +56,16 @@ const ImageUploadWithCrop: React.FC<ImageUploadWithCropProps> = ({
     // 验证文件类型
     if (!acceptedTypes.includes(file.type)) {
       toast.error(
-        `不支持的文件格式。支持的格式: ${acceptedTypes.map((type) => type.split('/')[1]).join(', ')}`
+        t('common.upload.unsupportedType', {
+          types: acceptedTypes.map((type) => type.split('/')[1]).join(', '),
+        })
       );
       return;
     }
 
     // 验证文件大小
     if (file.size > maxFileSize * 1024 * 1024) {
-      toast.error(`文件大小不能超过 ${maxFileSize}MB`);
+      toast.error(t('common.upload.fileTooLarge', { size: maxFileSize }));
       return;
     }
 
@@ -138,7 +144,7 @@ const ImageUploadWithCrop: React.FC<ImageUploadWithCropProps> = ({
             }`}
           >
             {icon || <FiUpload className="mr-2" />}
-            {isDragOver ? '释放文件开始上传' : placeholder}
+            {isDragOver ? t('common.upload.dropToUpload') : placeholderLabel}
           </button>
           {description && (
             <div className="text-sm text-gray-500 dark:text-gray-400">{description}</div>
@@ -156,7 +162,11 @@ const ImageUploadWithCrop: React.FC<ImageUploadWithCropProps> = ({
                   : 'w-48 h-48' // 默认方形
             }`}
           >
-            <img src={preview} alt="Preview" className="w-full h-full object-cover" />
+            <img
+              src={preview}
+              alt={t('common.media.previewAlt')}
+              className="w-full h-full object-cover"
+            />
           </div>
         )}
 
@@ -181,7 +191,7 @@ const ImageUploadWithCrop: React.FC<ImageUploadWithCropProps> = ({
           onCancel={handleCropCancel}
           fileName={originalFileName}
           isUploading={isUploading}
-          uploadingText={uploadingText}
+          uploadingText={uploadLabel}
         />
       )}
     </>
