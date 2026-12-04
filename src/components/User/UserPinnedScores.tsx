@@ -12,6 +12,8 @@ import LazyBackgroundImage from '../UI/LazyBackgroundImage';
 import BeatmapLink from '../UI/BeatmapLink';
 import ModsDisplay from '../UI/ModsDisplay';
 import ScoreActionsMenu from '../Score/ScoreActionsMenu';
+import ProfileSectionHeader from './ProfileSectionHeader';
+import { Button, EmptyState } from '../primitives';
 import {
   DndContext,
   closestCenter,
@@ -171,7 +173,7 @@ const ScoreCard: React.FC<{
   return (
     <LazyBackgroundImage
       src={coverImage}
-      className={`relative overflow-hidden rounded-lg border border-gray-200/70 dark:border-gray-600/40 bg-card ${className}`}
+      className={`relative overflow-hidden rounded-lg border border-line bg-card ${className}`}
     >
       {/* 渐变遮罩层 - 使用主题颜色 */}
       <div
@@ -569,15 +571,8 @@ const UserPinnedScores: React.FC<UserPinnedScoresProps> = ({
 
   if (loading) {
     return (
-      <div className={`${className}`}>
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-              {t('profile.pinnedScores.title')}
-            </h3>
-          </div>
-        </div>
+      <div className={className}>
+        <ProfileSectionHeader title={t('profile.pinnedScores.title')} />
         <LoadingSpinner size="md" />
       </div>
     );
@@ -585,36 +580,26 @@ const UserPinnedScores: React.FC<UserPinnedScoresProps> = ({
 
   if (error) {
     return (
-      <div className={`${className}`}>
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-              {t('profile.pinnedScores.title')}
-            </h3>
-          </div>
-        </div>
-        <div className="text-center text-red-500 dark:text-red-400 text-sm">{error}</div>
+      <div className={className}>
+        <ProfileSectionHeader title={t('profile.pinnedScores.title')} />
+        <EmptyState
+          title={error}
+          action={
+            <Button variant="ghost" size="sm" onClick={handleRefresh}>
+              {t('common.retry')}
+            </Button>
+          }
+        />
       </div>
     );
   }
 
   return (
-    <div className={`${className}`}>
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-            {t('profile.pinnedScores.title')}
-          </h3>
-          <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">({scores.length})</span>
-        </div>
-      </div>
+    <div className={className}>
+      <ProfileSectionHeader title={t('profile.pinnedScores.title')} count={scores.length} />
 
       {scores.length === 0 ? (
-        <div className="text-center text-gray-500 dark:text-gray-400 py-6 text-sm">
-          {t('profile.pinnedScores.empty')}
-        </div>
+        <EmptyState title={t('profile.pinnedScores.empty')} />
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <div className="flex flex-col gap-1">

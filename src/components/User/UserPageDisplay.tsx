@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '../../types';
 import { useAuth } from '../../hooks/useAuth';
-import { useProfileColor } from '../../contexts/ProfileColorContext';
 import { FaEdit, FaUser } from 'react-icons/fa';
 import ContentContainer from '../UI/ContentContainer';
 import UserPageEditModal from './UserPageEditModal';
+import ProfileSectionHeader from './ProfileSectionHeader';
+import { Button, EmptyState } from '../primitives';
 import BBCodeRenderer from '../BBCode/BBCodeRenderer';
 import { parseBBCode } from '../../utils/bbcodeParser';
 
@@ -22,7 +23,6 @@ const UserPageDisplay: React.FC<UserPageDisplayProps> = ({
 }) => {
   const { t } = useTranslation();
   const { user: currentUser } = useAuth();
-  const { profileColor } = useProfileColor();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   // 本地解析器依赖 document，只能在浏览器端解析，避免 SSR 阶段报错
   const [parsedRawHtml, setParsedRawHtml] = useState('');
@@ -76,54 +76,25 @@ const UserPageDisplay: React.FC<UserPageDisplayProps> = ({
   if (!hasContent) {
     return (
       <div className={className}>
+        <ProfileSectionHeader title={t('profile.userPage.title')} />
+
         {canEdit ? (
-          // 自己的页面：显示编辑按钮
-          <div className="pt-0 pb-16 min-h-[200px] md:min-h-[250px] flex flex-col">
-            {/* 标题在左上角 */}
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                {t('profile.userPage.title')}
-              </h3>
-            </div>
-
-            {/* 中心内容 */}
-            <div className="flex-1 flex flex-col items-center justify-center text-center">
-              <p className="text-gray-600 dark:text-gray-400 mb-8">
-                {t('profile.userPage.noContent')}
-              </p>
-              <button
-                onClick={handleEditClick}
-                className="flex items-center gap-2 px-6 py-3 text-white rounded-lg transition-colors"
-                style={{ backgroundColor: profileColor }}
-                onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.9')}
-                onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-              >
-                <FaEdit className="w-4 h-4" />
-                <span>{t('profile.userPage.writeButton')}</span>
-              </button>
-            </div>
-          </div>
+          <EmptyState
+            className="min-h-[200px] md:min-h-[250px]"
+            icon={FaEdit}
+            title={t('profile.userPage.noContent')}
+            action={
+              <Button variant="profile" onClick={handleEditClick}>
+                {t('profile.userPage.writeButton')}
+              </Button>
+            }
+          />
         ) : (
-          // 其他人的页面：显示空状态
-          <div className="pt-0 pb-16 min-h-[250px] md:min-h-[300px] flex flex-col">
-            {/* 标题在左上角 */}
-            <div className="flex items-center gap-3 mb-12">
-              <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                {t('profile.userPage.title')}
-              </h3>
-            </div>
-
-            {/* 中心内容 */}
-            <div className="flex-1 flex flex-col items-center justify-center text-center">
-              <FaUser className="w-16 h-16 text-gray-400 mx-auto mb-6" />
-              <h4 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-3">
-                {user.username} {t('profile.userPage.noContent')}
-              </h4>
-              <p className="text-gray-600 dark:text-gray-400">{t('profile.userPage.noContent')}</p>
-            </div>
-          </div>
+          <EmptyState
+            className="min-h-[200px] md:min-h-[250px]"
+            icon={FaUser}
+            title={`${user.username} ${t('profile.userPage.noContent')}`}
+          />
         )}
 
         {/* 编辑模态框 */}
@@ -141,26 +112,21 @@ const UserPageDisplay: React.FC<UserPageDisplayProps> = ({
   return (
     <div className={`${className} min-h-[250px] md:min-h-[300px]`}>
       {/* 头部标题和编辑按钮 */}
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-            {t('profile.userPage.title')}
-          </h3>
-        </div>
-        {canEdit && (
-          <button
-            onClick={handleEditClick}
-            className="flex items-center gap-2 px-4 py-2 text-sm text-white rounded-lg transition-colors"
-            style={{ backgroundColor: profileColor }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.9')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-          >
-            <FaEdit className="w-3 h-3" />
-            <span>{t('profile.userPage.editButton')}</span>
-          </button>
-        )}
-      </div>
+      <ProfileSectionHeader
+        title={t('profile.userPage.title')}
+        action={
+          canEdit && (
+            <Button
+              variant="profile"
+              size="sm"
+              onClick={handleEditClick}
+              leftIcon={<FaEdit className="h-3 w-3" />}
+            >
+              {t('profile.userPage.editButton')}
+            </Button>
+          )
+        }
+      />
 
       {/* 内容 */}
       <ContentContainer maxHeight={300} className="user-page-content">
@@ -169,9 +135,7 @@ const UserPageDisplay: React.FC<UserPageDisplayProps> = ({
             // 走 BBCodeRenderer 以获得折叠框、剧透条等交互
             <BBCodeRenderer html={pageHtml} />
           ) : (
-            <div className="text-gray-500 dark:text-gray-400 italic">
-              {t('profile.userPage.processing')}
-            </div>
+            <div className="text-fg-subtle italic">{t('profile.userPage.processing')}</div>
           )}
         </div>
       </ContentContainer>

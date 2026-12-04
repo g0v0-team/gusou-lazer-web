@@ -10,6 +10,8 @@ import LoadingSpinner from '../UI/LoadingSpinner';
 import LazyBackgroundImage from '../UI/LazyBackgroundImage';
 import BeatmapLink from '../UI/BeatmapLink';
 import ModsDisplay from '../UI/ModsDisplay';
+import ProfileSectionHeader from './ProfileSectionHeader';
+import { Button, EmptyState } from '../primitives';
 
 interface UserRecentScoresProps {
   userId: number;
@@ -107,7 +109,7 @@ const ScoreCard: React.FC<{
   return (
     <LazyBackgroundImage
       src={coverImage}
-      className={`relative overflow-hidden rounded-lg border border-gray-200/70 dark:border-gray-600/40 bg-card ${className}`}
+      className={`relative overflow-hidden rounded-lg border border-line bg-card ${className}`}
     >
       {/* 渐变遮罩层确保文字可读性 - 使用主题颜色 */}
       <div
@@ -355,15 +357,8 @@ const UserRecentScores: React.FC<UserRecentScoresProps> = ({
 
   if (loading) {
     return (
-      <div className={`${className}`}>
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-              {t('profile.recentScores.title')}
-            </h3>
-          </div>
-        </div>
+      <div className={className}>
+        <ProfileSectionHeader title={t('profile.recentScores.title')} />
         <LoadingSpinner size="md" />
       </div>
     );
@@ -371,38 +366,29 @@ const UserRecentScores: React.FC<UserRecentScoresProps> = ({
 
   if (error) {
     return (
-      <div className={`${className}`}>
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-              {t('profile.recentScores.title')}
-            </h3>
-          </div>
-        </div>
-        <div className="text-center text-red-500 dark:text-red-400 text-sm">{error}</div>
+      <div className={className}>
+        <ProfileSectionHeader title={t('profile.recentScores.title')} />
+        <EmptyState
+          title={error}
+          action={
+            <Button variant="ghost" size="sm" onClick={() => loadScores(true)}>
+              {t('common.retry')}
+            </Button>
+          }
+        />
       </div>
     );
   }
 
   return (
-    <div className={`${className}`}>
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-1 h-6 rounded-full" style={{ backgroundColor: profileColor }}></div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-            {t('profile.recentScores.title')}
-          </h3>
-          <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">
-            ({t('profile.recentScores.last24h')})
-          </span>
-        </div>
-      </div>
+    <div className={className}>
+      <ProfileSectionHeader
+        title={t('profile.recentScores.title')}
+        count={t('profile.recentScores.last24h')}
+      />
 
       {scores.length === 0 ? (
-        <div className="text-center text-gray-500 dark:text-gray-400 py-6 text-sm">
-          {t('profile.recentScores.noScores')}
-        </div>
+        <EmptyState title={t('profile.recentScores.noScores')} />
       ) : (
         <>
           <div className="flex flex-col gap-1">
@@ -419,23 +405,17 @@ const UserRecentScores: React.FC<UserRecentScoresProps> = ({
 
           {hasMore && (
             <div className="flex justify-center mt-4">
-              <button
+              <Button
+                variant="profile"
+                size="sm"
+                loading={loadingMore}
                 onClick={handleLoadMore}
-                disabled={loadingMore}
-                className="min-w-[80px] sm:min-w-[100px] h-[32px] px-3 py-1.5 disabled:bg-gray-400 text-white rounded text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5"
-                style={{ backgroundColor: loadingMore ? undefined : profileColor }}
-                onMouseEnter={(e) => !loadingMore && (e.currentTarget.style.opacity = '0.9')}
-                onMouseLeave={(e) => !loadingMore && (e.currentTarget.style.opacity = '1')}
+                className="min-w-24"
               >
-                {loadingMore ? (
-                  <>
-                    <LoadingSpinner size="sm" />
-                    <span>{t('profile.recentScores.loading')}</span>
-                  </>
-                ) : (
-                  <span>{t('profile.recentScores.loadMore')}</span>
-                )}
-              </button>
+                {loadingMore
+                  ? t('profile.recentScores.loading')
+                  : t('profile.recentScores.loadMore')}
+              </Button>
             </div>
           )}
         </>

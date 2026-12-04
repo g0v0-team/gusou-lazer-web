@@ -8,6 +8,7 @@ import { getModeIconClass, getModeLabel } from '../../utils/modeIcon';
 import { cn } from '../../utils/cn';
 import { Button, EmptyState, Skeleton, Spinner } from '../primitives';
 import BeatmapLink from '../UI/BeatmapLink';
+import ProfileSectionHeader from './ProfileSectionHeader';
 import {
   ArrowDown,
   Check,
@@ -118,13 +119,7 @@ const getSetTitle = (activity: UserActivity) =>
   activity.beatmapset?.title ?? activity.beatmap?.title;
 const getSetUrl = (activity: UserActivity) => activity.beatmapset?.url ?? activity.beatmap?.url;
 
-/** 标题栏：加载 / 错误 / 正常三种状态共用，装饰条固定为 accent（不再随个人色闪变） */
-const ActivityHeader: React.FC<{ title: string }> = ({ title }) => (
-  <div className="mb-4 flex items-center gap-3">
-    <div className="h-6 w-1 rounded-full bg-accent" />
-    <h3 className="text-xl font-bold text-fg">{title}</h3>
-  </div>
-);
+/** 标题栏：加载 / 错误 / 正常三种状态共用，装饰条随个人色，与其他分节保持一致 */
 
 /** 谱面集类事件共用一条渲染：一句文案 + 谱面链接，避免五种类型各写一遍 */
 const SetActivity: React.FC<{ label: string; activity: UserActivity }> = ({ label, activity }) => {
@@ -368,7 +363,7 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
   if (loading) {
     return (
       <div className={className}>
-        <ActivityHeader title={title} />
+        <ProfileSectionHeader title={title} />
         <div className="space-y-3">
           {Array.from({ length: 5 }, (_, index) => (
             <Skeleton key={index} lines={2} />
@@ -381,7 +376,7 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
   if (error) {
     return (
       <div className={className}>
-        <ActivityHeader title={title} />
+        <ProfileSectionHeader title={title} />
         <EmptyState
           title={error}
           action={
@@ -396,10 +391,10 @@ const UserRecentActivity: React.FC<UserRecentActivityProps> = ({
 
   return (
     <div className={className}>
-      <ActivityHeader title={title} />
+      <ProfileSectionHeader title={title} />
 
       {activities.length === 0 ? (
-        <EmptyState title={t('profile.activities.noActivities')} className="py-6" />
+        <EmptyState title={t('profile.activities.noActivities')} />
       ) : (
         <>
           <div

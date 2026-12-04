@@ -243,12 +243,9 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
 
         {/* 头部栏 + 模式选择 */}
         <div className="relative">
-          <div
-            className="relative z-10 bg-transparent md:bg-card px-4 md:px-6 py-3 md:py-4 flex items-center justify-between md:rounded-t-2xl border-b border-card"
-            style={{ color: 'var(--text-primary)' }}
-          >
+          <div className="relative z-10 bg-transparent md:bg-card px-4 md:px-6 py-3 md:py-4 flex items-center justify-between md:rounded-t-2xl border-b border-card text-fg">
             <div className="flex items-center gap-3">
-              <div className="w-1 h-6 bg-osu-pink rounded-full"></div>
+              <div className="w-1 h-6 bg-profile-color rounded-full"></div>
               <div className="text-base md:text-lg font-bold">{t('profile.info.title')}</div>
             </div>
             <div className="flex items-center gap-2 md:gap-3">
@@ -276,24 +273,28 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
         <div className="bg-transparent md:bg-card px-3 md:px-8 py-4 md:py-6 flex items-center gap-4 md:gap-6 border-b border-card relative">
           {/* 头像：渐变边 + 阴影，左下沉覆盖 - 展开时有负边距下沉效果，收起时无负边距 */}
           <div className={isCoverExpanded ? '-mt-12' : 'mt-0'}>
-            <Avatar
-              userId={user.id}
-              username={user.username}
-              avatarUrl={user.avatar_url}
-              size="xl"
-              shape="rounded"
-              editable={false}
-              className={
-                isCoverExpanded
-                  ? 'mt-[10px] md:mt-[1px] md:!w-32 md:!h-32 md:!min-w-32 md:!min-h-32 transition-all duration-300'
-                  : 'mt-[10px] md:mt-[1px] md:!w-24 md:!h-24 md:!min-w-24 md:!min-h-24 transition-all duration-300'
-              }
-              onAvatarUpdate={handleAvatarUpdate}
-            />
+            {/* 个人色头像环：页面上唯一始终可见的「这个人」标记。
+                内边距固定 3px，垂直微调放在环外，避免环上下厚薄不一。 */}
+            <div className="mt-[10px] md:mt-[1px] rounded-2xl bg-profile-color p-[3px]">
+              <Avatar
+                userId={user.id}
+                username={user.username}
+                avatarUrl={user.avatar_url}
+                size="xl"
+                shape="rounded"
+                editable={false}
+                className={
+                  isCoverExpanded
+                    ? 'md:!w-32 md:!h-32 md:!min-w-32 md:!min-h-32 transition-all duration-300'
+                    : 'md:!w-24 md:!h-24 md:!min-w-24 md:!min-h-24 transition-all duration-300'
+                }
+                onAvatarUpdate={handleAvatarUpdate}
+              />
+            </div>
           </div>
           {/* 用户名 + 国家 + 团队旗帜 */}
           <div className="flex-1">
-            <h1 className="mt-[-12px] md:mt-[-15px] ml-0 md:ml-[-10px] text-xl md:text-3xl font-bold mb-3 md:mb-2 text-gray-900 dark:text-gray-100">
+            <h1 className="mt-[-12px] md:mt-[-15px] ml-0 md:ml-[-10px] text-xl md:text-3xl font-bold mb-3 md:mb-2 text-fg">
               {user.username}
             </h1>
             <div className="flex mt-[-10px] items-center gap-2 md:gap-4 md:mt-[10px] md:ml-[-8px] flex-wrap">
@@ -306,7 +307,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
                     className="h-5 md:h-[25px] cursor-help"
                     data-tooltip-content={user.country?.name || '国家'}
                   />
-                  <span className="text-gray-600 dark:text-gray-300 text-sm md:text-base">
+                  <span className="text-fg-muted text-sm md:text-base">
                     {user.country?.code || '国家'}
                   </span>
                 </div>
@@ -324,7 +325,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
                     data-tooltip-id="team-tooltip"
                     data-tooltip-content={user.team.name}
                   />
-                  <span className="text-gray-600 dark:text-gray-300 text-sm md:text-base">
+                  <span className="text-fg-muted text-sm md:text-base">
                     {user.team.short_name || user.team.name}
                   </span>
                 </div>
@@ -335,7 +336,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
           {/* 展开/收起按钮 - 移到右侧 */}
           <button
             onClick={handleToggleCover}
-            className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 grid place-items-center text-sm md:text-base hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors flex-shrink-0"
+            className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-surface-2 text-fg-muted grid place-items-center text-sm md:text-base hover:bg-surface-3 hover:text-fg transition-colors flex-shrink-0"
             aria-label={
               isCoverExpanded
                 ? t('profile.userPage.collapseCover')
@@ -365,18 +366,18 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
               {/* 排名 */}
               <div className="flex gap-8 p-3 md:rounded-lg md:border md:border-line mb-[20px] ml-0 md:ml-[-10px]">
                 <div className="text-center">
-                  <div className="text-gray-500 dark:text-gray-400 mb-1 text-[12px]">
+                  <div className="text-fg-subtle mb-1 text-[12px]">
                     {t('profile.info.globalRank')}
                   </div>
-                  <div className="font-bold text-primary text-[20px]">
+                  <div className="font-bold text-profile-color text-[20px]">
                     #{stats?.global_rank ?? '—'}
                   </div>
                 </div>
                 <div className="text-center">
-                  <div className="text-gray-500 dark:text-gray-400 mb-[-5px] text-[12px]">
+                  <div className="text-fg-subtle mb-[-5px] text-[12px]">
                     {t('profile.info.countryRank')}
                   </div>
-                  <div className="font-bold text-primary text-[20px]">
+                  <div className="font-bold text-profile-color text-[20px]">
                     #{stats?.country_rank ?? '—'}
                   </div>
                 </div>
@@ -407,10 +408,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
 
             {/* 右侧 1/4：统计信息 */}
             <div className="flex-1">
-              <div
-                className="p-3 md:rounded-lg h-full flex flex-col justify-center md:border md:border-line"
-                style={{ background: 'var(--bg-secondary)' }}
-              >
+              <div className="p-3 md:rounded-lg h-full flex flex-col justify-center md:border md:border-line bg-surface-2">
                 <StatsCard stats={stats} />
               </div>
             </div>
@@ -473,17 +471,14 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
         </div>
 
         {/* 用户最近成绩 */}
-        <div className="bg-card px-3 md:px-6 lg:px-8 py-3 md:py-4 border-b border-card">
+        <div className="bg-transparent md:bg-card px-3 md:px-6 lg:px-8 py-3 md:py-4 border-b border-card">
           <UserRecentScores userId={user.id} selectedMode={selectedMode} user={user} />
         </div>
 
         {/* 施工中 */}
-        <div
-          className="p-3 md:rounded-b-lg h-[500px] flex flex-col justify-center"
-          style={{ background: 'var(--bg-secondary)' }}
-        >
+        <div className="p-3 md:rounded-b-2xl h-[500px] flex flex-col justify-center bg-surface-2">
           <div className="flex justify-center items-center h-full">
-            <p className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
+            <p className="flex items-center gap-2 text-fg-subtle">
               <FaTools className="text-lg" />
               {t('profile.info.underConstruction')}
             </p>
