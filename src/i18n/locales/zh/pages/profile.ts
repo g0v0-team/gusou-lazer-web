@@ -183,6 +183,7 @@ export const profilePage = {
       block: '屏蔽',
       followBack: '回关 (互相关注)',
       follow: '关注',
+      message: '发私信',
     },
     bbcodeEditor: {
       placeholder: '在这里输入BBCode内容...',

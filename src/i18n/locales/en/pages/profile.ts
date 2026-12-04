@@ -184,6 +184,7 @@ export const profilePage = {
       block: 'Block',
       followBack: 'Follow back (mutual follow)',
       follow: 'Follow',
+      message: 'Send message',
     },
     bbcodeEditor: {
       placeholder: 'Enter BBCode content here...',
