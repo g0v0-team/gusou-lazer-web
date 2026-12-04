@@ -73,6 +73,8 @@ export const common = {
   playCount: '次游戏',
   score: '分数',
   noDataFound: '暂无数据',
+  openProfile: '查看 {{name}} 的资料',
+  openOwnProfile: '查看你自己的资料',
   members: '名成员',
   showMore: '显示更多',
   showLess: '收起',

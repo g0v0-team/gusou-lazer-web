@@ -73,6 +73,8 @@ export const common = {
   playCount: 'plays',
   score: 'score',
   noDataFound: 'No data found',
+  openProfile: "View {{name}}'s profile",
+  openOwnProfile: 'View your own profile',
   members: 'members',
   showMore: 'Show more',
   showLess: 'Show less',
