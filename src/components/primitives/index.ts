@@ -18,5 +18,5 @@ export { default as Spinner } from './Spinner';
 export { default as Tabs, tabId, tabPanelId } from './Tabs';
 export { default as UnreadCount } from './UnreadCount';
 export type { UnreadTone, UnreadVariant } from './UnreadCount';
-export type { TabItem, TabsVariant } from './Tabs';
+export type { TabItem, TabsSize, TabsVariant } from './Tabs';
 export { cn } from '../../utils/cn';

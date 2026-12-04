@@ -10,17 +10,24 @@ export const tabPanelId = (base: string) => `${base}-panel`;
 export interface TabItem<V extends string = string> {
   value: V;
   label: ReactNode;
+  /** 标签前的图标（侧栏等窄容器里用） */
+  icon?: ReactNode;
   /** 数量徽标（如筛选结果数、未读数） */
   count?: number;
 }
 
 export type TabsVariant = 'underline' | 'segmented';
+/** sm 用于侧栏/工具条，md 用于页面主筛选 */
+export type TabsSize = 'sm' | 'md';
 
 interface TabsProps<V extends string = string> {
   items: TabItem<V>[];
   value: V;
   onChange: (value: V) => void;
   variant?: TabsVariant;
+  size?: TabsSize;
+  /** 铺满容器：每个 tab 等分宽度（侧栏里的两段式切换） */
+  stretch?: boolean;
   /** tablist 的无障碍名称，必填以便读屏区分同页多组 tab */
   ariaLabel: string;
   /** id 基名，用于生成 tab / tabpanel 的 id 关联；不传则自动生成 */
@@ -40,6 +47,8 @@ export default function Tabs<V extends string = string>({
   value,
   onChange,
   variant = 'underline',
+  size = 'md',
+  stretch = false,
   ariaLabel,
   id,
   className,
@@ -67,6 +76,7 @@ export default function Tabs<V extends string = string>({
   };
 
   const isSegmented = variant === 'segmented';
+  const isSmall = size === 'sm';
 
   return (
     <div
@@ -74,9 +84,11 @@ export default function Tabs<V extends string = string>({
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
       className={cn(
+        stretch ? 'flex w-full' : 'inline-flex',
+        'items-center',
         isSegmented
-          ? 'inline-flex items-center gap-0.5 rounded-md border border-line bg-surface-2 p-0.5'
-          : 'flex items-center gap-1 border-b border-line',
+          ? 'gap-0.5 rounded-md border border-line bg-surface-2 p-0.5'
+          : 'gap-1 border-b border-line',
         className
       )}
     >
@@ -96,10 +108,12 @@ export default function Tabs<V extends string = string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.value)}
             className={cn(
-              'inline-flex items-center gap-1.5 text-sm font-medium transition-colors',
+              'inline-flex items-center gap-1.5 font-medium transition-colors',
+              stretch && 'flex-1 justify-center',
+              isSmall ? 'text-xs' : 'text-sm',
               isSegmented
-                ? 'rounded px-3 py-1.5'
-                : '-mb-px border-b-2 px-3 py-2.5 rounded-none',
+                ? cn('rounded-sm', isSmall ? 'px-2.5 py-1.5' : 'px-3 py-1.5')
+                : cn('-mb-px rounded-none border-b-2', isSmall ? 'px-2.5 py-2' : 'px-3 py-2.5'),
               isSegmented
                 ? selected
                   ? 'bg-raised text-fg ring-1 ring-line'
@@ -109,6 +123,7 @@ export default function Tabs<V extends string = string>({
                   : 'border-transparent text-fg-muted hover:text-fg'
             )}
           >
+            {item.icon}
             {item.label}
             {typeof item.count === 'number' && item.count > 0 ? (
               <span
