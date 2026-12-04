@@ -1,7 +1,9 @@
 import React from 'react';
 import { FiUsers } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import TeamRankingCard from './TeamRankingCard';
+import TeamRankingCard, { TEAM_RANKING_ROW_GRID } from './TeamRankingCard';
+import EmptyState from '../primitives/EmptyState';
+import { cn } from '../../utils/cn';
 import type { TeamRankingsResponse, GameMode, RankingType, TeamRanking } from '../../types';
 
 interface Props {
@@ -11,43 +13,52 @@ interface Props {
   rankingType: RankingType;
 }
 
-const TeamRankingsList: React.FC<Props> = ({
-  rankings,
-  currentPage,
-  selectedMode,
-  rankingType,
-}) => {
+const TeamRankingsList: React.FC<Props> = ({ rankings, currentPage, selectedMode, rankingType }) => {
   const { t } = useTranslation();
 
   if (!rankings || !rankings.ranking.length) {
     return (
-      <div className="text-center py-20 px-4 sm:px-0">
-        <div className="bg-gray-100 dark:bg-gray-700 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
-          <FiUsers className="text-4xl text-gray-400 dark:text-gray-500" />
-        </div>
-        <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">
-          {t('rankings.errors.noData')}
-        </h3>
-        <p className="text-gray-500 dark:text-gray-400">{t('common.noDataFound')}</p>
-      </div>
+      <EmptyState
+        icon={FiUsers}
+        title={t('rankings.errors.noData')}
+        description={t('rankings.errors.noTeamsHint')}
+        className="py-20"
+      />
     );
   }
 
   const startRank = (currentPage - 1) * 50 + 1;
 
   return (
-    <div className="divide-y divide-gray-200 dark:divide-gray-700">
-      {rankings.ranking.map((ranking: TeamRanking, index: number) => (
-        <TeamRankingCard
-          key={ranking.team_id}
-          ranking={ranking}
-          team={ranking.team}
-          rank={startRank + index}
-          selectedMode={selectedMode}
-          rankingType={rankingType}
-          isLoading={false}
-        />
-      ))}
+    <div>
+      {/* 列定义与行一致；表头只做图例，不承担排序（接口没有排序参数） */}
+      <div
+        className={cn(
+          'h-9 border-b border-line px-3 text-xs font-medium text-fg-subtle sm:px-4',
+          TEAM_RANKING_ROW_GRID
+        )}
+      >
+        <div className="justify-self-end">{t('rankings.table.rank')}</div>
+        <div />
+        <div>{t('rankings.table.team')}</div>
+        <div className="text-right">
+          {rankingType === 'performance'
+            ? t('rankings.table.performance')
+            : t('rankings.table.score')}
+        </div>
+      </div>
+
+      <div className="divide-y divide-line">
+        {rankings.ranking.map((ranking: TeamRanking, index: number) => (
+          <TeamRankingCard
+            key={ranking.team_id}
+            ranking={ranking}
+            rank={startRank + index}
+            selectedMode={selectedMode}
+            rankingType={rankingType}
+          />
+        ))}
+      </div>
     </div>
   );
 };

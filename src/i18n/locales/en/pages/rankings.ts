@@ -1,10 +1,12 @@
 export const rankingsPage = {
   rankings: {
     title: 'Rankings',
-    subtitle: 'Player and country rankings by performance and total score, per game mode',
+    subtitle:
+      'Player, country and team rankings by performance and total score, per game mode',
     tabs: {
       users: 'User Rankings',
       countries: 'Country Rankings',
+      teams: 'Team Rankings',
     },
     rankingTypes: {
       label: 'Ranking type',
@@ -30,6 +32,7 @@ export const rankingsPage = {
     table: {
       rank: 'Rank',
       player: 'Player',
+      team: 'Team',
       performance: 'Performance',
       score: 'Score',
       accuracy: 'Accuracy',
@@ -57,6 +60,7 @@ export const rankingsPage = {
     errors: {
       loadFailed: 'Failed to load rankings',
       noData: 'No data available',
+      noTeamsHint: 'No teams are ranked in this mode yet. Try another mode or ranking type.',
       noDataHint: 'No ranked players for this mode yet. Try another mode or country.',
     },
   },
