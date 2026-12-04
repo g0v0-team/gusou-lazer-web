@@ -15,6 +15,7 @@ import { useAuth } from '../../hooks/useAuth';
 // 使用全局通知上下文，避免与 Navbar 各自实例不同步
 import { useNotificationContext } from '../../contexts/useNotificationContext';
 import { useMessageCenter } from '../../contexts/useMessageCenter';
+import type { MessageCenterTarget } from '../../contexts/messageCenterContextCore';
 import { useWebSocketNotifications } from '../../hooks/useWebSocketNotifications';
 import { chatAPI, teamsAPI } from '../../utils/api';
 import { apiCache } from '../../utils/apiCache';
@@ -83,6 +84,18 @@ const sortChannels = (list: ChatChannel[]): ChatChannel[] =>
   });
 
 /**
+ * 草稿私聊：频道还不存在，但用户想立刻开始写第一句话。
+ *
+ * `POST /chat/new` 是唯一能建私聊的接口，而且必须带正文；用户却可能想先写正文再发。
+ * 所以先在侧栏插一个本地频道，首条消息发送时再换成服务端真正建好的那个。
+ * 用递减的负数 id，与真实频道（正整数）永不相撞，也便于一眼认出「这是本地草稿」。
+ */
+const DRAFT_CHANNEL_ID_BASE = -1_000_000;
+const draftChannelId = (targetUserId: number) => DRAFT_CHANNEL_ID_BASE - targetUserId;
+const isDraftChannel = (channel: ChatChannel | null | undefined): boolean =>
+  typeof channel?.channel_id === 'number' && channel.channel_id <= DRAFT_CHANNEL_ID_BASE;
+
+/**
  * 频道列表由两个接口拼出来：
  * - `GET /chat/presence`：用户参与的全部频道（公有 + 团队 + 私聊），带最近消息
  * - `GET /chat/channels`：全部公有频道（含未加入的），只用来补齐列表
@@ -128,7 +141,8 @@ const MessageCenterContent: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { closeMessageCenter, requestedTab } = useMessageCenter();
+  const { closeMessageCenter, requestedTab, requestedTarget, clearRequestedTarget } =
+    useMessageCenter();
   const { user, isAuthenticated } = useAuth();
   // 内容组件在 overlay 关闭时卸载，所以直接用本次请求的标签做初值即可
   const [activeTab, setActiveTab] = useState<ActiveTab>(requestedTab);
@@ -154,6 +168,11 @@ const MessageCenterContent: React.FC = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
   const [showNewPMModal, setShowNewPMModal] = useState(false);
+  /**
+   * 本地草稿私聊：侧栏里多出一条只有名字、没有消息的会话。
+   * 首条消息发送成功后立刻换成服务端频道，发送失败则保留，方便直接重发。
+   */
+  const [draftChannel, setDraftChannel] = useState<ChatChannel | null>(null);
   // 频道切换/加载中：遮罩消息区与发送区，避免用户在旧内容上误操作
   const [channelLoading, setChannelLoading] = useState(false);
   const [showChannelOverlay, setShowChannelOverlay] = useState(false);
@@ -354,6 +373,9 @@ const MessageCenterContent: React.FC = () => {
   // 旧连接被服务端替换）或断线期间漏掉的消息，都靠这里收敛。
   const syncChannelSince = useCallback(
     async (channelId: number): Promise<{ added: number; ok: boolean }> => {
+      // 草稿频道在服务端不存在，补拉必然 404：重连与轮询都会走到这里
+      if (channelId <= DRAFT_CHANNEL_ID_BASE) return { added: 0, ok: true };
+
       const since = lastMessageIdRef.current.get(channelId) ?? 0;
       try {
         const incoming = (await chatAPI.getChannelMessages(
@@ -829,18 +851,28 @@ const MessageCenterContent: React.FC = () => {
     const teamChannels: ChatChannel[] = [];
     const privateChannels: ChatChannel[] = [];
 
-    channels.forEach((channel) => {
+    // 草稿会话不在 channels 里（它在服务端还不存在），只借侧栏露一面
+    const sidebarChannels = draftChannel ? [draftChannel, ...channels] : channels;
+
+    sidebarChannels.forEach((channel) => {
       if (channel.type === 'PM') privateChannels.push(channel);
       else if (channel.type === 'TEAM') teamChannels.push(channel);
       else publicChannels.push(channel);
     });
 
+    const privateSorted = sortChannels(privateChannels);
+    // 草稿没有任何 last_message_id，排序会把它沉到底；但它是刚点出来的，必须在最前
+    if (draftChannel) {
+      const index = privateSorted.findIndex((c) => c.channel_id === draftChannel.channel_id);
+      if (index > 0) privateSorted.unshift(privateSorted.splice(index, 1)[0]);
+    }
+
     return {
       public: sortChannels(publicChannels),
       team: sortChannels(teamChannels),
-      private: sortChannels(privateChannels),
+      private: privateSorted,
     };
-  }, [channels]);
+  }, [channels, draftChannel]);
 
   /**
    * 每个频道的未读通知条数，只对私信有意义。
@@ -883,6 +915,31 @@ const MessageCenterContent: React.FC = () => {
 
   // 进入频道前同步服务端状态：显式加入频道（后端只向频道成员广播实时消息），
   // 并用详情接口补全列表接口缺失的 current_user_attributes 等字段
+  /**
+   * 造一个本地草稿频道。字段按 `ChatChannel` 填全，只把「消息」和「服务端属性」留空，
+   * 这样侧栏、头部、输入框都不用为草稿写分支。
+   */
+  const buildDraftChannel = useCallback(
+    (target: { userId: number; username: string; avatarUrl?: string | null }): ChatChannel => ({
+      channel_id: draftChannelId(target.userId),
+      name: target.username,
+      description: '',
+      type: 'PM',
+      moderated: false,
+      recent_messages: [],
+      users: user?.id ? [user.id, target.userId] : [target.userId],
+      message_length_limit: 1000,
+      user_info: {
+        id: target.userId,
+        username: target.username,
+        avatar_url: target.avatarUrl || DEFAULT_AVATAR_URL,
+        cover_url: '',
+      },
+    }),
+    // React Compiler 推不出 `user?.id` 这种更窄的依赖，会判定「手动记忆化无法保留」
+    [user]
+  );
+
   const prepareChannel = useCallback(
     async (channel: ChatChannel): Promise<ChatChannel> => {
       const channelId = channel.channel_id;
@@ -1089,6 +1146,19 @@ const MessageCenterContent: React.FC = () => {
 
   // 选择频道并加载消息
   const selectChannel = async (inputChannel: ChatChannel) => {
+    // 草稿频道在服务端不存在：详情 / 历史消息两个请求都会 404，直接空列表接手
+    if (isDraftChannel(inputChannel)) {
+      initialLoadRef.current = true;
+      setChannelLoading(false);
+      setChannelError(false);
+      setSelectedChannel(inputChannel);
+      selectedChannelRef.current = inputChannel;
+      setMessages([]);
+      messagesRef.current = [];
+      if (isMobile) setShowSidebar(false);
+      return;
+    }
+
     console.log(
       '选择频道:',
       inputChannel.name,
@@ -1263,6 +1333,80 @@ const MessageCenterContent: React.FC = () => {
     }
   };
 
+  /**
+   * 外部请求发私信：已有私聊就直接选中；还没有就<b>就地建一个草稿会话</b>，
+   * 让用户直接在消息区写第一句，发送时才调 `POST /chat/new`（它同时收正文）。
+   *
+   * 注意不能在这里一进来就 `clearRequestedTarget()`：那会改 Context、让本 effect
+   * 因依赖变化被 cleanup，异步拿到频道时已经被当成「过期」丢掉了。
+   */
+  const handledTargetRef = useRef<MessageCenterTarget | null>(null);
+  useEffect(() => {
+    if (!requestedTarget) return;
+    if (handledTargetRef.current === requestedTarget) return;
+    handledTargetRef.current = requestedTarget;
+    const target = requestedTarget;
+
+    if (!isAuthenticated) {
+      clearRequestedTarget();
+      return;
+    }
+
+    void (async () => {
+      try {
+        const raw = await chatAPI.getPrivateChannel(target.userId);
+        const channel = (raw?.channel ?? raw) as ChatChannel | null;
+        if (channel && typeof channel.channel_id === 'number') {
+          // 真的私聊已经有了：撤掉可能还挂着的草稿，避免侧栏出现两条同名会话
+          setDraftChannel((prev) =>
+            prev && prev.user_info?.id === target.userId ? null : prev
+          );
+          upsertChannels([channel]);
+          await selectChannel(channel);
+          clearRequestedTarget();
+          return;
+        }
+      } catch {
+        // 接口失败就当作「还没有私聊」，落到下面的草稿流程，不打断用户
+      }
+
+      const draft = buildDraftChannel(target);
+      setDraftChannel(draft);
+      await selectChannel(draft);
+      clearRequestedTarget();
+    })();
+  }, [
+    requestedTarget,
+    isAuthenticated,
+    clearRequestedTarget,
+    upsertChannels,
+    selectChannel,
+    buildDraftChannel,
+  ]);
+
+  /**
+   * 草稿还在等第一条消息时，如果同步下来的频道里已经出现了同一个人的私聊
+   * （另一端建了会话、或刚才的 404 只是一次抖动），就把草稿撤掉，避免侧栏两条同名会话。
+   */
+  useEffect(() => {
+    if (!draftChannel) return;
+    const targetId = draftChannel.user_info?.id;
+    if (!targetId) return;
+
+    const existing = channels.find(
+      (channel) =>
+        channel.type === 'PM' &&
+        !isDraftChannel(channel) &&
+        (channel.user_info?.id === targetId || channel.users?.includes(targetId))
+    );
+    if (!existing) return;
+
+    setDraftChannel(null);
+    if (selectedChannelRef.current?.channel_id === draftChannel.channel_id) {
+      void selectChannel(existing);
+    }
+  }, [channels, draftChannel, selectChannel]);
+
   // 统一的消息添加函数
   const addMessageToList = useCallback((message: ChatMessage, source: 'api' | 'websocket') => {
     console.log(
@@ -1317,6 +1461,62 @@ const MessageCenterContent: React.FC = () => {
   // 发送消息：把成败交回输入框，失败时由它保留原文（不要先清空再报错）
   const sendMessage = async (messageText: string): Promise<boolean> => {
     if (!selectedChannel || !messageText.trim()) return false;
+
+    // 草稿会话：这一条就是「建会话」，必须走 /chat/new（它同时收正文）
+    if (isDraftChannel(selectedChannel)) {
+      const targetId =
+        selectedChannel.user_info?.id ?? selectedChannel.users.find((id) => id !== user?.id);
+      if (!targetId) return false;
+
+      try {
+        const result = await chatAPI.createPrivateMessage(targetId, messageText.trim());
+        const channel = (result?.channel ?? null) as ChatChannel | null;
+        const firstMessage = (result?.message ?? null) as ChatMessage | null;
+
+        if (!channel) {
+          toast.error(t('messages.toasts.sendMessageFailed'));
+          return false;
+        }
+
+        setDraftChannel(null);
+
+        if (!firstMessage) {
+          upsertChannels([channel]);
+          // 响应里没带消息，就别自己拼：交给一次正常加载把服务端的事实取回来
+          await selectChannel(channel);
+          return true;
+        }
+
+        // 此前这个会话是空的，直接放刚发的这条即可，无需回头再拉历史
+        const localMessage: ChatMessage = {
+          ...firstMessage,
+          timestamp: convertUTCToLocal(firstMessage.timestamp),
+        };
+        raiseMessageCursor(lastMessageIdRef.current, channel.channel_id, localMessage.message_id);
+
+        // 刚建的会话：自己发的那条就在眼前，顺手把已读位推过去，
+        // 否则侧栏会因为 last_read_id=0 立刻亮起一个「未读」圆点
+        const readChannel: ChatChannel = {
+          ...channel,
+          last_message_id: Math.max(channel.last_message_id ?? 0, localMessage.message_id),
+          last_read_id: Math.max(channel.last_read_id ?? 0, localMessage.message_id),
+        };
+        upsertChannels([readChannel]);
+
+        setSelectedChannel(readChannel);
+        selectedChannelRef.current = readChannel;
+        setMessages([localMessage]);
+        messagesRef.current = [localMessage];
+        throttledMarkAsRead(readChannel.channel_id, localMessage.message_id);
+        void syncChannelPresence();
+        return true;
+      } catch (error) {
+        console.error('创建私聊会话失败:', error);
+        toast.error(t('messages.toasts.sendMessageFailed'));
+        // 草稿留着，输入框也会保留原文，用户可以直接重发
+        return false;
+      }
+    }
 
     try {
       const message = await chatAPI.sendMessage(selectedChannel.channel_id, messageText.trim());
@@ -2345,8 +2545,21 @@ const MessageCenterContent: React.FC = () => {
                     </div>
                   )}
                   {messages.length === 0 && !channelLoading && (
-                    <div className="flex h-full items-center justify-center text-xs text-text-muted">
-                      {t('messages.sidebar.noMessage')}
+                    <div className="flex h-full flex-col items-center justify-center gap-1.5 px-6 text-center">
+                      {isDraftChannel(selectedChannel) ? (
+                        <>
+                          <p className="text-xs font-medium text-text-primary">
+                            {t('messages.chat.draftTitle', { name: selectedChannel.name })}
+                          </p>
+                          <p className="max-w-[260px] text-2xs leading-relaxed text-text-muted">
+                            {t('messages.chat.draftHint')}
+                          </p>
+                        </>
+                      ) : (
+                        <div className="text-xs text-text-muted">
+                          {t('messages.sidebar.noMessage')}
+                        </div>
+                      )}
                     </div>
                   )}
                   {messages.map((message, index) => {
@@ -2377,8 +2590,10 @@ const MessageCenterContent: React.FC = () => {
                 // 只有服务端明确返回 false（被禁言等）才禁用输入框
                 disabled={selectedChannel?.current_user_attributes?.can_message === false}
                 placeholder={
-                  selectedChannel?.current_user_attributes?.can_message_error ||
-                  t('messages.chat.placeholderInChannel', { channel: selectedChannel.name })
+                  isDraftChannel(selectedChannel)
+                    ? t('messages.chat.draftPlaceholder', { name: selectedChannel.name })
+                    : selectedChannel?.current_user_attributes?.can_message_error ||
+                      t('messages.chat.placeholderInChannel', { channel: selectedChannel.name })
                 }
                 maxLength={selectedChannel?.message_length_limit || 1000}
               />

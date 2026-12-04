@@ -15,6 +15,9 @@ export const messagesPage = {
     chat: {
       placeholder: 'Type a message...',
       placeholderInChannel: 'Message {{channel}}...',
+      draftPlaceholder: 'Write the first message to {{name}}...',
+      draftTitle: 'No messages with {{name}} yet',
+      draftHint: 'The conversation starts there.',
       send: 'Send',
       online: 'Online',
       offline: 'Offline',

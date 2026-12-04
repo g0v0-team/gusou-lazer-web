@@ -15,6 +15,9 @@ export const messagesPage = {
     chat: {
       placeholder: '输入消息...',
       placeholderInChannel: '发送消息到 {{channel}}…',
+      draftPlaceholder: '给 {{name}} 写第一条消息...',
+      draftTitle: '与 {{name}} 的会话还没有消息',
+      draftHint: '和 Ta 打声招呼吧',
       send: '发送',
       online: '在线',
       offline: '离线',

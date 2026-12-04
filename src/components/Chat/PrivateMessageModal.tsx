@@ -14,6 +14,12 @@ interface PrivateMessageModalProps {
   currentUser?: User;
 }
 
+/**
+ * 只服务于侧栏「+」上的搜索新建。
+ *
+ * 从资料卡「发私信」进来走的是另一条路：消息中心里先摆一个本地草稿会话，
+ * 用户写的第一句发送时才 `POST /chat/new`，所以这里不再需要「预选收件人」。
+ */
 const PrivateMessageModal: React.FC<PrivateMessageModalProps> = ({
   isOpen,
   onClose,
@@ -40,18 +46,6 @@ const PrivateMessageModal: React.FC<PrivateMessageModalProps> = ({
       document.body.style.overflow = 'unset';
       document.body.style.paddingRight = 'unset';
     };
-  }, [isOpen]);
-
-  // 检查是否有预选用户
-  useEffect(() => {
-    const selectedUser = (window as Window & { selectedUserForPM?: User })
-      .selectedUserForPM as User;
-    if (selectedUser) {
-      setTargetUserId(selectedUser.id);
-      setTargetUsername(selectedUser.username);
-      // 清除全局变量
-      delete (window as Window & { selectedUserForPM?: User }).selectedUserForPM;
-    }
   }, [isOpen]);
 
   const handleSendMessage = async () => {
