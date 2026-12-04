@@ -7,6 +7,7 @@ export const rankingsPage = {
       countries: 'Country Rankings',
     },
     rankingTypes: {
+      label: 'Ranking type',
       performance: 'Performance',
       score: 'Ranked Score',
     },

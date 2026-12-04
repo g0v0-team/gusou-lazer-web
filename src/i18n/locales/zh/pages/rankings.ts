@@ -7,6 +7,7 @@ export const rankingsPage = {
       countries: '国家排行',
     },
     rankingTypes: {
+      label: '排行榜类型',
       performance: '表现分',
       score: '计分成绩总分',
     },
