@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { FiUser, FiMessageCircle, FiX } from 'react-icons/fi';
 import UserChip from '../UI/UserChip';
 import UserLink from '../UI/UserLink';
+import UserHoverCard from '../UI/UserHoverCard';
 import { friendsAPI } from '../../utils/api';
 import type { FriendRelation, User } from '../../types';
 import toast from 'react-hot-toast';
@@ -178,13 +179,19 @@ const FriendsList: React.FC<FriendsListProps> = ({ onStartPrivateChat, onClose }
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center space-x-2">
                       <h3 className="font-medium text-gray-900 dark:text-white truncate">
-                        <UserLink
+                        <UserHoverCard
                           userId={friend.target_id}
                           username={friend.target?.username || '未知用户'}
-                          onNavigate={onClose}
+                          avatarUrl={friend.target?.avatar_url}
                         >
-                          {friend.target?.username || '未知用户'}
-                        </UserLink>
+                          <UserLink
+                            userId={friend.target_id}
+                            username={friend.target?.username || '未知用户'}
+                            onNavigate={onClose}
+                          >
+                            {friend.target?.username || '未知用户'}
+                          </UserLink>
+                        </UserHoverCard>
                       </h3>
                       {friend.mutual && (
                         <span className="text-xs px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full">

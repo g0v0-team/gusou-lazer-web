@@ -78,4 +78,16 @@ export const common = {
   members: 'members',
   showMore: 'Show more',
   showLess: 'Show less',
+  hoverCard: {
+    follow: 'Follow',
+    following: 'Following',
+    unfollowAction: 'Unfollow {{name}}',
+    mutual: 'Mutual',
+    subscribeMapping: 'Subscribe',
+    subscribeMappingHint: '{{count}} people follow this mapper',
+    message: 'Message',
+    viewProfile: 'View profile',
+    followed: 'Now following {{name}}',
+    unfollowed: 'Unfollowed {{name}}',
+  },
 } as const;

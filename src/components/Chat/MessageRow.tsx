@@ -1,6 +1,7 @@
 import React from 'react';
 import UserChip from '../UI/UserChip';
 import UserLink from '../UI/UserLink';
+import UserHoverCard from '../UI/UserHoverCard';
 import type { ChatMessage, User } from '../../types';
 import { useTranslation } from 'react-i18next';
 
@@ -55,16 +56,22 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, currentUser, isGrouped
       <div className="min-w-0 flex-1">
         {!isGrouped && (
           <div className="flex items-baseline gap-2">
-            <UserLink
+            <UserHoverCard
               userId={message.sender_id}
-              username={senderName}
-              title={isOwnMessage ? t('common.openOwnProfile') : undefined}
-              className={`truncate text-[13px] font-bold leading-4 ${
-                isOwnMessage ? 'text-accent' : 'text-text-primary'
-              }`}
+              username={message.sender?.username || senderName}
+              avatarUrl={message.sender?.avatar_url}
             >
-              {senderName}
-            </UserLink>
+              <UserLink
+                userId={message.sender_id}
+                username={senderName}
+                title={isOwnMessage ? t('common.openOwnProfile') : undefined}
+                className={`truncate text-[13px] font-bold leading-4 ${
+                  isOwnMessage ? 'text-accent' : 'text-text-primary'
+                }`}
+              >
+                {senderName}
+              </UserLink>
+            </UserHoverCard>
             {/* 组首固定显示时间，组内后续消息的时间仍在悬停时出现 */}
             {timeLabel && (
               <span className="flex-shrink-0 text-[11px] leading-4 tabular-nums text-text-muted">

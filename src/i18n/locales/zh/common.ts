@@ -78,4 +78,16 @@ export const common = {
   members: '名成员',
   showMore: '显示更多',
   showLess: '收起',
+  hoverCard: {
+    follow: '关注',
+    following: '已关注',
+    unfollowAction: '取消关注 {{name}}',
+    mutual: '互相关注',
+    subscribeMapping: '订阅作图',
+    subscribeMappingHint: '{{count}} 人订阅了此人的作图动态',
+    message: '发私信',
+    viewProfile: '查看资料',
+    followed: '已关注 {{name}}',
+    unfollowed: '已取消关注 {{name}}',
+  },
 } as const;
