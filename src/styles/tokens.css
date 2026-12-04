@@ -83,6 +83,9 @@
 
   /* ---------- L2 semantic · 名次 ----------
    * 只用于前三名的 6px 提示点，不承载"这是第几"，所以对比度要求降到 3:1 */
+  /* 弹窗遮罩：浅色下用冷调半透明墨，比纯黑柔和，且不把卡片边缘"糊"掉 */
+  --overlay: color-mix(in srgb, var(--n-900) 50%, transparent);
+
   --medal-1: #b8860b;
   --medal-2: #8b98a5;
   --medal-3: #b4682f;
@@ -196,6 +199,7 @@
   --success: #4ade80;
   --warning: #fbbf24;
   --danger: #f87171;
+  --overlay: color-mix(in srgb, #000000 62%, transparent);
   --danger-soft: color-mix(in srgb, #f87171 14%, transparent);
   --fg-on-danger: #1c0f0f; /* 深色下红变亮，前景翻成深墨 = 7.5 */
 
