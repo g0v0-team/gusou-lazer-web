@@ -76,6 +76,34 @@ export const formatDateTime = (dateString: string): string => {
   return new Date(dateString).toLocaleString();
 };
 
+/**
+ * 带语言区域的日期时间，月用短名，用于会话 / 设备这类紧凑列表：
+ * `2026年12月3日 21:51` / `Dec 3, 2026, 09:51 PM`。
+ * 时间选项在 toLocaleDateString 下同样会生效，但用 toLocaleString 表意更准确。
+ */
+export const formatDateTimeShort = (dateString: string, locale?: string): string => {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) {
+    return dateString;
+  }
+  return date.toLocaleString(locale || undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
+/** 位置显示：城市在前、国家在后；都缺失时退回 fallback */
+export const formatLocationName = (
+  location: { city?: string | null; country?: string | null },
+  fallback: string
+): string => {
+  const parts = [location.city, location.country].filter((part): part is string => Boolean(part));
+  return parts.join(', ') || fallback;
+};
+
 // Score formatting utilities
 export const formatScore = (score: number): string => {
   return score.toLocaleString();
