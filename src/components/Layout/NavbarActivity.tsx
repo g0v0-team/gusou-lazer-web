@@ -74,7 +74,7 @@ export default function NavbarActivity({
                 index === 0 ? 'rounded-l-md' : 'rounded-r-md',
               )}
             >
-              <Icon size={16} className={unread ? 'text-accent' : 'text-fg-muted'} />
+              <Icon size={16} className={unread ? 'text-accent fill-accent' : 'text-fg-muted'} />
               <span
                 className={cn(
                   // 窄屏（<1280）只留图标：登录/注册与语言切换需要这段宽度
