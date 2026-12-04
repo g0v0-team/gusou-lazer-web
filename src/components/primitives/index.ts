@@ -1,9 +1,15 @@
 export { default as Button } from './Button';
 export type { ButtonProps, ButtonVariant, ButtonSize } from './Button';
 export { default as Card, CardTitle } from './Card';
+export { default as ConfirmDialog } from './ConfirmDialog';
+export type { ConfirmDialogProps } from './ConfirmDialog';
 export { default as EmptyState } from './EmptyState';
 export { default as Flag } from './Flag';
 export { default as Field, Input, Textarea } from './Field';
+export { default as Modal } from './Modal';
+export type { ModalProps, ModalSize } from './Modal';
+export { Popover, PopoverItem, PopoverNote, PopoverSeparator } from './Popover';
+export type { PopoverRole } from './Popover';
 export { default as PageHeader } from './PageHeader';
 export { default as PageShell } from './PageShell';
 export type { ShellWidth } from './PageShell';
