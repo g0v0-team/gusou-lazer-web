@@ -1,16 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  FiUserPlus,
-  FiShield,
-  FiShieldOff,
-  FiHeart,
-  FiUsers,
-  FiUser,
-  FiUserCheck,
-  FiUserMinus,
-} from 'react-icons/fi';
-import { FaUserFriends } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import Spinner from '../primitives/Spinner';
 import {
@@ -25,6 +14,17 @@ import {
   useInteractions,
   FloatingFocusManager,
 } from '@floating-ui/react';
+import {
+  Heart,
+  HeartMinus,
+  HeartPlus,
+  Shield,
+  ShieldOff,
+  UserRound,
+  UserRoundCheck,
+  UserRoundMinus,
+  UserRoundPlus,
+} from 'lucide-react';
 
 /** ===================== 类型定义 ===================== */
 export type FriendshipStatus = {
@@ -82,7 +82,6 @@ const FriendActions: React.FC<FriendActionsProps> = ({
     },
     placement: 'bottom-start', // 恢复 bottom-start
     strategy: 'absolute', // 改回 absolute 定位策略
-    //transform: false, // 禁用 transform，使用原生定位
     middleware: [
       offset({ mainAxis: 12, crossAxis: 0 }), // 增加主轴偏移确保在下方
       flip({
@@ -112,15 +111,9 @@ const FriendActions: React.FC<FriendActionsProps> = ({
         {
           key: 'unblock',
           label: t('profile.friendActions.unblock'),
-          icon: (
-            <span className="relative flex items-center justify-center w-4 h-4">
-              <FiShieldOff className="w-4 h-4" />
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full"></span>
-            </span>
-          ),
+          icon: <ShieldOff className="w-4 h-4" />,
           action: onUnblock,
-          className:
-            'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10 font-medium',
+          className: 'font-medium',
         },
       ];
     }
@@ -136,24 +129,16 @@ const FriendActions: React.FC<FriendActionsProps> = ({
           icon: (
             <span className="relative flex items-center justify-center w-4 h-4">
               {isMutual ? (
-                // 互相关注 - 双人图标 + 心形
-                <>
-                  <FiUsers className="w-4 h-4 text-profile-color" />
-                  <FiHeart className="absolute -top-0.5 -right-0.5 w-2 h-2 text-profile-color fill-current" />
-                </>
+                // 互相关注
+                <HeartMinus className="w-4 h-4" />
               ) : (
                 // 单向关注 - 用户图标 + 减号
-                <>
-                  <FiUser className="w-4 h-4" />
-                  <FiUserMinus className="absolute -top-0.5 -right-0.5 w-2 h-2 text-orange-500" />
-                </>
+                <UserRoundMinus className="w-4 h-4" />
               )}
             </span>
           ),
           action: onRemove,
-          className: isMutual
-            ? 'text-profile-color hover:bg-profile-color/10 dark:text-profile-color dark:hover:bg-profile-color/10 font-medium'
-            : 'text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-500/10 font-medium',
+          className: 'font-medium',
         },
       ];
 
@@ -161,15 +146,9 @@ const FriendActions: React.FC<FriendActionsProps> = ({
       items.push({
         key: 'block',
         label: t('profile.friendActions.block'),
-        icon: (
-          <span className="relative flex items-center justify-center w-4 h-4">
-            <FiShield className="w-4 h-4" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-          </span>
-        ),
+        icon: <Shield className="w-4 h-4" />,
         action: onBlock,
-        className:
-          'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 font-medium',
+        className: 'text-danger hover:bg-danger/10 font-medium',
       });
 
       return items;
@@ -186,23 +165,17 @@ const FriendActions: React.FC<FriendActionsProps> = ({
           <span className="relative flex items-center justify-center w-4 h-4">
             {followsMe ? (
               // 对方关注了我，我可以回关
-              <>
-                <FiUsers className="w-4 h-4 text-blue-500" />
-                <FiHeart className="absolute -top-0.5 -right-0.5 w-2 h-2 text-blue-400" />
-              </>
+              <HeartPlus className="w-4 h-4" />
             ) : (
               // 普通关注
-              <>
-                <FiUser className="w-4 h-4" />
-                <FiUserPlus className="absolute -top-0.5 -right-0.5 w-2 h-2 text-green-500" />
-              </>
+              <UserRoundPlus className="w-4 h-4" />
             )}
           </span>
         ),
         action: onAdd,
         className: followsMe
-          ? 'text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 font-medium'
-          : 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10 font-medium',
+          ? 'text-profile-color hover:bg-profile-color/10 font-medium'
+          : 'font-medium',
       },
     ];
 
@@ -210,15 +183,9 @@ const FriendActions: React.FC<FriendActionsProps> = ({
     items.push({
       key: 'block',
       label: t('profile.friendActions.block'),
-      icon: (
-        <span className="relative flex items-center justify-center w-4 h-4">
-          <FiShield className="w-4 h-4" />
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-        </span>
-      ),
+      icon: <Shield className="w-4 h-4" />,
       action: onBlock,
-      className:
-        'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 font-medium',
+      className: 'text-danger hover:bg-danger/10 font-medium',
     });
 
     return items;
@@ -231,59 +198,27 @@ const FriendActions: React.FC<FriendActionsProps> = ({
     }
 
     if (isSelf) {
-      return (
-        <span className="relative flex items-center justify-center">
-          <FiUser className="w-4 h-4 text-gray-500" />
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-gray-400 rounded-full"></span>
-        </span>
-      );
+      return <UserRound className="w-4 h-4" />;
     }
 
     if (isBlocked) {
-      return (
-        <span className="relative flex items-center justify-center">
-          <FiShield className="w-4 h-4 text-red-500" />
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
-        </span>
-      );
+      return <Shield className="w-4 h-4 text-danger fill-danger" />;
     }
 
     if (isFriend) {
       if (isMutual) {
-        // 互相关注 - 双人图标 + 粉色心形 + 脉冲效果
-        return (
-          <span className="relative flex items-center justify-center">
-            <FiUsers className="w-4 h-4 text-profile-color" />
-            <FiHeart className="absolute -top-0.5 -right-0.5 w-2 h-2 text-profile-color fill-current animate-pulse" />
-          </span>
-        );
+        return <Heart className="w-4 h-4 text-profile-color fill-profile-color" />;
       } else {
-        // 单向关注 - 用户图标 + 蓝色勾选
-        return (
-          <span className="relative flex items-center justify-center">
-            <FiUser className="w-4 h-4 text-blue-500" />
-            <FiUserCheck className="absolute -top-0.5 -right-0.5 w-2 h-2 text-emerald-500" />
-          </span>
-        );
+        return <UserRoundCheck className="w-4 h-4 text-profile-color" />;
       }
     }
 
     if (followsMe) {
-      // 对方关注了我 - 橙色双人图标 + 心形提示
-      return (
-        <span className="relative flex items-center justify-center">
-          <FiUsers className="w-4 h-4 text-orange-500" />
-          <FiHeart className="absolute -top-0.5 -right-0.5 w-2 h-2 text-orange-400 opacity-80" />
-        </span>
-      );
+      return <Heart className="w-4 h-4 text-profile-color" />;
     }
 
     // 未关注 - 默认用户图标
-    return (
-      <span className="relative flex items-center justify-center">
-        <FaUserFriends className="w-4 h-4 text-gray-600" />
-      </span>
-    );
+    return <UserRound className="w-4 h-4" />;
   };
 
   // 获取按钮状态文本 - 官方单向好友系统
