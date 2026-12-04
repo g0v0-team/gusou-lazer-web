@@ -8,6 +8,8 @@ interface ChannelItemProps {
   channel: ChatChannel;
   isSelected: boolean;
   onClick: () => void;
+  /** 未读私信通知条数；公共频道不显示数字，只用圆点 */
+  notificationUnread?: number;
 }
 
 /** 私聊频道名里可能带前缀，取首字母时先剥掉 */
@@ -22,9 +24,15 @@ const getInitial = (name: string): string => {
  * 图标位统一 24px——
  * - 公频/团队：圆角方形底 + `#` / 团队图标（选中时底色换主题色）；
  * - 私聊：对方圆形头像。
- * 未读数气泡：公频用主题色，团队与私信用红色。
+ * 未读：私信显示条数（来源是未读通知，与铃铛同口径），
+ * 公共频道只点一个圆点——频道列表拿不到可信的按频道条数。
  */
-const ChannelItem: React.FC<ChannelItemProps> = ({ channel, isSelected, onClick }) => {
+const ChannelItem: React.FC<ChannelItemProps> = ({
+  channel,
+  isSelected,
+  onClick,
+  notificationUnread = 0,
+}) => {
   // 私聊头像来源优先级：用户资料 > 服务端给的 icon > 默认头像
   const primaryAvatar = React.useMemo(() => {
     if (channel.type !== 'PM') return null;
@@ -39,12 +47,20 @@ const ChannelItem: React.FC<ChannelItemProps> = ({ channel, isSelected, onClick 
     setAvatarFailed(false);
   }, [primaryAvatar]);
 
-  const unreadCount = React.useMemo(() => {
+  // 有没有新消息只看「最后一条是否已读」，绝不做 ID 相减
+  const hasUnreadMessages = React.useMemo(() => {
     const lastReadId = channel.last_read_id;
     const lastMessageId = channel.last_message_id;
-    if (typeof lastReadId !== 'number' || typeof lastMessageId !== 'number') return 0;
-    return Math.max(0, lastMessageId - lastReadId);
+    if (typeof lastMessageId !== 'number') return false;
+    if (typeof lastReadId !== 'number') return true;
+    return lastMessageId > lastReadId;
   }, [channel.last_read_id, channel.last_message_id]);
+
+  const isPrivate = channel.type === 'PM';
+  const privateUnread = isPrivate ? Math.max(notificationUnread, 0) : 0;
+  // 私信有可信条数就显示条数；通知被别处清掉但确实有新消息时退回圆点
+  const unreadValue = privateUnread > 0 ? privateUnread : hasUnreadMessages ? 1 : 0;
+  const unreadVariant = privateUnread > 0 ? 'badge' : 'dot';
 
   const handleAvatarError = () => {
     // 自定义头像 404 时退到默认头像；默认头像也挂了就放弃，改画首字母
@@ -111,7 +127,7 @@ const ChannelItem: React.FC<ChannelItemProps> = ({ channel, isSelected, onClick 
     );
   };
 
-  // 公频用主题色气泡，团队与私信用红色气泡
+  // 私信用红色（更重要），其余频道用主题色圆点
   const badgeTone = channel.type === 'TEAM' || channel.type === 'PM' ? 'danger' : 'accent';
 
   return (
@@ -129,7 +145,7 @@ const ChannelItem: React.FC<ChannelItemProps> = ({ channel, isSelected, onClick 
         className={`min-w-0 flex-1 truncate text-[13px] leading-4 ${
           isSelected
             ? 'font-semibold text-text-primary'
-            : unreadCount > 0
+            : unreadValue > 0
               ? 'font-semibold text-text-primary'
               : 'font-medium text-text-secondary'
         }`}
@@ -137,7 +153,12 @@ const ChannelItem: React.FC<ChannelItemProps> = ({ channel, isSelected, onClick 
         {channel.name}
       </span>
 
-      <UnreadCount value={unreadCount} tone={badgeTone} className="flex-shrink-0" />
+      <UnreadCount
+        value={unreadValue}
+        variant={unreadVariant}
+        tone={badgeTone}
+        className="flex-shrink-0"
+      />
     </button>
   );
 };

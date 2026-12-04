@@ -20,6 +20,9 @@ export const messagesPage = {
       offline: 'Offline',
       typing: 'Typing...',
       cannotSend: 'Unable to send messages',
+      sendFailedRetry: 'Not sent. Your message was kept.',
+      loadFailedTitle: 'Could not load this channel',
+      loadFailedDescription: 'Previous messages failed to load. Check your connection and try again.',
       you: 'You',
       loadingChannel: 'Loading channel...',
     },
@@ -106,6 +109,7 @@ export const messagesPage = {
       openSidebar: 'Open channel list',
       selectPromptTitle: 'Select a channel to start chatting',
       selectPromptDescription: 'Choose a channel or private chat from the left to begin.',
+      selectPromptDescriptionMobile: 'Open the channel list with the button above, then pick a channel or private chat.',
     },
     toasts: {
       loadMessagesFailed: 'Failed to load messages',

@@ -20,6 +20,9 @@ export const messagesPage = {
       offline: '离线',
       typing: '正在输入...',
       cannotSend: '无法发送消息',
+      sendFailedRetry: '发送失败，内容已保留',
+      loadFailedTitle: '频道消息加载失败',
+      loadFailedDescription: '无法加载历史消息，检查网络后重试。',
       you: '你',
       loadingChannel: '正在加载频道...',
     },
@@ -106,6 +109,7 @@ export const messagesPage = {
       openSidebar: '打开频道列表',
       selectPromptTitle: '选择一个频道开始聊天',
       selectPromptDescription: '从左侧选择一个频道或私聊开始对话',
+      selectPromptDescriptionMobile: '点上方按钮打开频道列表，并选择频道或私聊',
     },
     toasts: {
       loadMessagesFailed: '加载消息失败',

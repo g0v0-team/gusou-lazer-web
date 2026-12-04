@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronDown } from 'lucide-react';
 
 interface ChannelSectionProps {
   title: string;
@@ -13,8 +14,9 @@ interface ChannelSectionProps {
 }
 
 /**
- * 侧栏分节：设计稿里只有一枚小号分组标题，没有折叠箭头与计数。
- * 标题本身可点击折叠/展开，悬停时变色以提示可交互。
+ * 侧栏分节：小号分组标题 + 折叠箭头。
+ * 标题本身可点击折叠/展开；收起时在标题后补一个条目数，
+ * 否则用户看不出这一节里藏了几个频道。
  */
 const ChannelSection: React.FC<ChannelSectionProps> = ({
   title,
@@ -32,11 +34,23 @@ const ChannelSection: React.FC<ChannelSectionProps> = ({
           type="button"
           onClick={onToggle}
           aria-expanded={expanded}
-          className="group flex min-w-0 flex-1 items-center rounded-md px-2.5 pb-1.5 pt-2.5 text-left"
+          className="group flex min-w-0 flex-1 items-center gap-1 rounded-md px-2.5 pb-1.5 pt-2.5 text-left"
         >
+          <ChevronDown
+            size={12}
+            aria-hidden="true"
+            className={`flex-shrink-0 text-text-muted transition-transform duration-150 ${
+              expanded ? '' : '-rotate-90'
+            }`}
+          />
           <span className="truncate text-[11px] font-bold uppercase tracking-[0.1em] text-text-muted transition-colors group-hover:text-text-secondary">
             {title}
           </span>
+          {!expanded && count > 0 && (
+            <span className="flex-shrink-0 text-2xs leading-none tabular-nums text-text-muted/70">
+              {count}
+            </span>
+          )}
         </button>
 
         {action}

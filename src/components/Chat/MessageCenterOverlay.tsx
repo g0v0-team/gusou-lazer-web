@@ -2,7 +2,15 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Plus, RefreshCw } from 'lucide-react';
-import { FiMessageCircle, FiBell, FiChevronLeft, FiX, FiCheck, FiRefreshCw } from 'react-icons/fi';
+import {
+  FiMessageCircle,
+  FiBell,
+  FiChevronLeft,
+  FiX,
+  FiCheck,
+  FiRefreshCw,
+  FiAlertTriangle,
+} from 'react-icons/fi';
 import { useAuth } from '../../hooks/useAuth';
 // 使用全局通知上下文，避免与 Navbar 各自实例不同步
 import { useNotificationContext } from '../../contexts/useNotificationContext';
@@ -26,6 +34,9 @@ import { getNotificationAction } from '../../utils/notificationText';
 import { getApiErrorStatus } from '../../utils/typeGuards';
 import toast from 'react-hot-toast';
 import Spinner from '../primitives/Spinner';
+import EmptyState from '../primitives/EmptyState';
+import Skeleton from '../primitives/Skeleton';
+import Button from '../primitives/Button';
 import Tabs, { tabId, tabPanelId } from '../primitives/Tabs';
 
 // UTC时间转换为本地时间
@@ -107,9 +118,6 @@ const raiseMessageCursor = (store: Map<number, number>, channelId: number, messa
   if (messageId > (store.get(channelId) ?? 0)) store.set(channelId, messageId);
 };
 
-// overlay 关闭会卸载内容组件，这里记一下上次打开的频道，重新打开时直接回到它
-const lastSelectedChannel = { channelId: null as number | null };
-
 type ActiveTab = 'channels' | 'notifications';
 
 /** tab / tabpanel 的 id 基名 */
@@ -148,6 +156,8 @@ const MessageCenterContent: React.FC = () => {
   // 频道切换/加载中：遮罩消息区与发送区，避免用户在旧内容上误操作
   const [channelLoading, setChannelLoading] = useState(false);
   const [showChannelOverlay, setShowChannelOverlay] = useState(false);
+  // 当前频道历史加载失败：主区要给出「重试」，不能只剩一条 toast
+  const [channelError, setChannelError] = useState(false);
 
   // 加载很快时不闪遮罩，超过 150ms 才显示
   useEffect(() => {
@@ -739,15 +749,7 @@ const MessageCenterContent: React.FC = () => {
 
         setChannels(list);
 
-        // 没有选中频道时优先回到上次打开的频道，其次官方频道，最后列表第一个
-        if (!selectedChannelRef.current && list.length > 0) {
-          const preferred = list.find((ch) => ch.channel_id === lastSelectedChannel.channelId);
-          const osuChannel = list.find(
-            (ch) => ch.type === 'PUBLIC' && ch.name.toLowerCase().includes('osu')
-          );
-          const channelToSelect = preferred || osuChannel || list[0];
-          void selectChannel(channelToSelect);
-        }
+        // 不自动选中频道：选中是用户的决定，每次打开都由他自己点。
       } catch (error) {
         console.error('加载频道失败:', error);
       } finally {
@@ -831,6 +833,25 @@ const MessageCenterContent: React.FC = () => {
     };
   }, [channels]);
 
+  /**
+   * 每个频道的未读通知条数，只对私信有意义。
+   *
+   * 站内没有「按频道的未读数」接口：频道列表只回 last_read_id / last_message_id，
+   * 两者相减得到的是全局消息 ID 之差（会把整个服务器的新消息都算进这个频道）。
+   * 通知里的 object_id 就是频道 id，而且读频道时本来就会把对应通知清掉，
+   * 所以这里用它作为私信的可信口径；公共频道则一律只点一个圆点。
+   */
+  const unreadByChannel = React.useMemo(() => {
+    const map = new Map<number, number>();
+    notifications.forEach((notification) => {
+      if (notification.is_read || notification.name !== 'channel_message') return;
+      const channelId = Number(notification.object_id);
+      if (!Number.isFinite(channelId)) return;
+      map.set(channelId, (map.get(channelId) ?? 0) + 1);
+    });
+    return map;
+  }, [notifications]);
+
   const toggleSection = useCallback((key: ChannelSectionKey) => {
     setCollapsedSections((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
@@ -899,7 +920,7 @@ const MessageCenterContent: React.FC = () => {
     initialLoadRef.current = true;
     setSelectedChannel(inputChannel);
     selectedChannelRef.current = inputChannel;
-    lastSelectedChannel.channelId = inputChannel.channel_id;
+    setChannelError(false);
     // 记录本次请求，用于竞态检测
     const requestToken = Symbol('channel-load');
     (selectChannelAndAddMessage as TokenizedCallback).currentToken = requestToken;
@@ -1013,6 +1034,7 @@ const MessageCenterContent: React.FC = () => {
     } catch (error) {
       console.error('加载频道消息失败:', error);
       notifyLoadFailure(error);
+      setChannelError(true);
       // 即使加载失败，也要显示新消息
       setMessages((prev) => {
         const allMessages = [...prev];
@@ -1071,7 +1093,7 @@ const MessageCenterContent: React.FC = () => {
     setChannelLoading(true);
     setSelectedChannel(inputChannel);
     selectedChannelRef.current = inputChannel;
-    lastSelectedChannel.channelId = inputChannel.channel_id;
+    setChannelError(false);
     // 记录请求 token 用于竞态
     const requestToken = Symbol('channel-load');
     (selectChannel as TokenizedCallback).currentToken = requestToken;
@@ -1204,6 +1226,7 @@ const MessageCenterContent: React.FC = () => {
     } catch (error) {
       console.error('加载频道消息失败:', error);
       notifyLoadFailure(error);
+      setChannelError(true);
 
       // 即使加载失败，也要保留可能已经到达的消息
       setMessages((prev) => {
@@ -1282,19 +1305,20 @@ const MessageCenterContent: React.FC = () => {
   }, []);
 
   // 发送消息
-  const sendMessage = async (messageText: string) => {
-    if (!selectedChannel || !messageText.trim()) return;
+  // 发送消息：把成败交回输入框，失败时由它保留原文（不要先清空再报错）
+  const sendMessage = async (messageText: string): Promise<boolean> => {
+    if (!selectedChannel || !messageText.trim()) return false;
 
     try {
       const message = await chatAPI.sendMessage(selectedChannel.channel_id, messageText.trim());
 
-      console.log('消息发送成功，立即显示:', message.message_id);
-
       // 立即显示消息，不等待WebSocket确认
       addMessageToList(message, 'api');
+      return true;
     } catch (error) {
       console.error('发送消息失败:', error);
       toast.error(t('messages.toasts.sendMessageFailed'));
+      return false;
     }
   };
 
@@ -2112,6 +2136,7 @@ const MessageCenterContent: React.FC = () => {
                           <ChannelItem
                             key={channel.channel_id}
                             channel={channel}
+                            notificationUnread={unreadByChannel.get(channel.channel_id) ?? 0}
                             isSelected={selectedChannel?.channel_id === channel.channel_id}
                             onClick={() => void selectChannel(channel)}
                           />
@@ -2129,6 +2154,7 @@ const MessageCenterContent: React.FC = () => {
                           <ChannelItem
                             key={channel.channel_id}
                             channel={channel}
+                            notificationUnread={unreadByChannel.get(channel.channel_id) ?? 0}
                             isSelected={selectedChannel?.channel_id === channel.channel_id}
                             onClick={() => void selectChannel(channel)}
                           />
@@ -2146,6 +2172,7 @@ const MessageCenterContent: React.FC = () => {
                           <ChannelItem
                             key={channel.channel_id}
                             channel={channel}
+                            notificationUnread={unreadByChannel.get(channel.channel_id) ?? 0}
                             isSelected={selectedChannel?.channel_id === channel.channel_id}
                             onClick={() => void selectChannel(channel)}
                           />
@@ -2283,26 +2310,53 @@ const MessageCenterContent: React.FC = () => {
               ref={scrollContainerRef}
               className="min-h-0 flex-1 overflow-y-auto px-4 py-3"
             >
-              {messages.length === 0 && (
-                <div className="flex h-full items-center justify-center text-xs text-text-muted">
-                  {t('messages.sidebar.noMessage')}
-                </div>
+              {channelError ? (
+                <EmptyState
+                  className="h-full"
+                  icon={FiAlertTriangle}
+                  title={t('messages.chat.loadFailedTitle')}
+                  description={t('messages.chat.loadFailedDescription')}
+                  action={
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void selectChannel(selectedChannel)}
+                    >
+                      {t('common.retry')}
+                    </Button>
+                  }
+                />
+              ) : (
+                <>
+                  {channelLoading && messages.length === 0 && (
+                    <div className="space-y-5 py-1" aria-busy="true">
+                      <Skeleton avatar lines={2} />
+                      <Skeleton avatar lines={2} />
+                      <Skeleton avatar lines={3} />
+                    </div>
+                  )}
+                  {messages.length === 0 && !channelLoading && (
+                    <div className="flex h-full items-center justify-center text-xs text-text-muted">
+                      {t('messages.sidebar.noMessage')}
+                    </div>
+                  )}
+                  {messages.map((message, index) => {
+                    const previous = index > 0 ? messages[index - 1] : undefined;
+                    return (
+                      <div
+                        key={`message-${message.message_id}-${message.channel_id}-${index}`}
+                        data-message-id={message.message_id}
+                      >
+                        <MessageRow
+                          message={message}
+                          currentUser={user || undefined}
+                          isGrouped={shouldGroupWithPrevious(message, previous)}
+                        />
+                      </div>
+                    );
+                  })}
+                </>
               )}
-              {messages.map((message, index) => {
-                const previous = index > 0 ? messages[index - 1] : undefined;
-                return (
-                  <div
-                    key={`message-${message.message_id}-${message.channel_id}-${index}`}
-                    data-message-id={message.message_id}
-                  >
-                    <MessageRow
-                      message={message}
-                      currentUser={user || undefined}
-                      isGrouped={shouldGroupWithPrevious(message, previous)}
-                    />
-                  </div>
-                );
-              })}
               <div ref={messagesEndRef} />
             </div>
 
@@ -2324,10 +2378,18 @@ const MessageCenterContent: React.FC = () => {
             {/* 切换频道时的加载遮罩：覆盖消息列表与发送区，保留顶部频道信息 */}
             {showChannelOverlay && <ChatLoadingOverlay className="inset-x-0 top-14 bottom-0" />}
           </>
+        ) : isLoading ? (
+          /* 频道列表还在加载：主区保持安静，不要先给一句「选择一个频道」 */
+          <div className="flex flex-1 flex-col gap-5 px-6 py-8" aria-busy="true">
+            <Skeleton lines={2} className="max-w-sm" />
+            <Skeleton avatar lines={2} />
+            <Skeleton avatar lines={2} />
+            <Skeleton avatar lines={3} />
+          </div>
         ) : (
           /* 未选择频道时的占位内容 */
           <div className="flex flex-1 items-center justify-center px-6">
-            <div className="text-center">
+            <div className="max-w-[42ch] text-center">
               {isMobile && (
                 <button
                   onClick={() => setShowSidebar(true)}
@@ -2341,7 +2403,9 @@ const MessageCenterContent: React.FC = () => {
                 {t('messages.sidebar.selectPromptTitle')}
               </h3>
               <p className="text-xs text-text-muted">
-                {t('messages.sidebar.selectPromptDescription')}
+                {isMobile
+                  ? t('messages.sidebar.selectPromptDescriptionMobile')
+                  : t('messages.sidebar.selectPromptDescription')}
               </p>
             </div>
           </div>
