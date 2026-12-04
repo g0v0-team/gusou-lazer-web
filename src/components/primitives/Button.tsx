@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import Spinner from './Spinner';
 import { cn } from '../../utils/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'profile';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const base =
@@ -25,6 +25,8 @@ const variants: Record<ButtonVariant, string> = {
   secondary: 'border border-line bg-surface-2 text-fg hover:bg-surface-3',
   ghost: 'text-fg-muted hover:bg-surface-2 hover:text-fg',
   danger: 'bg-danger text-danger-fg hover:brightness-95',
+  profile:
+    'bg-profile-color text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
 };
 
 const sizes: Record<ButtonSize, string> = {
