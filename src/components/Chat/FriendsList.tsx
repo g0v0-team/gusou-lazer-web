@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FiUser, FiMessageCircle, FiX } from 'react-icons/fi';
-import Avatar from '../UI/Avatar';
+import UserChip from '../UI/UserChip';
+import UserLink from '../UI/UserLink';
 import { friendsAPI } from '../../utils/api';
 import type { FriendRelation, User } from '../../types';
 import toast from 'react-hot-toast';
@@ -164,17 +165,26 @@ const FriendsList: React.FC<FriendsListProps> = ({ onStartPrivateChat, onClose }
                   key={friend.target_id}
                   className="flex items-center space-x-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                 >
-                  <Avatar
+                  <UserChip
                     userId={friend.target_id}
                     username={friend.target?.username || '未知用户'}
                     avatarUrl={friend.target?.avatar_url}
-                    size="md"
+                    avatarSize="md"
+                    showName={false}
+                    decorative
+                    onNavigate={onClose}
                   />
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center space-x-2">
                       <h3 className="font-medium text-gray-900 dark:text-white truncate">
-                        {friend.target?.username || '未知用户'}
+                        <UserLink
+                          userId={friend.target_id}
+                          username={friend.target?.username || '未知用户'}
+                          onNavigate={onClose}
+                        >
+                          {friend.target?.username || '未知用户'}
+                        </UserLink>
                       </h3>
                       {friend.mutual && (
                         <span className="text-xs px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full">

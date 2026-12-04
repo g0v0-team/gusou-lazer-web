@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, RefreshCw } from 'lucide-react';
 import {
   FiMessageCircle,
@@ -127,6 +127,7 @@ type ChannelSectionKey = 'public' | 'team' | 'private';
 const MessageCenterContent: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { closeMessageCenter, requestedTab } = useMessageCenter();
   const { user, isAuthenticated } = useAuth();
   // 内容组件在 overlay 关闭时卸载，所以直接用本次请求的标签做初值即可
@@ -158,6 +159,14 @@ const MessageCenterContent: React.FC = () => {
   const [showChannelOverlay, setShowChannelOverlay] = useState(false);
   // 当前频道历史加载失败：主区要给出「重试」，不能只剩一条 toast
   const [channelError, setChannelError] = useState(false);
+
+  // 聊天里点用户名会跳到资料页，overlay 是全屏面板，不跟随路由就会盖住目标页面
+  const openingPathRef = useRef(location.pathname);
+  useEffect(() => {
+    if (openingPathRef.current === location.pathname) return;
+    openingPathRef.current = location.pathname;
+    closeMessageCenter();
+  }, [location.pathname, closeMessageCenter]);
 
   // 加载很快时不闪遮罩，超过 150ms 才显示
   useEffect(() => {
