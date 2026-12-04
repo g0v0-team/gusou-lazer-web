@@ -1,7 +1,14 @@
 export const teamsPage = {
   teams: {
-    title: '战队排行榜',
-    description: '查看各个战队的表现和实力排名',
+    title: '战队',
+    description: '查看并管理你所在的战队',
+    hub: {
+      myTeamRank: '当前第 {{rank}} 名',
+      myTeamNoRank: '这个模式还没有排名数据',
+      noTeamTitle: '你还没有加入战队',
+      noTeamHint: '创建一个战队并邀请队友，或申请加入一个战队。',
+      allRankings: '查看战队排行榜',
+    },
     tabs: {
       teams: '战队排行',
     },

@@ -5,6 +5,7 @@ export const PRIVATE_PATHS = [
   /^\/register$/,
   /^\/password-reset$/,
   /^\/settings$/,
+  /^\/teams$/,
   /^\/oauth\/authorize$/,
   /^\/client-verifications\/create$/,
   /^\/teams\/create$/,

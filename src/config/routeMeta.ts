@@ -39,7 +39,7 @@ export const APP_ROUTES: readonly AppRouteMeta[] = [
     nav: true,
     auth: true,
   },
-  { id: 'teams', path: '/teams', labelKey: 'nav.teams', icon: FiUsers, nav: true, auth: false },
+  { id: 'teams', path: '/teams', labelKey: 'nav.teams', icon: FiUsers, nav: true, auth: true },
   {
     id: 'howToJoin',
     path: '/how-to-join',

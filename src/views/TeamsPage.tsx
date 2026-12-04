@@ -1,165 +1,82 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { FiPlus, FiEdit, FiEye } from 'react-icons/fi';
+import React from 'react';
+import { FiPlus, FiEdit, FiChevronRight } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import LoadingSpinner from '../components/UI/LoadingSpinner';
-import { rankingsAPI, handleApiError } from '../utils/api';
-import TeamRankingsList from '../components/Rankings/TeamRankingsList';
-import RankingTypeSelector from '../components/UI/RankingTypeSelector';
-import PaginationControls from '../components/Rankings/PaginationControls';
-import GameModeSelector from '../components/UI/GameModeSelector';
-import type { GameMode, TeamRankingsResponse, RankingType } from '../types';
-import { useSsrData } from '../contexts/useSsrData';
-import { PageShell, PageHeader, Button } from '../components/primitives';
+import Flag from '../components/primitives/Flag';
+import { PageShell, PageHeader, Button, Card } from '../components/primitives';
 
+/**
+ * 我的战队页。
+ */
 const TeamsPage: React.FC = () => {
   const { t } = useTranslation();
-  const { publicPage } = useSsrData();
-  const initialRankings = publicPage?.pathname === '/teams' ? publicPage.teamRankings : undefined;
-  const { isAuthenticated, user } = useAuth();
-  const [selectedMode, setSelectedMode] = useState<GameMode>('osu');
-  const [rankingType, setRankingType] = useState<RankingType>('performance');
-  const [currentPage, setCurrentPage] = useState(1);
+  const { user } = useAuth();
 
-  const [teamRankings, setTeamRankings] = useState<TeamRankingsResponse | null>(
-    initialRankings ?? null
-  );
-  const [isLoading, setIsLoading] = useState(false);
-
-  // 加载战队排行榜，使用 AbortController 丢弃过期响应
-  const abortControllerRef = useRef<AbortController | null>(null);
-
-  const loadTeamRankings = useCallback(async () => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-
-    const abortController = new AbortController();
-    abortControllerRef.current = abortController;
-
-    setIsLoading(true);
-    try {
-      const response = await rankingsAPI.getTeamRankings(selectedMode, rankingType, currentPage);
-
-      if (!abortController.signal.aborted) {
-        setTeamRankings(response);
-      }
-    } catch (error) {
-      if (!abortController.signal.aborted) {
-        handleApiError(error);
-        console.error('加载战队排行榜失败:', error);
-      }
-    } finally {
-      if (!abortController.signal.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }, [selectedMode, rankingType, currentPage]);
-
-  // 模式或排序改变时重置分页并回到顶部
-  const handleModeChange = (mode: GameMode) => {
-    setSelectedMode(mode);
-    setCurrentPage(1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleRankingTypeChange = (type: RankingType) => {
-    setRankingType(type);
-    setCurrentPage(1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const skipInitialFetchRef = useRef(Boolean(initialRankings));
-  useEffect(() => {
-    if (skipInitialFetchRef.current) {
-      skipInitialFetchRef.current = false;
-      return;
-    }
-    loadTeamRankings();
-
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, [loadTeamRankings]);
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const myTeam = user?.team ?? null;
+  const isLeader = Boolean(myTeam && user && myTeam.leader_id === user.id);
 
   return (
     <PageShell width="wide">
-      <PageHeader
-        title={t('teams.title')}
-        description={t('teams.description')}
-        actions={
-          isAuthenticated ? (
-            user?.team ? (
-              user.id === user.team.leader_id ? (
-                <Button to={`/teams/${user.team.id}/edit`} variant="secondary" leftIcon={<FiEdit />}>
+      <PageHeader title={t('teams.title')} description={t('teams.description')} />
+
+      {/* 我的战队：有队看队，没队给出口 */}
+      <Card>
+        {myTeam ? (
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <span className="flex h-8 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-surface-2 ring-1 ring-black/[0.08] dark:ring-white/[0.12]">
+              <Flag
+                src={myTeam.flag_url}
+                alt={myTeam.short_name || myTeam.name}
+                className="h-full w-full object-cover"
+              />
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-medium uppercase tracking-[0.1em] text-fg-subtle">
+                {t('teams.myTeam')}
+              </div>
+              <div className="mt-1 truncate text-lg font-semibold text-fg">{myTeam.name}</div>
+              <div className="mt-0.5 text-sm text-fg-muted">
+                {myTeam.statistics?.rank
+                  ? t('teams.hub.myTeamRank', { rank: myTeam.statistics.rank })
+                  : t('teams.hub.myTeamNoRank')}
+              </div>
+            </div>
+
+            <div className="flex shrink-0 gap-2">
+              <Button to={`/teams/${myTeam.id}`} variant="secondary" size="sm">
+                {t('teams.viewTeam')}
+              </Button>
+              {isLeader && (
+                <Button to={`/teams/${myTeam.id}/edit`} size="sm" leftIcon={<FiEdit />}>
                   {t('teams.editTeam')}
                 </Button>
-              ) : (
-                <Button to={`/teams/${user.team.id}`} variant="secondary" leftIcon={<FiEye />}>
-                  {t('teams.viewTeam')}
-                </Button>
-              )
-            ) : (
-              <Button to="/teams/create" variant="primary" leftIcon={<FiPlus />}>
-                {t('teams.createTeam')}
-              </Button>
-            )
-          ) : null
-        }
-      />
-
-      {/* 控制面板：模式选择 + 筛选选项 */}
-      <div className="mb-4 flex flex-col gap-4 sm:mb-6 xl:flex-row xl:items-center xl:gap-6">
-        {/* 游戏模式选择 */}
-        <div className="rounded-lg border border-line bg-surface p-1.5">
-          <GameModeSelector
-            selectedMode={selectedMode}
-            onModeChange={handleModeChange}
-            variant="compact"
-            className=""
-          />
-        </div>
-
-        {/* 筛选选项 */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 xl:flex-1">
-          <div className="w-full sm:w-48">
-            <RankingTypeSelector value={rankingType} onChange={handleRankingTypeChange} />
-          </div>
-        </div>
-      </div>
-
-      {/* 排行榜内容 */}
-      <div className="-mx-4 sm:mx-0 sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:p-5">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center px-4 py-16 sm:px-0">
-            <LoadingSpinner size="lg" className="mb-4" />
-            <p className="font-medium text-fg-subtle">{t('teams.loadingTeams')}</p>
+              )}
+            </div>
           </div>
         ) : (
-          <TeamRankingsList
-            rankings={teamRankings}
-            currentPage={currentPage}
-            selectedMode={selectedMode}
-            rankingType={rankingType}
-          />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-semibold text-fg">{t('teams.hub.noTeamTitle')}</div>
+              <p className="mt-1 text-sm text-fg-muted">{t('teams.hub.noTeamHint')}</p>
+            </div>
+            <Button to="/teams/create" leftIcon={<FiPlus />}>
+              {t('teams.createTeam')}
+            </Button>
+          </div>
         )}
+      </Card>
 
-        {/* 分页 */}
-          {!isLoading && (
-            <PaginationControls
-              total={teamRankings?.total || 0}
-              currentPage={currentPage}
-              onPageChange={handlePageChange}
-            />
-          )}
-        </div>
+      <div className="mt-4 flex justify-end">
+        <Link
+          to="/rankings?tab=teams"
+          className="inline-flex items-center gap-1 text-sm font-medium text-accent transition-colors hover:text-accent-strong"
+        >
+          {t('teams.hub.allRankings')}
+          <FiChevronRight aria-hidden className="h-4 w-4" />
+        </Link>
+      </div>
     </PageShell>
   );
 };

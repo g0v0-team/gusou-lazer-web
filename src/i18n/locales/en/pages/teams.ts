@@ -1,7 +1,14 @@
 export const teamsPage = {
   teams: {
-    title: 'Team Rankings',
-    description: 'View the performance and ranking of teams',
+    title: 'Teams',
+    description: 'View and manage the team you are in',
+    hub: {
+      myTeamRank: 'Currently ranked #{{rank}}',
+      myTeamNoRank: 'No ranking data for this mode yet',
+      noTeamTitle: 'You are not in a team yet',
+      noTeamHint: 'Create a team and invite teammates, or apply to join a team.',
+      allRankings: 'View team rankings',
+    },
     tabs: {
       teams: 'Team Rankings',
     },

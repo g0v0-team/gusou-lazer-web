@@ -4,7 +4,6 @@ import type {
   CountryResponse,
   ScoreDetail,
   TeamDetailResponse,
-  TeamRankingsResponse,
   TopUsersResponse,
   User,
 } from '../types';
@@ -14,7 +13,6 @@ export interface PublicPageSsrData {
   pathname: string;
   userRankings?: TopUsersResponse;
   countryRankings?: CountryResponse;
-  teamRankings?: TeamRankingsResponse;
   teamDetail?: TeamDetailResponse;
   score?: ScoreDetail;
   scoreUser?: User;
@@ -42,13 +40,6 @@ export const fetchPublicPageSsrData = async (
       fetchPublicJson<CountryResponse>('/api/v2/rankings/osu/country?page=1'),
     ]);
     return { pathname, userRankings, countryRankings };
-  }
-
-  if (pathname === '/teams') {
-    const teamRankings = await fetchPublicJson<TeamRankingsResponse>(
-      '/api/v2/rankings/osu/team/performance?page=1'
-    );
-    return { pathname, teamRankings };
   }
 
   const teamMatch = /^\/teams\/(\d+)$/.exec(pathname);

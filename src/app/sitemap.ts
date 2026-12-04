@@ -6,7 +6,6 @@ const PUBLIC_PATHS = [
   { path: '', changeFrequency: 'weekly', priority: 1 },
   { path: '/rankings', changeFrequency: 'daily', priority: 0.9 },
   { path: '/beatmapsets', changeFrequency: 'daily', priority: 0.9 },
-  { path: '/teams', changeFrequency: 'daily', priority: 0.8 },
   { path: '/how-to-join', changeFrequency: 'monthly', priority: 0.7 },
 ] as const;
 
