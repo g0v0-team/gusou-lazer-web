@@ -1,29 +1,61 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigationType } from 'react-router-dom';
 import { rankingsAPI, handleApiError } from '../utils/api';
 import CountrySelect from '../components/UI/CountrySelect';
 import RankingTypeSelector from '../components/UI/RankingTypeSelector';
 import UserRankingsList from '../components/Rankings/UserRankingsList';
 import CountryRankingsList from '../components/Rankings/CountryRankingsList';
 import PaginationControls from '../components/Rankings/PaginationControls';
-import LoadingSpinner from '../components/UI/LoadingSpinner';
+import RankingsSkeleton from '../components/Rankings/RankingsSkeleton';
 import GameModeSelector from '../components/UI/GameModeSelector';
 import { useAvailableCountries } from '../hooks/useAvailableCountries';
+import { useUrlState } from '../hooks/useUrlState';
 import type { GameMode, TopUsersResponse, CountryResponse, TabType, RankingType } from '../types';
 import { useSsrData } from '../contexts/useSsrData';
 import { PageShell, PageHeader, Tabs, tabId, tabPanelId } from '../components/primitives';
 
 const RANKINGS_TABS_ID = 'rankings-scope';
 
+const GAME_MODES = [
+  'osu',
+  'taiko',
+  'fruits',
+  'mania',
+  'osurx',
+  'osuap',
+  'taikorx',
+  'fruitsrx',
+] as const satisfies readonly GameMode[];
+const TAB_TYPES = ['users', 'countries'] as const satisfies readonly TabType[];
+const RANKING_TYPES = ['performance', 'score'] as const satisfies readonly RankingType[];
+
 const RankingsPage: React.FC = () => {
   const { t } = useTranslation();
+  const navigationType = useNavigationType();
   const { publicPage } = useSsrData();
-  const initialData = publicPage?.pathname === '/rankings' ? publicPage : null;
-  const [selectedMode, setSelectedMode] = useState<GameMode>('osu');
-  const [selectedTab, setSelectedTab] = useState<TabType>('users');
-  const [rankingType, setRankingType] = useState<RankingType>('performance');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [selectedCountry, setSelectedCountry] = useState<string>('');
+
+  // 五个筛选全部由地址驱动：可分享、可刷新，后退也能回到同一屏
+  const [selectedMode, setSelectedMode] = useUrlState<GameMode>('mode', 'osu', {
+    allowed: GAME_MODES,
+  });
+  const [selectedTab, setSelectedTab] = useUrlState<TabType>('tab', 'users', {
+    allowed: TAB_TYPES,
+  });
+  const [rankingType, setRankingType] = useUrlState<RankingType>('type', 'performance', {
+    allowed: RANKING_TYPES,
+  });
+  const [currentPage, setCurrentPage] = useUrlState<number>('page', 1);
+  const [selectedCountry, setSelectedCountry] = useUrlState<string>('country', '');
+
+  // SSR 预取的只是默认视图第一页；地址带参数时必须重新拉，否则「第 3 页」会显示第 1 页的数据
+  const isDefaultView =
+    selectedMode === 'osu' &&
+    selectedTab === 'users' &&
+    rankingType === 'performance' &&
+    currentPage === 1 &&
+    selectedCountry === '';
+  const initialData = publicPage?.pathname === '/rankings' && isDefaultView ? publicPage : null;
 
   const [userRankings, setUserRankings] = useState<TopUsersResponse | null>(
     initialData?.userRankings ?? null
@@ -108,12 +140,17 @@ const RankingsPage: React.FC = () => {
     }
   }, [selectedMode, currentPage, t]);
 
-  // Reset pagination and load data
+  // 切筛选要回到第一页；但首次进入和后退都不能重置，否则分享出去的「第 3 页」会失效
+  const filtersKey = `${selectedMode}|${selectedTab}|${rankingType}|${selectedCountry}`;
+  const lastFiltersRef = useRef(filtersKey);
+
   useEffect(() => {
-    setCurrentPage(1);
-    // 滚动到顶部
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [selectedMode, selectedTab, rankingType, selectedCountry]);
+    if (lastFiltersRef.current === filtersKey) return;
+    lastFiltersRef.current = filtersKey;
+    if (navigationType === 'POP') return;
+    if (currentPage !== 1) setCurrentPage(1);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [filtersKey, currentPage, navigationType, setCurrentPage]);
 
   // Load data when dependencies change
   useEffect(() => {
@@ -135,22 +172,20 @@ const RankingsPage: React.FC = () => {
     };
   }, [selectedTab, loadUserRankings, loadCountryRankings]);
 
-  // 页面切换时滚动到顶部
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentPage]);
-
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
 
+  const clearFilters = () => {
+    setSelectedCountry('');
+    setRankingType('performance');
+  };
+
+  const hasFilters = selectedCountry !== '' || rankingType !== 'performance';
+
   return (
     <PageShell width="wide">
-      <PageHeader
-        title={t('rankings.title')}
-        description={t('rankings.subtitle')}
-        eyebrow={t('nav.rankings')}
-      />
+      <PageHeader title={t('rankings.title')} description={t('rankings.subtitle')} />
 
       {/* Control panel: mode selection + tabs and filter options */}
       <div className="mb-4 flex flex-col gap-4 sm:mb-6 xl:flex-row xl:items-center xl:gap-6">
@@ -198,45 +233,42 @@ const RankingsPage: React.FC = () => {
             </div>
           )}
         </div>
-        </div>
-      {/* Rankings content */}
-        <div
-          role="tabpanel"
-          id={tabPanelId(RANKINGS_TABS_ID)}
-          aria-labelledby={tabId(RANKINGS_TABS_ID, selectedTab)}
-          className="-mx-4 sm:mx-0 sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:p-5"
-        >
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-16 px-4 sm:px-0">
-              <LoadingSpinner size="lg" className="mb-4" />
-              <p className="text-fg-subtle font-medium">{t('common.loading')}</p>
-            </div>
-          ) : selectedTab === 'users' ? (
-            <UserRankingsList
-              rankings={userRankings}
-              currentPage={currentPage}
-              selectedMode={selectedMode}
-              rankingType={rankingType}
-            />
-          ) : (
-            <CountryRankingsList
-              rankings={countryRankings}
-              currentPage={currentPage}
-              selectedMode={selectedMode}
-            />
-          )}
+      </div>
 
-          {/* Pagination */}
-          {!isLoading && (
-            <PaginationControls
-              total={
-                selectedTab === 'users' ? userRankings?.total || 0 : countryRankings?.total || 0
-              }
-              currentPage={currentPage}
-              onPageChange={handlePageChange}
-            />
-          )}
-        </div>
+      {/* Rankings content */}
+      <div
+        role="tabpanel"
+        id={tabPanelId(RANKINGS_TABS_ID)}
+        aria-labelledby={tabId(RANKINGS_TABS_ID, selectedTab)}
+        className="-mx-4 sm:mx-0 sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:p-5"
+      >
+        {isLoading ? (
+          <RankingsSkeleton />
+        ) : selectedTab === 'users' ? (
+          <UserRankingsList
+            rankings={userRankings}
+            currentPage={currentPage}
+            selectedMode={selectedMode}
+            rankingType={rankingType}
+            onClearFilters={hasFilters ? clearFilters : undefined}
+          />
+        ) : (
+          <CountryRankingsList
+            rankings={countryRankings}
+            currentPage={currentPage}
+            selectedMode={selectedMode}
+          />
+        )}
+
+        {/* Pagination */}
+        {!isLoading && (
+          <PaginationControls
+            total={selectedTab === 'users' ? userRankings?.total || 0 : countryRankings?.total || 0}
+            currentPage={currentPage}
+            onPageChange={handlePageChange}
+          />
+        )}
+      </div>
     </PageShell>
   );
 };

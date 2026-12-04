@@ -3,6 +3,7 @@ import { FiAward } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import UserRankingCard, { RANKING_ROW_GRID } from './UserRankingCard';
 import EmptyState from '../primitives/EmptyState';
+import { Button } from '../primitives';
 import { cn } from '../../utils/cn';
 import type { TopUsersResponse, GameMode, RankingType, UserRanking } from '../../types';
 
@@ -11,6 +12,8 @@ interface Props {
   currentPage: number;
   selectedMode: GameMode;
   rankingType: RankingType;
+  /** 有筛选条件时给空态一个出口 */
+  onClearFilters?: () => void;
 }
 
 const UserRankingsList: React.FC<Props> = ({
@@ -18,6 +21,7 @@ const UserRankingsList: React.FC<Props> = ({
   currentPage,
   selectedMode,
   rankingType,
+  onClearFilters,
 }) => {
   const { t } = useTranslation();
 
@@ -28,6 +32,13 @@ const UserRankingsList: React.FC<Props> = ({
         title={t('rankings.errors.noData')}
         description={t('rankings.errors.noDataHint')}
         className="py-20"
+        action={
+          onClearFilters ? (
+            <Button variant="secondary" size="sm" onClick={onClearFilters}>
+              {t('rankings.filters.clearFilters')}
+            </Button>
+          ) : undefined
+        }
       />
     );
   }

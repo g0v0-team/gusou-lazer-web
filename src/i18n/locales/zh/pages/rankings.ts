@@ -23,6 +23,7 @@ export const rankingsPage = {
       autopilot: 'Autopilot',
     },
     filters: {
+      clearFilters: '清除筛选',
       country: '国家/地区',
       allCountries: '全部国家',
     },

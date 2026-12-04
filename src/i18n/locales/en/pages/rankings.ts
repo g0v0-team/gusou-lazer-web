@@ -23,6 +23,7 @@ export const rankingsPage = {
       autopilot: 'Autopilot',
     },
     filters: {
+      clearFilters: 'Clear filters',
       country: 'Country',
       allCountries: 'All Countries',
     },
