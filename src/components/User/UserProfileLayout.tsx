@@ -26,6 +26,7 @@ interface UserProfileLayoutProps {
   selectedMode: GameMode;
   onModeChange: (mode: GameMode) => void;
   onUserUpdate?: (user: User) => void; // 添加用户更新回调
+  onUserRefresh?: () => void | Promise<void>; // 静默重新拉取用户数据（关注后校准计数）
   initialRecentActivities?: UserActivity[];
   initialRecentActivitiesHasMore?: boolean;
   isRankHistoryUpdating?: boolean;
@@ -123,6 +124,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
   selectedMode,
   onModeChange,
   onUserUpdate,
+  onUserRefresh,
   initialRecentActivities,
   initialRecentActivitiesHasMore,
   isRankHistoryUpdating = false,
@@ -418,7 +420,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
         {/* 好友/消息 + 等级进度 */}
         <div className="bg-transparent md:bg-card px-3 md:px-6 lg:px-8 py-4 md:py-6 relative border-b border-card">
           <div className="flex items-center justify-between relative">
-            <FriendStats user={user} />
+            <FriendStats user={user} onUserRefresh={onUserRefresh} />
             <div className="flex items-center gap-4">
               {/* 进度条 */}
               <LevelProgress

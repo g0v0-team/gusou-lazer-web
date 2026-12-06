@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authAPI, userAPI, handleApiError, CLIENT_CONFIG } from '../utils/api';
 import { clearServerAuthSession, syncServerAuthSession } from '../utils/authSession';
+import { clearRelationshipStatusCache } from '../hooks/useFriendRelationship';
 import { useVerification } from './useVerification';
 import type { User, TokenResponse } from '../types';
 import toast from 'react-hot-toast';
@@ -282,6 +283,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, initialUse
     setIsAuthenticated(false);
     // 清除缓存
     CacheUtil.clearCache();
+    clearRelationshipStatusCache();
     toast.success(t('auth.context.messages.logoutSuccess'));
   };
 

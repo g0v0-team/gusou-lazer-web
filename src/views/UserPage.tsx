@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useMemo } from 'react';
+import React, { useCallback, useEffect, useState, useRef, useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FiUserX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
@@ -159,6 +159,20 @@ const UserPage: React.FC = () => {
     setSelectedMode(mode);
   };
 
+  /**
+   * 静默重新拉取用户数据：关注/取关之后 follower 计数只会由服务端改变，
+   * 这里沿用当前展示数据所用的模式重拉一次，不进入 loading 状态。
+   */
+  const handleUserRefresh = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const userData = await userAPI.getUser(userId, latestLoadedRequestModeRef.current);
+      setUser(userData);
+    } catch {
+      // 关系写入已成功，计数校准失败时不打断当前页面
+    }
+  }, [userId]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -189,6 +203,7 @@ const UserPage: React.FC = () => {
       selectedMode={selectedMode}
       onModeChange={handleModeChange}
       onUserUpdate={setUser}
+      onUserRefresh={handleUserRefresh}
       isRankHistoryUpdating={isRankHistoryUpdating}
       rankHistoryAnimationKey={rankHistoryAnimationKey}
       initialRecentActivities={initialSsrPayload?.recentActivities}

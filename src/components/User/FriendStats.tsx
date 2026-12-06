@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useCallback, useContext } from 'react';
 import { Bell } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import FriendStatsRow from './FriendStatsRow';
@@ -7,7 +7,16 @@ import { useAuth } from '../../contexts/AuthContext';
 import { MessageCenterContext } from '../../contexts/messageCenterContextCore';
 import type { User } from '@/types';
 
-export default function FriendStats({ user, selfId }: { user: User; selfId?: number }) {
+export default function FriendStats({
+  user,
+  selfId,
+  onUserRefresh,
+}: {
+  user: User;
+  selfId?: number;
+  /** 关系变更后静默重新拉取用户数据，让 follower 计数与后端对齐 */
+  onUserRefresh?: () => void | Promise<void>;
+}) {
   const { t } = useTranslation();
   const { user: self } = useAuth();
   const resolvedSelfId = selfId ?? self?.id;
@@ -20,6 +29,24 @@ export default function FriendStats({ user, selfId }: { user: User; selfId?: num
     user.id ?? 0,
     resolvedSelfId ?? 0
   );
+
+  // 关注、取关、屏蔽都会改变对方的 follower 计数，写成功后再校准
+  const handleAdd = useCallback(async () => {
+    if (await add()) await onUserRefresh?.();
+  }, [add, onUserRefresh]);
+
+  const handleRemove = useCallback(async () => {
+    if (await remove()) await onUserRefresh?.();
+  }, [remove, onUserRefresh]);
+
+  const handleBlock = useCallback(async () => {
+    if (await block()) await onUserRefresh?.();
+  }, [block, onUserRefresh]);
+
+  // 解除屏蔽不改变关注关系，无需校准计数
+  const handleUnblock = useCallback(async () => {
+    await unblock();
+  }, [unblock]);
 
   // 刻意不用 useMessageCenter：这个组件也会在缺少 Provider 的场景下渲染，
   // 那里整个私信入口直接不出现，而不是抛错。
@@ -65,10 +92,10 @@ export default function FriendStats({ user, selfId }: { user: User; selfId?: num
       mappingFollowerCount={user.mapping_follower_count ?? 0}
       isSelf={finalIsSelf}
       canMessage={canMessage}
-      onAdd={add}
-      onRemove={remove}
-      onBlock={block}
-      onUnblock={unblock}
+      onAdd={handleAdd}
+      onRemove={handleRemove}
+      onBlock={handleBlock}
+      onUnblock={handleUnblock}
       onMessage={handleMessage}
     />
   );
