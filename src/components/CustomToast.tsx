@@ -97,7 +97,7 @@ export const CustomToast: React.FC<CustomToastProps> = ({
       )}
 
       {/* 头像或图标 */}
-      <div className="flex-shrink-0">
+      <div className="shrink-0">
         {avatarUrl && !isLoading ? (
           <img
             src={avatarUrl}

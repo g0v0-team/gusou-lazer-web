@@ -130,7 +130,7 @@ const OAuthAppsSection: React.FC = () => {
         </p>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="btn-primary !px-4 !py-2 text-sm flex items-center gap-2"
+          className="btn-primary px-4! py-2! text-sm flex items-center gap-2"
         >
           <FiPlus className="w-4 h-4" />
           {t('settings.oauth.create')}
@@ -144,7 +144,7 @@ const OAuthAppsSection: React.FC = () => {
           <p className="text-gray-600 dark:text-gray-400 mb-4">{t('settings.oauth.noApps')}</p>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="btn-primary !px-6 !py-2 text-sm"
+            className="btn-primary px-6! py-2! text-sm"
           >
             {t('settings.oauth.createFirst')}
           </button>
@@ -493,14 +493,14 @@ const CreateEditModal: React.FC<CreateEditModalProps> = ({ isOpen, onClose, app,
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="btn-secondary !px-6 !py-2"
+                className="btn-secondary px-6! py-2!"
               >
                 {t('settings.oauth.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-primary !px-6 !py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-primary px-6! py-2! disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting
                   ? t('settings.oauth.saving')
@@ -545,7 +545,7 @@ const SecretModal: React.FC<SecretModalProps> = ({
       >
         <div className="p-6">
           <div className="flex items-start gap-3 mb-6">
-            <FiAlertCircle className="w-6 h-6 text-yellow-500 flex-shrink-0 mt-1" />
+            <FiAlertCircle className="w-6 h-6 text-yellow-500 shrink-0 mt-1" />
             <div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                 {t('settings.oauth.secretTitle')}
@@ -588,7 +588,7 @@ const SecretModal: React.FC<SecretModalProps> = ({
                 </code>
                 <button
                   onClick={() => onCopy(response.client_secret, 'new_client_secret')}
-                  className="text-gray-600 dark:text-gray-400 hover:text-accent transition-colors flex-shrink-0"
+                  className="text-gray-600 dark:text-gray-400 hover:text-accent transition-colors shrink-0"
                 >
                   {copiedField === 'new_client_secret' ? (
                     <FiCheck className="w-5 h-5 text-green-500" />
@@ -601,7 +601,7 @@ const SecretModal: React.FC<SecretModalProps> = ({
           </div>
 
           <div className="flex justify-end pt-6">
-            <button onClick={onClose} className="btn-primary !px-6 !py-2">
+            <button onClick={onClose} className="btn-primary px-6! py-2!">
               {t('settings.oauth.confirm')}
             </button>
           </div>
@@ -651,7 +651,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
         <div className="p-6">
           <div className="flex items-start gap-4 mb-6">
             <div
-              className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${
+              className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${
                 type === 'danger'
                   ? 'bg-red-100 dark:bg-red-900/20'
                   : 'bg-yellow-100 dark:bg-yellow-900/20'
@@ -672,7 +672,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </div>
 
           <div className="flex justify-end gap-3">
-            <button onClick={onClose} className="btn-secondary !px-6 !py-2">
+            <button onClick={onClose} className="btn-secondary px-6! py-2!">
               {t('settings.oauth.cancel')}
             </button>
             <button

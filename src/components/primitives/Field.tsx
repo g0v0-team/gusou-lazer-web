@@ -6,9 +6,9 @@ import { cn } from '../../utils/cn';
 const fieldBase =
   'w-full rounded-md border border-line bg-surface-2 px-3 text-sm text-fg transition-colors ' +
   'placeholder:text-fg-subtle hover:border-line-strong ' +
-  'focus:border-accent focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] ' +
+  'focus:border-accent focus:outline-hidden focus:ring-2 focus:ring-(--accent-ring) ' +
   'disabled:cursor-not-allowed disabled:opacity-60 ' +
-  'aria-[invalid=true]:border-danger aria-[invalid=true]:ring-[var(--danger-soft)]';
+  'aria-invalid:border-danger aria-invalid:ring-(--danger-soft)';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...rest }, ref) {

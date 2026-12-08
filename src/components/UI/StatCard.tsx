@@ -30,11 +30,11 @@ const StatCard: React.FC<StatCardProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex-1">
           <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">{title}</h3>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white break-words">{value}</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white wrap-break-word">{value}</p>
           {subtitle && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{subtitle}</p>}
         </div>
         <div
-          className="p-3 rounded-lg ml-4 flex-shrink-0"
+          className="p-3 rounded-lg ml-4 shrink-0"
           style={{ backgroundColor: `${color}20` }}
         >
           {icon || <div className="w-6 h-6 rounded" style={{ backgroundColor: color }} />}

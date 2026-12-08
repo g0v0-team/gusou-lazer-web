@@ -65,7 +65,7 @@ const BeatmapUrlLoader: React.FC<BeatmapUrlLoaderProps> = ({ onLoad, className =
     <div
       className={`bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden ${className}`}
     >
-      <div className="px-6 py-4 bg-gradient-to-r from-osu-pink/10 to-transparent border-b border-slate-200 dark:border-slate-700">
+      <div className="px-6 py-4 bg-linear-to-r from-osu-pink/10 to-transparent border-b border-slate-200 dark:border-slate-700">
         <h3 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
           <ExternalLink size={20} className="text-accent" />
           {t('beatmap.loadFromUrl')}

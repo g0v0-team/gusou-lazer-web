@@ -59,7 +59,7 @@ export default function ConfirmDialog({
             aria-hidden
             className={cn(
               'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
-              isDanger ? 'bg-[var(--danger-soft)] text-danger' : 'bg-accent-soft text-accent'
+              isDanger ? 'bg-(--danger-soft) text-danger' : 'bg-accent-soft text-accent'
             )}
           >
             <Icon className="h-5 w-5" />

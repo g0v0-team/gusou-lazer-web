@@ -40,7 +40,7 @@ const RemoveDeviceModal: React.FC<RemoveDeviceModalProps> = ({
       confirmLabel={confirmText}
       cancelLabel={t('common.cancel')}
     >
-      <p className="rounded-md border border-line bg-[var(--danger-soft)] p-3 text-sm leading-relaxed text-danger">
+      <p className="rounded-md border border-line bg-(--danger-soft) p-3 text-sm leading-relaxed text-danger">
         {warningText}
       </p>
     </ConfirmDialog>

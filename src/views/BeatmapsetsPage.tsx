@@ -663,7 +663,7 @@ const BeatmapsetsPage = () => {
                   value={inputValue}
                   onChange={(event) => setInputValue(event.target.value)}
                   placeholder={t('beatmapsets.search.prompt')}
-                  className="min-w-0 flex-1 bg-card px-4 py-2.5 text-base text-text-primary outline-none placeholder:text-text-muted sm:text-lg"
+                  className="min-w-0 flex-1 bg-card px-4 py-2.5 text-base text-text-primary outline-hidden placeholder:text-text-muted sm:text-lg"
                 />
                 <button
                   type="submit"
@@ -866,9 +866,9 @@ const BeatmapsetsPage = () => {
                   {searchState.sortField === option.value && (
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-accent shadow-sm">
                       {searchState.sortDirection === 'desc' ? (
-                        <ArrowDown className="h-4 w-4 stroke-[3]" />
+                        <ArrowDown className="h-4 w-4 stroke-3" />
                       ) : (
-                        <ArrowUp className="h-4 w-4 stroke-[3]" />
+                        <ArrowUp className="h-4 w-4 stroke-3" />
                       )}
                     </span>
                   )}
@@ -896,7 +896,7 @@ const BeatmapsetsPage = () => {
               {error}
             </div>
           ) : beatmapsets.length === 0 ? (
-            <div className="rounded-2xl border border-border-color bg-card/80 p-10 text-center shadow-xl backdrop-blur">
+            <div className="rounded-2xl border border-border-color bg-card/80 p-10 text-center shadow-xl backdrop-blur-sm">
               <p className="text-xl font-bold">{t('beatmapsets.search.notFound')}</p>
               <p className="mt-2 text-text-secondary">{t('beatmapsets.search.notFoundQuote')}</p>
             </div>
@@ -1155,7 +1155,7 @@ const DifficultyDetailsPopover = ({
                     </span>
                     <StarRatingBadge
                       stars={beatmap.difficulty_rating}
-                      className="min-w-[4.75rem] flex-none"
+                      className="min-w-19 flex-none"
                     />
                     <span className="truncate">{beatmap.version}</span>
                   </Link>
@@ -1265,13 +1265,13 @@ const BeatmapsetCard = ({
       data-index={dataIndex}
       onClick={openBeatmapset}
       onKeyDown={handleCardKeyDown}
-      className="group relative z-0 block w-full min-w-0 cursor-pointer rounded-2xl border border-border-color bg-card pr-10 transition hover:z-30 hover:border-osu-pink/50 hover:bg-card-hover focus:outline-none focus:ring-2 focus:ring-osu-pink/70 sm:min-h-28 sm:pr-12"
+      className="group relative z-0 block w-full min-w-0 cursor-pointer rounded-2xl border border-border-color bg-card pr-10 transition hover:z-30 hover:border-osu-pink/50 hover:bg-card-hover focus:outline-hidden focus:ring-2 focus:ring-osu-pink/70 sm:min-h-28 sm:pr-12"
     >
       <div className="absolute inset-0 overflow-hidden rounded-2xl">
         <LazyImage
           src={cover}
           alt=""
-          className="pointer-events-none !absolute inset-0"
+          className="pointer-events-none absolute! inset-0"
           imageClassName="h-full w-full opacity-35 group-hover:opacity-45 dark:opacity-45 dark:group-hover:opacity-55"
         />
         <div
@@ -1288,14 +1288,14 @@ const BeatmapsetCard = ({
           <LazyImage
             src={cover}
             alt=""
-            className="!absolute inset-0"
+            className="absolute! inset-0"
             imageClassName="absolute inset-0 group-hover/media:scale-105"
           />
           {beatmapset.preview_url && (
             <AudioPlayButton
               audioUrl={beatmapset.preview_url}
               size="fill"
-              className="absolute inset-0 z-10 !h-full !w-full !rounded-l-2xl !rounded-r-none !bg-black/25 !shadow-none opacity-100 hover:!bg-black/40 focus-visible:opacity-100 sm:opacity-0 sm:group-hover/media:opacity-100"
+              className="absolute inset-0 z-10 h-full! w-full! rounded-l-2xl! rounded-r-none! bg-black/25! shadow-none! opacity-100 hover:bg-black/40! focus-visible:opacity-100 sm:opacity-0 sm:group-hover/media:opacity-100"
             />
           )}
         </div>
@@ -1344,7 +1344,7 @@ const BeatmapsetCard = ({
         </div>
       </div>
 
-      <div className="absolute bottom-0 right-0 top-0 z-20 flex w-10 flex-col items-center justify-center gap-2 rounded-r-2xl border-l border-border-color bg-navbar/90 opacity-100 backdrop-blur-sm transition sm:w-12 sm:translate-x-2 sm:gap-3 sm:opacity-0 sm:group-hover:translate-x-0 sm:group-hover:opacity-100">
+      <div className="absolute bottom-0 right-0 top-0 z-20 flex w-10 flex-col items-center justify-center gap-2 rounded-r-2xl border-l border-border-color bg-navbar/90 opacity-100 backdrop-blur-xs transition sm:w-12 sm:translate-x-2 sm:gap-3 sm:opacity-0 sm:group-hover:translate-x-0 sm:group-hover:opacity-100">
         <button
           type="button"
           onClick={handleFavourite}

@@ -102,13 +102,13 @@ const BBCodeHelpPanel: React.FC = () => {
           {group.items.map((item) => (
             <div
               key={item.id}
-              className="rounded-lg px-2.5 py-2 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+              className="rounded-lg px-2.5 py-2 transition-colors hover:bg-black/3 dark:hover:bg-white/4"
             >
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-md font-medium text-text-primary">
                   {t(`profile.bbcodeEditor.helpPanel.items.${item.id}.name`)}
                 </span>
-                <code className="max-w-[58%] flex-shrink-0 truncate rounded-md bg-black/[0.05] px-1.5 py-0.5 font-mono text-[10.5px] leading-normal text-text-secondary dark:bg-white/[0.07]">
+                <code className="max-w-[58%] shrink-0 truncate rounded-md bg-black/5 px-1.5 py-0.5 font-mono text-[10.5px] leading-normal text-text-secondary dark:bg-white/[0.07]">
                   {item.snippet}
                 </code>
               </div>
@@ -127,7 +127,7 @@ const BBCodeHelpPanel: React.FC = () => {
         <ul className="mt-1.5 space-y-1">
           {TIP_KEYS.map((key) => (
             <li key={key} className="flex gap-1.5 text-sm leading-relaxed text-text-secondary">
-              <span className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-osu-pink/60" />
+              <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-osu-pink/60" />
               <span>{t(`profile.bbcodeEditor.helpPanel.tips.${key}`)}</span>
             </li>
           ))}

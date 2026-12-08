@@ -110,7 +110,7 @@ const PrivateMessageModal: React.FC<PrivateMessageModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-black bg-opacity-50"
+          className="absolute inset-0 bg-black/50"
           onClick={onClose}
         />
 
@@ -163,7 +163,7 @@ const PrivateMessageModal: React.FC<PrivateMessageModalProps> = ({
                       setTargetUserId(null);
                     }
                   }}
-                  className="w-full px-4 py-3 pl-10 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-osu-pink focus:border-transparent"
+                  className="w-full px-4 py-3 pl-10 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-osu-pink focus:border-transparent"
                 />
                 <FiSearch
                   className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
@@ -211,7 +211,7 @@ const PrivateMessageModal: React.FC<PrivateMessageModalProps> = ({
                 placeholder={t('messages.privateMessage.messagePlaceholder')}
                 rows={4}
                 maxLength={1000}
-                className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg resize-none text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-osu-pink focus:border-transparent"
+                className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg resize-none text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-osu-pink focus:border-transparent"
               />
               <div className="flex justify-between mt-1">
                 <div className="text-xs text-gray-500 dark:text-gray-400">

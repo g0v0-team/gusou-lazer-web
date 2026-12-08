@@ -302,7 +302,7 @@ const OAuthAuthorizePage: React.FC = () => {
               type="button"
               onClick={handleAuthorize}
               disabled={isAuthorizing}
-              className="flex-1 flex justify-center items-center py-2 px-4 rounded-md shadow-sm text-sm font-medium text-white bg-osu-pink hover:bg-osu-pink/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-osu-pink disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              className="flex-1 flex justify-center items-center py-2 px-4 rounded-md shadow-sm text-sm font-medium text-white bg-osu-pink hover:bg-osu-pink/90 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-osu-pink disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {isAuthorizing ? <LoadingSpinner size="sm" /> : t('oauth.authorize.approve')}
             </button>
@@ -310,7 +310,7 @@ const OAuthAuthorizePage: React.FC = () => {
               type="button"
               onClick={handleDeny}
               disabled={isAuthorizing}
-              className="flex-1 py-2 px-4 rounded-md shadow-sm text-sm font-medium text-text-secondary bg-card border border-default hover:bg-card-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-osu-pink disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              className="flex-1 py-2 px-4 rounded-md shadow-sm text-sm font-medium text-text-secondary bg-card border border-default hover:bg-card-hover focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-osu-pink disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {t('oauth.authorize.deny')}
             </button>

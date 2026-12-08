@@ -24,7 +24,7 @@ const TeamsPage: React.FC = () => {
       <Card>
         {myTeam ? (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <span className="flex h-8 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-surface-2 ring-1 ring-black/[0.08] dark:ring-white/[0.12]">
+            <span className="flex h-8 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-surface-2 ring-1 ring-black/8 dark:ring-white/12">
               <Flag
                 src={myTeam.flag_url}
                 alt={myTeam.short_name || myTeam.name}
@@ -33,7 +33,7 @@ const TeamsPage: React.FC = () => {
             </span>
 
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-medium uppercase tracking-[0.1em] text-fg-subtle">
+              <div className="text-xs font-medium uppercase tracking-widest text-fg-subtle">
                 {t('teams.myTeam')}
               </div>
               <div className="mt-1 truncate text-lg font-semibold text-fg">{myTeam.name}</div>

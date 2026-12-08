@@ -140,7 +140,7 @@ export default function Modal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             onClick={() => !locked && onClose()}
-            className="absolute inset-0 bg-[var(--overlay)] backdrop-blur-sm"
+            className="absolute inset-0 bg-(--overlay) backdrop-blur-xs"
           />
 
           <motion.div
@@ -157,7 +157,7 @@ export default function Modal({
             transition={{ duration: 0.15 }}
             onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => event.stopPropagation()}
             className={cn(
-              'relative max-h-[90vh] w-full overflow-y-auto rounded-lg border border-line bg-card shadow-md focus:outline-none',
+              'relative max-h-[90vh] w-full overflow-y-auto rounded-lg border border-line bg-card shadow-md focus:outline-hidden',
               SIZES[size],
               className
             )}

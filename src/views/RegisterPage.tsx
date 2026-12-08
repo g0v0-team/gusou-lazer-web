@@ -155,7 +155,7 @@ const RegisterPage: React.FC = () => {
                   name="username"
                   type="text"
                   required
-                  className={`w-full px-3 py-2 pl-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent ${
+                  className={`w-full px-3 py-2 pl-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-2 focus:ring-accent focus:border-transparent ${
                     errors.username ? 'border-red-500' : 'border-line'
                   }`}
                   placeholder={t('auth.register.usernamePlaceholder')}
@@ -185,7 +185,7 @@ const RegisterPage: React.FC = () => {
                   name="email"
                   type="email"
                   required
-                  className={`w-full px-3 py-2 pl-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent ${
+                  className={`w-full px-3 py-2 pl-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-2 focus:ring-accent focus:border-transparent ${
                     errors.email ? 'border-red-500' : 'border-line'
                   }`}
                   placeholder={t('auth.register.emailPlaceholder')}
@@ -215,7 +215,7 @@ const RegisterPage: React.FC = () => {
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   required
-                  className={`w-full px-3 py-2 pl-10 pr-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent ${
+                  className={`w-full px-3 py-2 pl-10 pr-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-2 focus:ring-accent focus:border-transparent ${
                     errors.password ? 'border-red-500' : 'border-line'
                   }`}
                   placeholder={t('auth.register.passwordPlaceholder')}
@@ -256,7 +256,7 @@ const RegisterPage: React.FC = () => {
                   name="confirmPassword"
                   type={showConfirmPassword ? 'text' : 'password'}
                   required
-                  className={`w-full px-3 py-2 pl-10 pr-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent ${
+                  className={`w-full px-3 py-2 pl-10 pr-10 border rounded-md shadow-sm bg-white dark:bg-gray-700 text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-2 focus:ring-accent focus:border-transparent ${
                     errors.confirmPassword
                       ? 'border-red-500'
                       : 'border-line'
@@ -289,7 +289,7 @@ const RegisterPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading || !turnstileToken}
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-accent-fg bg-accent-solid hover:bg-accent-solid-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-accent-fg bg-accent-solid hover:bg-accent-solid-hover focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
               >
                 {isLoading ? <LoadingSpinner size="sm" /> : t('auth.register.submit')}
               </button>

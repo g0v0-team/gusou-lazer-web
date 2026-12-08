@@ -29,7 +29,7 @@ const TeamDetailUserCard: React.FC<Props> = ({ ranking, selectedMode, rankingTyp
       <div className="relative overflow-hidden transition-colors duration-200 sm:bg-white sm:dark:bg-gray-800 sm:hover:bg-gray-50 sm:dark:hover:bg-gray-800/50">
         <div className="relative flex items-center gap-3 sm:gap-4 px-4 py-3">
           {/* 用户头像 */}
-          <Link to={`/users/${ranking.user.id}?mode=${selectedMode}`} className="flex-shrink-0">
+          <Link to={`/users/${ranking.user.id}?mode=${selectedMode}`} className="shrink-0">
             <LazyAvatar
               src={ranking.user.avatar_url}
               alt={ranking.user.username}
@@ -62,7 +62,7 @@ const TeamDetailUserCard: React.FC<Props> = ({ ranking, selectedMode, rankingTyp
           </div>
 
           {/* 分数显示 */}
-          <div className="text-right flex-shrink-0">
+          <div className="text-right shrink-0">
             <div
               className="text-base sm:text-lg font-bold"
               style={{ color: GAME_MODE_COLORS[selectedMode] }}
@@ -84,11 +84,11 @@ const TeamDetailUserCard: React.FC<Props> = ({ ranking, selectedMode, rankingTyp
       className="overflow-hidden transition-colors duration-200 sm:hover:bg-gray-50 sm:dark:hover:bg-gray-800/50"
     >
       {/* 背景遮罩层 */}
-      <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/85 to-white/80 dark:from-gray-900/90 dark:via-gray-900/85 dark:to-gray-900/80 sm:hover:from-white/85 sm:hover:via-white/80 sm:hover:to-white/75 sm:dark:hover:from-gray-900/85 sm:dark:hover:via-gray-900/80 sm:dark:hover:to-gray-900/75 transition-all duration-300" />
+      <div className="absolute inset-0 bg-linear-to-r from-white/90 via-white/85 to-white/80 dark:from-gray-900/90 dark:via-gray-900/85 dark:to-gray-900/80 sm:hover:from-white/85 sm:hover:via-white/80 sm:hover:to-white/75 sm:dark:hover:from-gray-900/85 sm:dark:hover:via-gray-900/80 sm:dark:hover:to-gray-900/75 transition-all duration-300" />
 
       <div className="relative flex items-center gap-3 sm:gap-4 px-4 py-3">
         {/* 用户头像 */}
-        <Link to={`/users/${ranking.user.id}?mode=${selectedMode}`} className="flex-shrink-0">
+        <Link to={`/users/${ranking.user.id}?mode=${selectedMode}`} className="shrink-0">
           <LazyAvatar
             src={ranking.user.avatar_url}
             alt={ranking.user.username}
@@ -121,7 +121,7 @@ const TeamDetailUserCard: React.FC<Props> = ({ ranking, selectedMode, rankingTyp
         </div>
 
         {/* 分数显示 */}
-        <div className="text-right flex-shrink-0">
+        <div className="text-right shrink-0">
           <div
             className="text-base sm:text-lg font-bold"
             style={{ color: GAME_MODE_COLORS[selectedMode] }}

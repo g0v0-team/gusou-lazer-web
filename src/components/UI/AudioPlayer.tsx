@@ -285,7 +285,7 @@ export const AudioPlayButton: React.FC<AudioPlayButtonProps> = ({
         relative flex items-center justify-center rounded-full
         bg-osu-pink hover:bg-osu-pink/80 text-white shadow-lg
         transition-colors duration-200
-        ${sizeClasses[size]} ${isCurrentlyPlaying ? '!opacity-100' : ''} ${className}
+        ${sizeClasses[size]} ${isCurrentlyPlaying ? 'opacity-100!' : ''} ${className}
       `}
       aria-label={t(isCurrentlyPlaying ? 'beatmap.pausePreview' : 'beatmap.playPreview')}
       title={t(isCurrentlyPlaying ? 'beatmap.pausePreview' : 'beatmap.playPreview')}
@@ -500,7 +500,7 @@ export const AudioPlayerControls: React.FC<AudioPlayerControlsProps> = ({
       w-1/3 min-w-[280px] max-w-[400px]
       sm:min-w-[320px] md:w-1/3 lg:w-1/4
       bg-card border border-gray-200 dark:border-gray-700
-      rounded-xl shadow-lg backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95
+      rounded-xl shadow-lg backdrop-blur-xs bg-card/95
       px-3 py-2 flex items-center gap-2 sm:gap-3
       max-sm:bottom-2 max-sm:right-2 max-sm:left-2 max-sm:w-auto
       ${className}
@@ -509,7 +509,7 @@ export const AudioPlayerControls: React.FC<AudioPlayerControlsProps> = ({
       {/* 播放/暂停按钮 */}
       <motion.button
         onClick={isPlaying ? pause : () => currentUrl && play(currentUrl)}
-        className="flex items-center justify-center w-8 h-8 rounded-full bg-osu-pink hover:bg-osu-pink/80 text-white transition-colors shadow-lg flex-shrink-0"
+        className="flex items-center justify-center w-8 h-8 rounded-full bg-osu-pink hover:bg-osu-pink/80 text-white transition-colors shadow-lg shrink-0"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         transition={{ type: 'spring', stiffness: 400, damping: 17 }}
@@ -552,7 +552,7 @@ export const AudioPlayerControls: React.FC<AudioPlayerControlsProps> = ({
           >
             {/* 进度条光泽效果 */}
             <motion.div
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent rounded-full"
+              className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent rounded-full"
               animate={{ x: ['-100%', '100%'] }}
               transition={{
                 duration: 2,
@@ -573,7 +573,7 @@ export const AudioPlayerControls: React.FC<AudioPlayerControlsProps> = ({
       </div>
 
       {/* 音量控制 */}
-      <div className="flex items-center gap-1 flex-shrink-0 hidden sm:flex">
+      <div className="flex items-center gap-1 shrink-0 hidden sm:flex">
         <motion.button
           onClick={toggleMute}
           className="p-1 text-gray-600 dark:text-gray-400 hover:text-accent transition-colors rounded"

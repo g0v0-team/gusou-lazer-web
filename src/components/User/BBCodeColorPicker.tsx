@@ -257,7 +257,7 @@ const BBCodeColorPicker: React.FC<BBCodeColorPickerProps> = ({
               onPointerCancel={() => {
                 draggingRef.current = false;
               }}
-              className="relative flex-shrink-0 cursor-crosshair touch-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-osu-pink/40"
+              className="relative shrink-0 cursor-crosshair touch-none rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-osu-pink/40"
               style={{ width: WHEEL_SIZE, height: WHEEL_SIZE }}
             >
               <div
@@ -286,7 +286,7 @@ const BBCodeColorPicker: React.FC<BBCodeColorPickerProps> = ({
                 {(['r', 'g', 'b'] as const).map((channel) => (
                   <label
                     key={channel}
-                    className="flex h-8 items-center gap-1 rounded-lg border border-default bg-black/[0.02] px-1.5 transition-colors focus-within:border-osu-pink/50 dark:bg-white/[0.03]"
+                    className="flex h-8 items-center gap-1 rounded-lg border border-default bg-black/2 px-1.5 transition-colors focus-within:border-osu-pink/50 dark:bg-white/3"
                   >
                     <span className="text-xs uppercase text-text-muted">{channel}</span>
                     <input
@@ -296,13 +296,13 @@ const BBCodeColorPicker: React.FC<BBCodeColorPickerProps> = ({
                       value={rgb[channel]}
                       onChange={(event) => handleChannelChange(channel, event.target.value)}
                       aria-label={t(`profile.bbcodeEditor.colorPicker.${channel}`)}
-                      className="w-full min-w-0 bg-transparent font-mono text-sm text-text-primary outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      className="w-full min-w-0 bg-transparent font-mono text-sm text-text-primary outline-hidden [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
                   </label>
                 ))}
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="flex h-8 min-w-0 flex-1 items-center rounded-lg border border-default bg-black/[0.02] px-2 transition-colors focus-within:border-osu-pink/50 dark:bg-white/[0.03]">
+                <div className="flex h-8 min-w-0 flex-1 items-center rounded-lg border border-default bg-black/2 px-2 transition-colors focus-within:border-osu-pink/50 dark:bg-white/3">
                   <span className="text-xs text-text-muted">#</span>
                   <input
                     value={hexInput.replace('#', '')}
@@ -311,7 +311,7 @@ const BBCodeColorPicker: React.FC<BBCodeColorPickerProps> = ({
                     maxLength={6}
                     spellCheck={false}
                     aria-label={t('profile.bbcodeEditor.colorPicker.hex')}
-                    className="w-full bg-transparent px-1 font-mono text-sm uppercase tracking-wide text-text-primary outline-none"
+                    className="w-full bg-transparent px-1 font-mono text-sm uppercase tracking-wide text-text-primary outline-hidden"
                   />
                 </div>
                 <button
@@ -322,7 +322,7 @@ const BBCodeColorPicker: React.FC<BBCodeColorPickerProps> = ({
                   }}
                   title={t('profile.bbcodeEditor.colorPicker.apply')}
                   aria-label={t('profile.bbcodeEditor.colorPicker.apply')}
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-osu-pink text-white transition-opacity hover:opacity-90"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-osu-pink text-white transition-opacity hover:opacity-90"
                 >
                   <FaCheck className="h-3 w-3" />
                 </button>

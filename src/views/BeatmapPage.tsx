@@ -584,15 +584,15 @@ const BeatmapPage: React.FC = () => {
       <div className="w-full min-w-0 px-4 pb-6 pt-0 lg:px-6">
         <div className="mx-auto w-full min-w-0 max-w-7xl">
           <div
-            className="relative min-h-[29rem] overflow-hidden rounded-lg shadow-lg"
+            className="relative min-h-116 overflow-hidden rounded-lg shadow-lg"
             style={{
               backgroundImage: `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.82)), url(${beatmapset.covers.cover})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
           >
-            <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/80" />
-            <div className="relative flex min-h-[29rem] min-w-0 flex-col justify-between gap-6 px-5 py-6 text-white sm:px-6 lg:px-8">
+            <div className="absolute inset-0 bg-linear-to-b from-black/10 via-black/30 to-black/80" />
+            <div className="relative flex min-h-116 min-w-0 flex-col justify-between gap-6 px-5 py-6 text-white sm:px-6 lg:px-8">
               <div className="flex items-start justify-between gap-4">
                 {/* 状态徽章 */}
                 <div className="flex items-center gap-2 flex-wrap">
@@ -617,7 +617,7 @@ const BeatmapPage: React.FC = () => {
 
                 {/* 音频预览按钮 */}
                 {beatmapset.preview_url && (
-                  <div className="flex-shrink-0">
+                  <div className="shrink-0">
                     <AudioPlayButton
                       audioUrl={beatmapset.preview_url}
                       size="lg"
@@ -637,16 +637,16 @@ const BeatmapPage: React.FC = () => {
               >
                 {/* 标题 / 艺术家 / 谱师 */}
                 <div className="min-w-0">
-                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-2 break-words drop-shadow-lg">
+                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-2 wrap-break-word drop-shadow-lg">
                     {beatmapset.title_unicode || beatmapset.title}
                   </h1>
-                  <p className="text-lg sm:text-xl opacity-95 mb-2 break-words drop-shadow">
+                  <p className="text-lg sm:text-xl opacity-95 mb-2 wrap-break-word drop-shadow-sm">
                     by{' '}
                     <span className="font-semibold">
                       {beatmapset.artist_unicode || beatmapset.artist}
                     </span>
                   </p>
-                  <p className="text-base sm:text-lg opacity-85 drop-shadow">
+                  <p className="text-base sm:text-lg opacity-85 drop-shadow-sm">
                     {t('beatmapsets.card.mappedBy', { creator: '' })}
                     <span className="font-medium hover:text-accent transition-colors cursor-pointer">
                       {beatmapset.creator}
@@ -661,7 +661,7 @@ const BeatmapPage: React.FC = () => {
                       <div className="text-xs font-bold uppercase tracking-wide text-white/65">
                         {t('beatmap.submitted')}
                       </div>
-                      <div className="mt-1 min-w-0 break-words text-sm font-semibold text-white sm:text-base">
+                      <div className="mt-1 min-w-0 wrap-break-word text-sm font-semibold text-white sm:text-base">
                         {submittedDate}
                       </div>
                     </div>
@@ -669,7 +669,7 @@ const BeatmapPage: React.FC = () => {
                       <div className="text-xs font-bold uppercase tracking-wide text-white/65">
                         {featuredDate.label}
                       </div>
-                      <div className="mt-1 min-w-0 break-words text-sm font-semibold text-white sm:text-base">
+                      <div className="mt-1 min-w-0 wrap-break-word text-sm font-semibold text-white sm:text-base">
                         {featuredDate.value}
                       </div>
                     </div>
@@ -818,7 +818,7 @@ const BeatmapPage: React.FC = () => {
 
             {/* 当前难度详细信息 */}
             <div className="bg-card rounded-lg shadow-sm border border-border-color overflow-hidden">
-              <div className="px-6 py-4 border-b border-border-color bg-gradient-to-r from-osu-pink/10 to-transparent">
+              <div className="px-6 py-4 border-b border-border-color bg-linear-to-r from-osu-pink/10 to-transparent">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-bold text-text-primary">{selectedBeatmap.version}</h2>
                   <StarRatingBadge stars={selectedBeatmap.difficulty_rating} size="sm" />
@@ -897,7 +897,7 @@ const BeatmapPage: React.FC = () => {
           <div className="min-w-0 space-y-6">
             {/* 基本信息 */}
             <div className="bg-card rounded-lg shadow-sm border border-border-color overflow-hidden">
-              <div className="px-6 py-4 bg-gradient-to-r from-osu-pink to-osu-pink/80">
+              <div className="px-6 py-4 bg-linear-to-r from-osu-pink to-osu-pink/80">
                 <h3 className="text-lg font-bold text-white">{t('beatmap.information')}</h3>
               </div>
               <div className="p-6 space-y-3 text-sm">
@@ -915,7 +915,7 @@ const BeatmapPage: React.FC = () => {
                     {i > 0 && <div className="h-px bg-border-color mb-3" />}
                     <div className="flex min-w-0 items-start justify-between gap-4">
                       <span className="shrink-0 font-medium text-text-secondary">{item.label}</span>
-                      <span className="min-w-0 break-words text-right font-semibold text-text-primary">
+                      <span className="min-w-0 wrap-break-word text-right font-semibold text-text-primary">
                         {item.value}
                       </span>
                     </div>
@@ -954,7 +954,7 @@ const BeatmapPage: React.FC = () => {
                     className={`p-4 space-y-4 transition-[max-height] duration-300 ${
                       shouldShowTagToggle && !tagsExpanded
                         ? 'max-h-40 overflow-hidden'
-                        : 'max-h-[28rem] overflow-y-auto'
+                        : 'max-h-112 overflow-y-auto'
                     }`}
                   >
                     {tagList.length > 0 && (
@@ -995,7 +995,7 @@ const BeatmapPage: React.FC = () => {
                   </div>
 
                   {shouldShowTagToggle && !tagsExpanded && (
-                    <div className="pointer-events-none absolute inset-x-0 bottom-12 h-12 bg-gradient-to-t from-card to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-12 h-12 bg-linear-to-t from-card to-transparent" />
                   )}
 
                   {shouldShowTagToggle && (
@@ -1208,9 +1208,9 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
         />
       )}
       <div
-        className={`absolute inset-0 bg-gradient-to-br ${glowClass} via-slate-900/65 to-slate-950/75`}
+        className={`absolute inset-0 bg-linear-to-br ${glowClass} via-slate-900/65 to-slate-950/75`}
       />
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/35 to-transparent" />
 
       <div className="relative space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -1224,7 +1224,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
 
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Link to={`/users/${score.user.id}`} className="flex-shrink-0">
+            <Link to={`/users/${score.user.id}`} className="shrink-0">
               <LazyAvatar
                 src={score.user.avatar_url}
                 alt={score.user.username}
@@ -1238,7 +1238,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
                 <img
                   src={getRankIcon(score.rank)}
                   alt={score.rank}
-                  className="h-8 w-8 flex-shrink-0 drop-shadow-lg"
+                  className="h-8 w-8 shrink-0 drop-shadow-lg"
                   loading="lazy"
                 />
                 <Link
@@ -1293,7 +1293,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
               <div className="truncate text-2xs font-black uppercase tracking-wide text-white/45">
                 {t('beatmap.scoreboard.headers.score')}
               </div>
-              <div className="mt-1 min-w-0 break-words text-sm font-black leading-tight tabular-nums text-white sm:text-base xl:text-sm 2xl:text-base">
+              <div className="mt-1 min-w-0 wrap-break-word text-sm font-black leading-tight tabular-nums text-white sm:text-base xl:text-sm 2xl:text-base">
                 {score.total_score.toLocaleString()}
               </div>
             </div>
@@ -1301,7 +1301,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
               <div className="truncate text-2xs font-black uppercase tracking-wide text-white/45">
                 {t('beatmap.scoreboard.headers.accuracy')}
               </div>
-              <div className="mt-1 min-w-0 break-words text-sm font-black leading-tight tabular-nums text-white sm:text-base xl:text-sm 2xl:text-base">
+              <div className="mt-1 min-w-0 wrap-break-word text-sm font-black leading-tight tabular-nums text-white sm:text-base xl:text-sm 2xl:text-base">
                 {getScoreAccuracyText(score)}
               </div>
             </div>
@@ -1310,7 +1310,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
                 {t('beatmap.scoreboard.headers.combo')}
               </div>
               <div
-                className={`mt-1 min-w-0 break-words text-sm font-black leading-tight tabular-nums sm:text-base xl:text-sm 2xl:text-base ${
+                className={`mt-1 min-w-0 wrap-break-word text-sm font-black leading-tight tabular-nums sm:text-base xl:text-sm 2xl:text-base ${
                   isFullCombo ? 'text-accent' : 'text-white'
                 }`}
               >
@@ -1323,7 +1323,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
                 {t('beatmap.scoreboard.headers.pp')}
               </div>
               <div
-                className={`mt-1 min-w-0 break-words text-sm font-black leading-tight tabular-nums sm:text-base xl:text-sm 2xl:text-base ${accentClass}`}
+                className={`mt-1 min-w-0 wrap-break-word text-sm font-black leading-tight tabular-nums sm:text-base xl:text-sm 2xl:text-base ${accentClass}`}
               >
                 {getScorePpText(score)}
               </div>
@@ -1414,7 +1414,7 @@ const ScoreRow: React.FC<ScoreRowProps> = ({
         highlighted
           ? 'bg-osu-pink/5'
           : isTopThree
-            ? 'bg-gradient-to-r from-yellow-500/5 to-transparent dark:from-yellow-500/10'
+            ? 'bg-linear-to-r from-yellow-500/5 to-transparent dark:from-yellow-500/10'
             : ''
       }`}
     >
@@ -1426,7 +1426,7 @@ const ScoreRow: React.FC<ScoreRowProps> = ({
       </td>
       <td className="min-w-0 px-2 py-2 align-middle">
         <div className="flex items-center gap-2 min-w-0">
-          <Link to={`/users/${score.user.id}`} className="hidden flex-shrink-0 sm:block">
+          <Link to={`/users/${score.user.id}`} className="hidden shrink-0 sm:block">
             <LazyAvatar src={score.user.avatar_url} alt={score.user.username} size="md" />
           </Link>
           <div className="min-w-0 flex-1">

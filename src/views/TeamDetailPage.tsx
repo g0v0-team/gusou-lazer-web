@@ -145,7 +145,7 @@ const TeamDetailPage: React.FC = () => {
         {/* 战队头部信息 */}
         <div className="-mx-4 sm:mx-0 sm:bg-card sm:rounded-xl sm:shadow-sm sm:border sm:border-card mb-8">
           {/* 封面图片 */}
-          <div className="relative h-32 sm:h-48 bg-gradient-to-r from-blue-500 to-purple-600 sm:rounded-t-xl overflow-hidden">
+          <div className="relative h-32 sm:h-48 bg-linear-to-r from-blue-500 to-purple-600 sm:rounded-t-xl overflow-hidden">
             <img
               src={team.cover_url}
               alt={`${team.name} cover`}
@@ -154,14 +154,14 @@ const TeamDetailPage: React.FC = () => {
                 e.currentTarget.style.display = 'none';
               }}
             />
-            <div className="absolute inset-0 bg-black bg-opacity-30" />
+            <div className="absolute inset-0 bg-black/30" />
           </div>
 
           {/* 战队信息 */}
           <div className="relative px-4 sm:px-6 py-6 sm:bg-card sm:rounded-b-xl">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {/* 战队旗帜 - 2:1 比例 (240:120) */}
-              <div className="w-32 h-16 sm:w-40 sm:h-20 rounded-xl overflow-hidden border-4 border-white dark:border-gray-800 bg-gray-100 dark:bg-gray-700 flex-shrink-0 -mt-12 sm:-mt-16">
+              <div className="w-32 h-16 sm:w-40 sm:h-20 rounded-xl overflow-hidden border-4 border-white dark:border-gray-800 bg-gray-100 dark:bg-gray-700 shrink-0 -mt-12 sm:-mt-16">
                 <img
                   src={team.flag_url}
                   alt={`${team.name} flag`}

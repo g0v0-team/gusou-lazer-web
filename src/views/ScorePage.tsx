@@ -427,9 +427,9 @@ const ScorePage = () => {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-8">
       <article className="overflow-hidden rounded-lg border border-default bg-card shadow-xl shadow-black/10">
-        <LazyBackgroundImage src={coverUrl} className="min-h-[11.75rem] bg-card">
-          <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/55 dark:from-black/95 dark:via-black/75 dark:to-black/40" />
-          <div className="relative flex min-h-[11.75rem] items-center gap-4 px-5 py-6 sm:gap-6 sm:px-7">
+        <LazyBackgroundImage src={coverUrl} className="min-h-47 bg-card">
+          <div className="absolute inset-0 bg-linear-to-r from-white/95 via-white/80 to-white/55 dark:from-black/95 dark:via-black/75 dark:to-black/40" />
+          <div className="relative flex min-h-47 items-center gap-4 px-5 py-6 sm:gap-6 sm:px-7">
             <div className="w-16 shrink-0 sm:w-24">
               <img
                 src={getRankIcon(score.rank)}
@@ -445,10 +445,10 @@ const ScorePage = () => {
               </span>
               <BeatmapLink
                 beatmapUrl={beatmapUrl ?? undefined}
-                className="mt-2 block w-fit max-w-full text-lg font-extrabold leading-tight text-gray-900 drop-shadow dark:text-white sm:text-2xl"
+                className="mt-2 block w-fit max-w-full text-lg font-extrabold leading-tight text-gray-900 drop-shadow-sm dark:text-white sm:text-2xl"
                 title={`${artist} - ${title}`}
               >
-                <span className="break-words">
+                <span className="wrap-break-word">
                   {artist} - {title}
                 </span>
               </BeatmapLink>
@@ -476,14 +476,14 @@ const ScorePage = () => {
               style={{ backgroundImage: `url(${userCoverUrl})` }}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-white/85 via-white/65 to-white/35 dark:from-black/80 dark:via-black/55 dark:to-black/25" />
+          <div className="absolute inset-0 bg-linear-to-r from-white/85 via-white/65 to-white/35 dark:from-black/80 dark:via-black/55 dark:to-black/25" />
           <div className="relative flex flex-wrap items-start gap-4 px-5 py-4 sm:flex-nowrap sm:items-center sm:px-7">
             <Link to={`/users/${score.user.id}`} className="shrink-0">
               <LazyAvatar
                 src={score.user.avatar_url}
                 alt={score.user.username}
                 size="lg"
-                className="!h-16 !w-16 !rounded-xl shadow-lg"
+                className="h-16! w-16! rounded-xl! shadow-lg"
               />
             </Link>
             <div className="min-w-0 flex-1">
@@ -641,7 +641,7 @@ const ScoreStat = ({
           : 'text-gray-900 dark:text-white';
 
   return (
-    <div className="min-h-[5.25rem] rounded-lg border border-default bg-gray-50/80 px-4 py-3 dark:bg-white/[0.03]">
+    <div className="min-h-21 rounded-lg border border-default bg-gray-50/80 px-4 py-3 dark:bg-white/3">
       <div className="text-xs text-gray-600 dark:text-gray-400">{label}</div>
       <div className={`mt-1 text-xl font-extrabold tabular-nums ${accentClass}`}>{value}</div>
       {subLabel && (

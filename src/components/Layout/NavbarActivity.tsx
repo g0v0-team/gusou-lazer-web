@@ -78,7 +78,7 @@ export default function NavbarActivity({
               <span
                 className={cn(
                   // 窄屏（<1280）只留图标：登录/注册与语言切换需要这段宽度
-                  'hidden min-w-[1.25rem] text-center text-sm font-semibold tabular-nums lg:inline-block',
+                  'hidden min-w-5 text-center text-sm font-semibold tabular-nums lg:inline-block',
                   unread ? 'text-accent' : 'text-fg-subtle opacity-50'
                 )}
               >
@@ -91,7 +91,7 @@ export default function NavbarActivity({
 
       {!connected && (
         <span
-          className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-warning ring-2 ring-[var(--navbar-bg)]"
+          className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-warning ring-2 ring-(--navbar-bg)"
           title={t('common.realtimeDisconnected')}
         />
       )}

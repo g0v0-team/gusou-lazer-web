@@ -131,8 +131,8 @@ const MessageInput: React.FC<MessageInputProps> = ({
             w-full resize-none overflow-hidden rounded-t-xl bg-transparent
             px-4 pt-3 pb-1 text-sm leading-6
             text-text-primary placeholder:text-text-secondary
-            focus:outline-none
-            [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]
+            focus:outline-hidden
+            [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none
             ${disabled ? 'cursor-not-allowed opacity-60' : ''}
           `}
           rows={1}
@@ -163,7 +163,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
           {message.length > 0 && (
             <span
               className={`
-                flex-shrink-0 text-[11px] leading-none tabular-nums
+                shrink-0 text-[11px] leading-none tabular-nums
                 ${isFull ? 'text-danger' : isNearLimit ? 'text-warning' : 'text-text-secondary'}
               `}
             >
@@ -180,7 +180,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
             aria-busy={isSending || undefined}
             title={t('messages.chat.send')}
             className={`
-              flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg
+              flex h-8 w-8 shrink-0 items-center justify-center rounded-lg
               transition-colors duration-150
               ${
                 canSend

@@ -97,7 +97,7 @@ const SimpleLineChart: React.FC<{
             const item = onlineData[lastIndex];
             const x = padding + (lastIndex / (onlineData.length - 1)) * (width - 2 * padding);
             const y = height - padding - ((item.value - minValue) / range) * (height - 2 * padding);
-            return <circle cx={x} cy={y} r="4" fill="#10B981" className="drop-shadow-sm" />;
+            return <circle cx={x} cy={y} r="4" fill="#10B981" className="drop-shadow-xs" />;
           })()}
 
         {/* 游玩用户数据点 - 只显示最后一个点 */}
@@ -107,7 +107,7 @@ const SimpleLineChart: React.FC<{
             const item = playingData[lastIndex];
             const x = padding + (lastIndex / (playingData.length - 1)) * (width - 2 * padding);
             const y = height - padding - ((item.value - minValue) / range) * (height - 2 * padding);
-            return <circle cx={x} cy={y} r="4" fill="#8B5CF6" className="drop-shadow-sm" />;
+            return <circle cx={x} cy={y} r="4" fill="#8B5CF6" className="drop-shadow-xs" />;
           })()}
       </svg>
     </div>
@@ -288,7 +288,7 @@ const ServerStatsCard: React.FC = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-3xl p-8 shadow-xl border border-gray-200/50 dark:border-gray-700/50"
+      className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xs rounded-3xl p-8 shadow-xl border border-gray-200/50 dark:border-gray-700/50"
     >
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-3">

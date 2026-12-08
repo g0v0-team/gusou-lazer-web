@@ -53,8 +53,8 @@ const BBCodeIssueBar: React.FC<BBCodeIssueBarProps> = ({
 
   const issueList = hasIssues && expanded && (
     <div
-      className={`max-h-28 flex-shrink-0 overflow-y-auto overscroll-contain px-3.5 py-2 [contain:paint] ${
-        errorCount > 0 ? 'bg-red-500/[0.07]' : 'bg-amber-500/[0.08]'
+      className={`max-h-28 shrink-0 overflow-y-auto overscroll-contain px-3.5 py-2 contain-[paint] ${
+        errorCount > 0 ? 'bg-red-500/[0.07]' : 'bg-amber-500/8'
       }`}
       role="status"
     >
@@ -81,7 +81,7 @@ const BBCodeIssueBar: React.FC<BBCodeIssueBarProps> = ({
   return (
     <>
       {issueList}
-      <div className="flex flex-shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-black/[0.02] px-3.5 py-1.5 dark:bg-white/[0.03]">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-black/2 px-3.5 py-1.5 dark:bg-white/3">
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
@@ -102,26 +102,26 @@ const BBCodeIssueBar: React.FC<BBCodeIssueBarProps> = ({
             </>
           ) : error ? (
             <>
-              <AlertCircle className="h-5 w-5 flex-shrink-0" />
+              <AlertCircle className="h-5 w-5 shrink-0" />
               <span className="truncate">{error}</span>
             </>
           ) : hasIssues ? (
             <>
               {expanded ? (
-                <ChevronUp className="h-4 w-4 flex-shrink-0" />
+                <ChevronUp className="h-4 w-4 shrink-0" />
               ) : (
-                <ChevronRight className="h-4 w-4 flex-shrink-0" />
+                <ChevronRight className="h-4 w-4 shrink-0" />
               )}
               {hasErrors ? (
                 <>
-                  <AlertCircle className="h-5 w-5 flex-shrink-0" />
+                  <AlertCircle className="h-5 w-5 shrink-0" />
                   <span>
                     {t('profile.bbcodeEditor.validation.errorCount', { count: errorCount })}
                   </span>
                 </>
               ) : (
                 <>
-                  <Info className="h-5 w-5 flex-shrink-0" />
+                  <Info className="h-5 w-5 shrink-0" />
                   <span>
                     {t('profile.bbcodeEditor.validation.warningCount', { count: warningCount })}
                   </span>
@@ -130,12 +130,12 @@ const BBCodeIssueBar: React.FC<BBCodeIssueBarProps> = ({
             </>
           ) : hasResult ? (
             <>
-              <Check className="h-5 w-5 flex-shrink-0 text-emerald-500" />
+              <Check className="h-5 w-5 shrink-0 text-emerald-500" />
               <span>{t('profile.bbcodeEditor.validation.syntaxCorrect')}</span>
             </>
           ) : (
             <>
-              <Info className="h-5 w-5 flex-shrink-0" />
+              <Info className="h-5 w-5 shrink-0" />
               <span>{t('profile.bbcodeEditor.validation.idle')}</span>
             </>
           )}

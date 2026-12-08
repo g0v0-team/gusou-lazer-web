@@ -23,18 +23,18 @@ const CountryRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode }) =>
     <div
       className={`relative overflow-hidden hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors duration-200 ${
         isTopThree
-          ? 'bg-gradient-to-r from-yellow-50/50 to-transparent dark:from-yellow-900/10'
+          ? 'bg-linear-to-r from-yellow-50/50 to-transparent dark:from-yellow-900/10'
           : ''
       }`}
     >
       <div className="flex items-center gap-3 sm:gap-4 px-4 py-3">
         {/* 排名徽章 */}
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
           <RankBadge rank={rank} size="sm" />
         </div>
 
         {/* 国旗 */}
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
           <Flag
             code={ranking.code.toLowerCase()}
             alt={ranking.code}
@@ -57,7 +57,7 @@ const CountryRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode }) =>
         </div>
 
         {/* 统计数据 */}
-        <div className="flex flex-col gap-1 text-right flex-shrink-0">
+        <div className="flex flex-col gap-1 text-right shrink-0">
           {/* 分数 */}
           <div className="text-xs text-gray-500 dark:text-gray-400">
             <div className="whitespace-nowrap">

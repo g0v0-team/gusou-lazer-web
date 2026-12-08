@@ -192,7 +192,7 @@ const SettingsPage: React.FC = () => {
                 <span className="text-lg font-medium text-fg">
                   {user.username}
                 </span>
-                <button onClick={handleStartEdit} className="btn-secondary !px-4 !py-2 text-sm">
+                <button onClick={handleStartEdit} className="btn-secondary px-4! py-2! text-sm">
                   {t('settings.username.change')}
                 </button>
               </div>
@@ -216,7 +216,7 @@ const SettingsPage: React.FC = () => {
                   <button
                     onClick={handleSubmitUsername}
                     disabled={isSubmitting}
-                    className="flex items-center gap-2 btn-primary !px-4 !py-2 !text-sm !inline-flex disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 btn-primary px-4! py-2! text-sm! inline-flex! disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <FiCheck className="w-4 h-4" />
                     {isSubmitting ? t('settings.username.saving') : t('settings.username.save')}
@@ -224,7 +224,7 @@ const SettingsPage: React.FC = () => {
                   <button
                     onClick={handleCancelEdit}
                     disabled={isSubmitting}
-                    className="flex items-center gap-2 btn-secondary !px-4 !py-2 !text-sm !inline-flex disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 btn-secondary px-4! py-2! text-sm! inline-flex! disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <FiX className="w-4 h-4" />
                     {t('settings.username.cancel')}
@@ -263,12 +263,12 @@ const SettingsPage: React.FC = () => {
                 size="lg"
                 shape="rounded"
                 editable={false}
-                className="!w-16 !h-16"
+                className="w-16! h-16!"
               />
               <div className="flex-1">
                 <button
                   onClick={() => setShowAvatarUpload(true)}
-                  className="btn-primary !px-4 !py-2 text-sm flex items-center gap-2"
+                  className="btn-primary px-4! py-2! text-sm flex items-center gap-2"
                 >
                   <FiCamera className="w-4 h-4" />
                   {t('settings.avatar.change')}
@@ -398,7 +398,7 @@ const SettingsPage: React.FC = () => {
                   {!totpStatus.enabled ? (
                     <button
                       onClick={() => setShowTotpSetup(true)}
-                      className="btn-primary !px-4 !py-2 text-sm"
+                      className="btn-primary px-4! py-2! text-sm"
                     >
                       {t('settings.totp.enable')}
                     </button>

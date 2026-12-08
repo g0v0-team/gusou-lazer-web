@@ -202,7 +202,7 @@ const HeroSection: React.FC = () => {
             </div>
 
             {/* 右侧：带泛光效果的图片 */}
-            <div className="flex-shrink-0 w-full max-w-[200px] sm:max-w-[240px] md:max-w-[280px] lg:max-w-[320px] xl:max-w-[360px]">
+            <div className="shrink-0 w-full max-w-[200px] sm:max-w-[240px] md:max-w-[280px] lg:max-w-[320px] xl:max-w-[360px]">
               <div className="relative">
                 {/* 泛光层 - 模糊 + 高饱和度 + 果冻动画 */}
                 <img
@@ -235,7 +235,7 @@ const HeroSection: React.FC = () => {
       {/* 第二屏：功能展示 */}
       <section className="relative min-h-screen flex items-center py-12 md:py-20 lg:py-28 z-0">
         <div className="absolute inset-0 bg-white dark:bg-gray-900" />
-        <div className="absolute inset-0 bg-gradient-to-b from-gray-50/30 to-gray-100/30 dark:from-gray-800/30 dark:to-gray-700/30" />
+        <div className="absolute inset-0 bg-linear-to-b from-gray-50/30 to-gray-100/30 dark:from-gray-800/30 dark:to-gray-700/30" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="text-center mb-10 md:mb-14">

@@ -72,7 +72,7 @@ const NavItem = memo<{ item: NavItem }>(({ item }) => {
       }}
       onHoverStart={handleMouseEnter}
       onHoverEnd={handleMouseLeave}
-      className="relative flex-shrink-0"
+      className="relative shrink-0"
     >
       <Link
         to={item.path}
@@ -95,7 +95,7 @@ const NavItem = memo<{ item: NavItem }>(({ item }) => {
               rotate: isHovered && !isActive ? 10 : 0,
             }}
             transition={{ type: 'spring', stiffness: 300 }}
-            className="flex-shrink-0"
+            className="shrink-0"
           >
             <IconComponent size={16} />
           </motion.div>

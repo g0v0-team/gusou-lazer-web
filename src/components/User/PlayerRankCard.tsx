@@ -27,19 +27,19 @@ const PlayerRankCard: React.FC<Props> = ({ stats, playTime, user_achievements, g
     <div className="px-2 md:px-4 py-3 flex flex-col md:flex-row gap-4 md:justify-between md:items-center">
       {/* 左侧：奖章 / PP / 游玩时间 */}
       <div className="flex gap-3 md:gap-4 items-center ml-0 md:ml-[-10px] justify-center md:justify-start">
-        <div className="text-center min-w-0 flex-shrink-0">
+        <div className="text-center min-w-0 shrink-0">
           <div className="text-fg-subtle text-xs mb-1 whitespace-nowrap">
             {t('profile.stats.medals')}
           </div>
           <div className="text-fg font-bold text-base">{achievementCount}</div>
         </div>
-        <div className="text-center min-w-0 flex-shrink-0">
+        <div className="text-center min-w-0 shrink-0">
           <div className="text-fg-subtle text-xs mb-1 whitespace-nowrap">
             {t('profile.stats.pp')}
           </div>
           <div className="text-fg font-bold text-base">{Math.round(stats?.pp ?? 0)}</div>
         </div>
-        <div className="text-center min-w-0 flex-shrink-0">
+        <div className="text-center min-w-0 shrink-0">
           <div className="text-fg-subtle text-xs mb-1 whitespace-nowrap">
             {t('profile.stats.playTime')}
           </div>

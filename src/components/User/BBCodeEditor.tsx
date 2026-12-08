@@ -475,10 +475,10 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
         title={tool.shortcut ? `${tool.label} (${formatShortcut(tool.shortcut)})` : tool.label}
         aria-label={tool.label}
         aria-expanded={tool.popover ? isPopoverActive : undefined}
-        className={`relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+        className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
           isPopoverActive
             ? 'bg-osu-pink/12 text-accent'
-            : 'text-text-secondary hover:bg-black/[0.05] hover:text-text-primary dark:hover:bg-white/[0.07]'
+            : 'text-text-secondary hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/[0.07]'
         }`}
       >
         <tool.icon className="h-5 w-5" />
@@ -495,8 +495,8 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
 
   const viewSwitcher = view && (
     // 窄视口下工具栏是可横向滚动的，这里必须是不透明的一层，否则图标会从切换器底下透出来
-    <div className="relative z-10 flex flex-shrink-0 items-center bg-card pl-1.5">
-      <div className="flex items-center gap-0.5 rounded-lg bg-black/[0.05] p-0.5 dark:bg-white/[0.04]">
+    <div className="relative z-10 flex shrink-0 items-center bg-card pl-1.5">
+      <div className="flex items-center gap-0.5 rounded-lg bg-black/5 p-0.5 dark:bg-white/4">
         {VIEW_OPTIONS.map(({ key, icon: Icon }) => {
           const active = activeView === key;
           return (
@@ -508,7 +508,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
               title={t(`profile.bbcodeEditor.views.${key}`)}
               className={`flex h-7 items-center gap-1.5 rounded-md px-2 text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-card text-text-primary shadow-sm dark:bg-white/[0.1] dark:shadow-none'
+                  ? 'bg-card text-text-primary shadow-sm dark:bg-white/10 dark:shadow-none'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -522,12 +522,12 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
   );
 
   const toolbar = (
-    <div className="flex flex-shrink-0 items-center gap-1.5 rounded-xl bg-card p-1.5 ring-1 ring-black/[0.04] dark:ring-white/[0.05]">
-      <div className="flex min-w-0 flex-1 items-center overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-18px),transparent)] [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:[mask-image:none] [&::-webkit-scrollbar]:hidden">
+    <div className="flex shrink-0 items-center gap-1.5 rounded-xl bg-card p-1.5 ring-1 ring-black/4 dark:ring-white/5">
+      <div className="flex min-w-0 flex-1 items-center overflow-x-auto mask-[linear-gradient(to_right,#000_calc(100%-18px),transparent)] scrollbar-none lg:flex-wrap lg:overflow-visible lg:mask-none [&::-webkit-scrollbar]:hidden">
         {groupedTools.map((group, index) => (
           <div
             key={group.key}
-            className={`flex flex-shrink-0 items-center gap-0.5 ${index > 0 ? 'ml-2' : ''}`}
+            className={`flex shrink-0 items-center gap-0.5 ${index > 0 ? 'ml-2' : ''}`}
           >
             {group.tools.map(renderToolButton)}
           </div>
@@ -559,7 +559,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
       placeholder={defaultPlaceholder}
       disabled={disabled}
       maxLength={maxLength}
-      className="min-h-0 w-full flex-1 resize-none bg-transparent p-4 font-mono text-[16px] leading-[1.75] text-text-primary outline-none placeholder:text-text-muted disabled:cursor-not-allowed disabled:opacity-50 sm:p-5 sm:text-[13px] sm:leading-[1.85]"
+      className="min-h-0 w-full flex-1 resize-none bg-transparent p-4 font-mono text-[16px] leading-[1.75] text-text-primary outline-hidden placeholder:text-text-muted disabled:cursor-not-allowed disabled:opacity-50 sm:p-5 sm:text-[13px] sm:leading-[1.85]"
     />
   );
 
@@ -586,7 +586,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
     </div>
   );
 
-  const surfaceRing = 'ring-1 ring-black/[0.04] dark:ring-white/[0.05]';
+  const surfaceRing = 'ring-1 ring-black/4 dark:ring-white/5';
 
   return (
     <div
@@ -597,7 +597,7 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
       <div className="flex min-h-0 flex-1 gap-2 sm:gap-2.5">
         {/* 编辑区：宽视口下即使切到预览/帮助也保留，窄视口才让位 */}
         <section
-          className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-card transition-shadow [contain:paint] ${surfaceRing} focus-within:ring-osu-pink/25 ${
+          className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-card transition-shadow contain-[paint] ${surfaceRing} focus-within:ring-osu-pink/25 ${
             activeView === 'edit' ? 'flex' : 'hidden xl:flex'
           }`}
         >
@@ -607,9 +607,9 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
 
         {activeView !== 'edit' && (
           <aside
-            className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-card [contain:paint] ${surfaceRing} xl:w-[400px] xl:flex-none 2xl:w-[440px]`}
+            className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-card contain-[paint] ${surfaceRing} xl:w-[400px] xl:flex-none 2xl:w-[440px]`}
           >
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 sm:p-3 [contain:paint]">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 sm:p-3 contain-[paint]">
               {activeView === 'help' ? <BBCodeHelpPanel /> : previewPanel}
             </div>
           </aside>
@@ -645,10 +645,10 @@ const BBCodeEditor: React.FC<BBCodeEditorProps> = ({
                 insertSize(size.value);
                 setActivePopover(null);
               }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-black/4 dark:hover:bg-white/6"
             >
               <span
-                className="w-7 flex-shrink-0 font-semibold leading-none text-text-secondary"
+                className="w-7 shrink-0 font-semibold leading-none text-text-secondary"
                 style={{ fontSize: size.px }}
               >
                 Aa

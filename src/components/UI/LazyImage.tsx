@@ -68,7 +68,7 @@ const LazyImage: React.FC<LazyImageProps> = ({
         <img
           src={blurDataURL}
           alt=""
-          className="absolute inset-0 w-full h-full object-cover filter blur-sm scale-110"
+          className="absolute inset-0 w-full h-full object-cover filter blur-xs scale-110"
           aria-hidden="true"
         />
       )}

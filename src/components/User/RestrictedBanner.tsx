@@ -19,9 +19,9 @@ const RestrictedBanner: React.FC<RestrictedBannerProps> = ({ className = '' }) =
     <>
       {/* 移动端：底部横幅 */}
       <div className={`md:hidden fixed bottom-0 left-0 right-0 z-nav ${className}`}>
-        <div className="bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-4 shadow-lg">
+        <div className="bg-linear-to-r from-red-600 to-red-700 text-white px-4 py-4 shadow-lg">
           <div className="flex items-start gap-3">
-            <FaExclamationTriangle className="h-6 w-6 flex-shrink-0 mt-0.5" />
+            <FaExclamationTriangle className="h-6 w-6 shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
               <h3 className="font-bold text-base mb-1">{t('profile.restrictedBanner.title')}</h3>
               <p className="text-sm opacity-95 leading-relaxed">
@@ -30,7 +30,7 @@ const RestrictedBanner: React.FC<RestrictedBannerProps> = ({ className = '' }) =
             </div>
             <button
               onClick={handleLearnMore}
-              className="flex-shrink-0 bg-white/20 hover:bg-white/30 transition-colors rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap flex items-center gap-1.5"
+              className="shrink-0 bg-white/20 hover:bg-white/30 transition-colors rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap flex items-center gap-1.5"
             >
               <BsQuestionCircle className="h-4 w-4" />
               {t('profile.restrictedBanner.learnMore')}
@@ -41,10 +41,10 @@ const RestrictedBanner: React.FC<RestrictedBannerProps> = ({ className = '' }) =
 
       {/* 桌面端：右下角圆角提示框 */}
       <div className={`hidden md:block fixed bottom-6 right-6 z-nav ${className}`}>
-        <div className="bg-gradient-to-br from-red-600 to-red-700 text-white rounded-2xl shadow-2xl max-w-md overflow-hidden">
+        <div className="bg-linear-to-br from-red-600 to-red-700 text-white rounded-2xl shadow-2xl max-w-md overflow-hidden">
           <div className="px-6 py-5">
             <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 bg-white/20 rounded-full p-3">
+              <div className="shrink-0 bg-white/20 rounded-full p-3">
                 <FaExclamationTriangle className="h-6 w-6" />
               </div>
               <div className="flex-1 min-w-0">

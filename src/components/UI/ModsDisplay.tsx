@@ -28,9 +28,9 @@ const MOD_EXTENDED_ICON_SIZE_CLASS: Record<ModIconSize, string> = {
 };
 
 const MOD_EXTENDER_SIZE_CLASS: Record<ModIconSize, string> = {
-  sm: 'h-[18px] w-10 -ml-[9px] pl-[9px] pr-[3px] pb-px text-[9px]',
-  md: 'h-[21px] w-[46px] -ml-[10px] pl-[10px] pr-[3px] pb-px text-[10px]',
-  lg: 'h-[28px] w-[62px] -ml-[14px] pl-[14px] pr-[4px] pb-px text-[13px]',
+  sm: 'h-[18px] w-10 ml-[-9px] pl-[9px] pr-[3px] pb-px text-[9px]',
+  md: 'h-[21px] w-[46px] ml-[-10px] pl-[10px] pr-[3px] pb-px text-[10px]',
+  lg: 'h-[28px] w-[62px] ml-[-14px] pl-[14px] pr-[4px] pb-px text-[13px]',
 };
 
 const DA_EXTENDED_SETTING_LABELS: Record<string, string> = {

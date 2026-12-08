@@ -114,7 +114,7 @@ const CoverImage: React.FC<{ src?: string; alt?: string; isExpanded: boolean }> 
       )}
 
       {/* 黑色顶层渐变，保证文字可读 */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-black/10 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/35 via-black/10 to-transparent" />
     </div>
   );
 };
@@ -277,7 +277,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
           <div className={isCoverExpanded ? '-mt-12' : 'mt-0'}>
             {/* 个人色头像环：页面上唯一始终可见的「这个人」标记。
                 内边距固定 3px，垂直微调放在环外，避免环上下厚薄不一。 */}
-            <div className="mt-[10px] md:mt-[1px] rounded-2xl bg-profile-color p-[3px]">
+            <div className="mt-[10px] md:mt-px rounded-2xl bg-profile-color p-[3px]">
               <Avatar
                 userId={user.id}
                 username={user.username}
@@ -287,8 +287,8 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
                 editable={false}
                 className={
                   isCoverExpanded
-                    ? 'md:!w-32 md:!h-32 md:!min-w-32 md:!min-h-32 transition-all duration-300'
-                    : 'md:!w-24 md:!h-24 md:!min-w-24 md:!min-h-24 transition-all duration-300'
+                    ? 'md:w-32! md:h-32! md:min-w-32! md:min-h-32! transition-all duration-300'
+                    : 'md:w-24! md:h-24! md:min-w-24! md:min-h-24! transition-all duration-300'
                 }
                 onAvatarUpdate={handleAvatarUpdate}
               />
@@ -338,7 +338,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
           {/* 展开/收起按钮 - 移到右侧 */}
           <button
             onClick={handleToggleCover}
-            className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-surface-2 text-fg-muted grid place-items-center text-sm md:text-base hover:bg-surface-3 hover:text-fg transition-colors flex-shrink-0"
+            className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-surface-2 text-fg-muted grid place-items-center text-sm md:text-base hover:bg-surface-3 hover:text-fg transition-colors shrink-0"
             aria-label={
               isCoverExpanded
                 ? t('profile.userPage.collapseCover')
@@ -364,7 +364,7 @@ const UserProfileLayout: React.FC<UserProfileLayoutProps> = ({
         <div className="bg-transparent md:bg-card px-3 md:px-6 py-4 border-b border-card">
           <div className="flex flex-col md:flex-row gap-4">
             {/* 左侧 3/4 */}
-            <div className="flex-[3] flex flex-col gap-3">
+            <div className="flex-3 flex flex-col gap-3">
               {/* 排名 */}
               <div className="flex gap-8 p-3 md:rounded-lg md:border md:border-line mb-[20px] ml-0 md:ml-[-10px]">
                 <div className="text-center">

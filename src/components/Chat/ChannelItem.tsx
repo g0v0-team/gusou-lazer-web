@@ -72,8 +72,8 @@ const ChannelItem: React.FC<ChannelItemProps> = ({
     setAvatarFailed(true);
   };
 
-  const iconTileClass = `flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md transition-colors ${
-    isSelected ? 'bg-osu-pink text-white' : 'bg-black/[0.06] text-text-muted dark:bg-white/[0.09]'
+  const iconTileClass = `flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors ${
+    isSelected ? 'bg-osu-pink text-white' : 'bg-black/6 text-text-muted dark:bg-white/9'
   }`;
 
   const renderChannelIcon = () => {
@@ -113,7 +113,7 @@ const ChannelItem: React.FC<ChannelItemProps> = ({
         <img
           src={avatarSrc}
           alt={channel.name}
-          className="h-6 w-6 flex-shrink-0 rounded-full bg-black/[0.06] object-cover dark:bg-white/[0.09]"
+          className="h-6 w-6 shrink-0 rounded-full bg-black/6 object-cover dark:bg-white/9"
           onError={handleAvatarError}
           draggable={false}
         />
@@ -121,7 +121,7 @@ const ChannelItem: React.FC<ChannelItemProps> = ({
     }
 
     return (
-      <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-black/[0.06] text-[11px] font-semibold text-text-secondary dark:bg-white/[0.09]">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/6 text-[11px] font-semibold text-text-secondary dark:bg-white/9">
         {getInitial(channel.name)}
       </span>
     );
@@ -136,7 +136,7 @@ const ChannelItem: React.FC<ChannelItemProps> = ({
       onClick={onClick}
       aria-current={isSelected ? 'true' : undefined}
       className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors ${
-        isSelected ? 'bg-osu-pink/20' : 'hover:bg-black/[0.035] dark:hover:bg-white/[0.05]'
+        isSelected ? 'bg-osu-pink/20' : 'hover:bg-black/[0.035] dark:hover:bg-white/5'
       }`}
     >
       {renderIcon()}
@@ -157,7 +157,7 @@ const ChannelItem: React.FC<ChannelItemProps> = ({
         value={unreadValue}
         variant={unreadVariant}
         tone={badgeTone}
-        className="flex-shrink-0"
+        className="shrink-0"
       />
     </button>
   );

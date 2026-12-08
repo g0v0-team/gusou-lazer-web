@@ -113,12 +113,12 @@ const ScoreCard: React.FC<{
     >
       {/* 渐变遮罩层确保文字可读性 - 使用主题颜色 */}
       <div
-        className="absolute inset-0 bg-gradient-to-r"
+        className="absolute inset-0 bg-linear-to-r"
         style={{
           background: `linear-gradient(to right, rgba(${themeRgb}, 0.15) 0%, rgba(${themeRgb}, 0.08) 50%, rgba(${themeRgb}, 0.03) 100%)`,
         }}
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/75 to-white/60 dark:from-gray-800/90 dark:via-gray-800/75 dark:to-gray-800/60" />
+      <div className="absolute inset-0 bg-linear-to-r from-white/90 via-white/75 to-white/60 dark:from-gray-800/90 dark:via-gray-800/75 dark:to-gray-800/60" />
 
       {/* 失败标记 */}
       {!passed && <div className="absolute inset-0 bg-red-500/10 dark:bg-red-500/20" />}
@@ -136,7 +136,7 @@ const ScoreCard: React.FC<{
           {/* 主要内容区域 */}
           <div className="flex items-center h-12 pl-5 pr-24">
             {/* 等级徽章 */}
-            <div className="flex-shrink-0 mr-3">
+            <div className="shrink-0 mr-3">
               <img
                 src={getRankIcon(rank)}
                 alt={rank}
@@ -156,7 +156,7 @@ const ScoreCard: React.FC<{
                   >
                     {title}
                   </BeatmapLink>
-                  <span className="text-gray-600 dark:text-gray-400 text-xs flex-shrink-0">
+                  <span className="text-gray-600 dark:text-gray-400 text-xs shrink-0">
                     {t('profile.bestScores.by')}
                   </span>
                   <span className="text-gray-600 dark:text-gray-400 text-xs truncate">
@@ -180,7 +180,7 @@ const ScoreCard: React.FC<{
             </div>
 
             {/* 中间成绩数据 */}
-            <div className="flex-shrink-0 flex items-center gap-2 mr-6">
+            <div className="shrink-0 flex items-center gap-2 mr-6">
               {/* MOD图标 + 准确率 */}
               <ModsDisplay mods={mods} showNoMod={false} />
               <div
@@ -208,7 +208,7 @@ const ScoreCard: React.FC<{
         <div className="block sm:hidden p-4">
           <div className="flex items-start gap-3">
             {/* 等级徽章 */}
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
               <img
                 src={getRankIcon(rank)}
                 alt={rank}
@@ -227,7 +227,7 @@ const ScoreCard: React.FC<{
                 >
                   {title}
                 </BeatmapLink>
-                <span className="text-gray-600 dark:text-gray-400 text-xs flex-shrink-0">
+                <span className="text-gray-600 dark:text-gray-400 text-xs shrink-0">
                   {t('profile.bestScores.by')}
                 </span>
                 <span className="text-gray-600 dark:text-gray-400 text-xs truncate">{artist}</span>

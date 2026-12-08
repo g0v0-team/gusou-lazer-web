@@ -81,7 +81,7 @@ const MemberSelector: React.FC<MemberSelectorProps> = ({
         <div className="flex items-center gap-3">
           {selectedMember ? (
             <>
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <img
                   src={selectedMember.avatar_url || DEFAULT_AVATAR_URL}
                   alt={selectedMember.username}
@@ -164,7 +164,7 @@ const MemberSelector: React.FC<MemberSelectorProps> = ({
                                : 'text-gray-900 dark:text-white'
                            }`}
               >
-                <div className="flex-shrink-0">
+                <div className="shrink-0">
                   <img
                     src={member.avatar_url || DEFAULT_AVATAR_URL}
                     alt={member.username}

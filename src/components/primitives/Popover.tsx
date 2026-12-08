@@ -207,7 +207,7 @@ export function Popover({
           z === 'toast' ? 'z-toast' : 'z-pop',
           /* 没有高度上限时用 hidden 裁掉条目的方角，有上限时才换滚动容器 */
           maxHeight ? 'overflow-y-auto overflow-x-hidden' : 'overflow-hidden',
-          'rounded-lg border border-line bg-elevated py-1 shadow-md outline-none',
+          'rounded-lg border border-line bg-elevated py-1 shadow-md outline-hidden',
           className
         )}
         onKeyDown={handleKeyDown}

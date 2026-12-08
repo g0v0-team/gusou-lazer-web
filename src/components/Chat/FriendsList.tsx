@@ -99,7 +99,7 @@ const FriendsList: React.FC<FriendsListProps> = ({ onStartPrivateChat, onClose }
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="fixed inset-0 bg-black bg-opacity-50 z-modal flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/50 z-modal flex items-center justify-center p-4"
       onClick={() => {
         console.log('背景被点击，关闭好友列表');
         onClose();

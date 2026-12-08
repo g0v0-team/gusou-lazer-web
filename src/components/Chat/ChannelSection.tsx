@@ -39,15 +39,15 @@ const ChannelSection: React.FC<ChannelSectionProps> = ({
           <ChevronDown
             size={12}
             aria-hidden="true"
-            className={`flex-shrink-0 text-text-muted transition-transform duration-150 ${
+            className={`shrink-0 text-text-muted transition-transform duration-150 ${
               expanded ? '' : '-rotate-90'
             }`}
           />
-          <span className="truncate text-[11px] font-bold uppercase tracking-[0.1em] text-text-muted transition-colors group-hover:text-text-secondary">
+          <span className="truncate text-[11px] font-bold uppercase tracking-widest text-text-muted transition-colors group-hover:text-text-secondary">
             {title}
           </span>
           {!expanded && count > 0 && (
-            <span className="flex-shrink-0 text-2xs leading-none tabular-nums text-text-muted/70">
+            <span className="shrink-0 text-2xs leading-none tabular-nums text-text-muted/70">
               {count}
             </span>
           )}

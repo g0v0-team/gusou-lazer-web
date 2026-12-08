@@ -5,7 +5,7 @@ const HomeFooter: React.FC = () => {
   const { t } = useTranslation();
 
   return (
-    <footer className="py-8 bg-white/50 dark:bg-gray-900/50 border-t border-gray-200/50 dark:border-gray-700/50 backdrop-blur-sm">
+    <footer className="py-8 bg-white/50 dark:bg-gray-900/50 border-t border-gray-200/50 dark:border-gray-700/50 backdrop-blur-xs">
       <div className="max-w-7xl mx-auto container-padding">
         <div className="flex flex-col items-center space-y-4">
           <div className="flex items-center space-x-2">

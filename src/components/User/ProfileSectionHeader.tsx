@@ -21,7 +21,7 @@ export default function ProfileSectionHeader({
 }: ProfileSectionHeaderProps) {
   return (
     <div className={cn('mb-4 flex items-center gap-3', className)}>
-      <div className="h-6 w-1 flex-shrink-0 rounded-full bg-profile-color" />
+      <div className="h-6 w-1 shrink-0 rounded-full bg-profile-color" />
       <h3 className="text-xl font-bold text-fg">{title}</h3>
       {count !== undefined && <span className="text-sm text-fg-subtle">({count})</span>}
       {action && <div className="ml-auto flex items-center gap-2">{action}</div>}

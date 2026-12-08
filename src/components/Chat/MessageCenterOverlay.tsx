@@ -2245,14 +2245,14 @@ const MessageCenterContent: React.FC = () => {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: isMobile ? -320 : 0, opacity: isMobile ? 0 : 1 }}
             transition={{ duration: 0.25 }}
-            className={`flex w-80 flex-shrink-0 flex-col border-r border-default bg-card ${
+            className={`flex w-80 shrink-0 flex-col border-r border-default bg-card ${
               isMobile
                 ? 'fixed inset-y-0 left-0 z-overlay h-full max-w-[85vw]'
                 : 'relative h-full min-h-0'
             }`}
           >
             {/* 侧边栏头部：标题 + 新建私聊 */}
-            <div className="flex h-[57px] flex-shrink-0 items-center justify-between border-b border-default px-4">
+            <div className="flex h-[57px] shrink-0 items-center justify-between border-b border-default px-4">
               <h1 className="text-base font-bold text-text-primary">
                 {t('messages.sidebar.title')}
               </h1>
@@ -2262,7 +2262,7 @@ const MessageCenterContent: React.FC = () => {
                   onClick={() => setShowNewPMModal(true)}
                   title={t('messages.sidebar.actions.newPrivateChat')}
                   aria-label={t('messages.sidebar.actions.newPrivateChat')}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/[0.04] text-text-secondary transition-colors hover:bg-osu-pink/10 hover:text-accent dark:bg-white/[0.06]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/4 text-text-secondary transition-colors hover:bg-osu-pink/10 hover:text-accent dark:bg-white/6"
                 >
                   <Plus size={16} />
                 </button>
@@ -2271,7 +2271,7 @@ const MessageCenterContent: React.FC = () => {
                     type="button"
                     onClick={() => setShowSidebar(false)}
                     aria-label={t('common.close')}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-black/4 dark:hover:bg-white/6"
                   >
                     <FiX size={18} />
                   </button>
@@ -2280,7 +2280,7 @@ const MessageCenterContent: React.FC = () => {
             </div>
 
             {/* 标签页切换：与排行榜共用 Tabs，补 tablist/tab 语义与方向键 */}
-            <div className="flex flex-shrink-0 border-b border-default px-3 py-2">
+            <div className="flex shrink-0 border-b border-default px-3 py-2">
               <Tabs
                 id={MESSAGES_TABS_ID}
                 items={[
@@ -2335,7 +2335,7 @@ const MessageCenterContent: React.FC = () => {
                             disabled={isRefreshingChannels}
                             title={t('messages.sidebar.tooltips.refreshChannels')}
                             aria-label={t('messages.sidebar.tooltips.refreshChannels')}
-                            className="mr-1.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:text-accent disabled:opacity-60"
+                            className="mr-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:text-accent disabled:opacity-60"
                           >
                             {isRefreshingChannels ? <Spinner size="sm" /> : <RefreshCw size={12} />}
                           </button>
@@ -2422,7 +2422,7 @@ const MessageCenterContent: React.FC = () => {
 
                     <button
                       onClick={batchMarkPrivateNotificationsAsRead}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-black/[0.04] px-2 py-1.5 text-[11px] font-semibold text-text-secondary transition-colors hover:bg-black/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.1]"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-black/4 px-2 py-1.5 text-[11px] font-semibold text-text-secondary transition-colors hover:bg-black/[0.07] dark:bg-white/6 dark:hover:bg-white/10"
                       title={t('messages.sidebar.tooltips.markPrivateRead')}
                       aria-label={t('messages.sidebar.tooltips.markPrivateRead')}
                     >
@@ -2486,11 +2486,11 @@ const MessageCenterContent: React.FC = () => {
         {selectedChannel ? (
           <>
             {/* 聊天头部 */}
-            <div className="flex h-14 flex-shrink-0 items-center gap-2 border-b border-default pl-5 pr-14">
+            <div className="flex h-14 shrink-0 items-center gap-2 border-b border-default pl-5 pr-14">
               {isMobile && (
                 <button
                   onClick={() => setShowSidebar(true)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-black/4 dark:hover:bg-white/6"
                   aria-label={t('messages.sidebar.openSidebar')}
                 >
                   <FiChevronLeft size={18} />
@@ -2583,7 +2583,7 @@ const MessageCenterContent: React.FC = () => {
             </div>
 
             {/* 消息输入框：保留现有设计，仅补频道相关的占位文案 */}
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
               <MessageInput
                 onSendMessage={sendMessage}
                 // 频道列表接口不返回 current_user_attributes，缺字段时必须按"可以发送"处理，
@@ -2695,7 +2695,7 @@ const MessageCenterOverlay: React.FC = () => {
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 backdrop-blur-xs sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -2706,7 +2706,7 @@ const MessageCenterOverlay: React.FC = () => {
           aria-label={t('messages.sidebar.title')}
         >
           <motion.div
-            className="relative flex h-full w-full max-w-[1280px] flex-col overflow-hidden border-default bg-card shadow-2xl sm:h-[calc(100vh-3rem)] sm:max-h-[792px] sm:rounded-xl sm:border"
+            className="relative flex h-full w-full max-w-wide flex-col overflow-hidden border-default bg-card shadow-2xl sm:h-[calc(100vh-3rem)] sm:max-h-[792px] sm:rounded-xl sm:border"
             initial={{ opacity: 0, scale: 0.98, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 8 }}
@@ -2719,7 +2719,7 @@ const MessageCenterOverlay: React.FC = () => {
               onClick={closeMessageCenter}
               title={t('common.close')}
               aria-label={t('common.close')}
-              className="absolute right-3 top-3 z-pop flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/[0.05] hover:text-text-primary dark:hover:bg-white/[0.08]"
+              className="absolute right-3 top-3 z-pop flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/8"
             >
               <FiX size={18} />
             </button>

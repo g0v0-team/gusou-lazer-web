@@ -201,7 +201,7 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
           aria-label={t('profile.userPage.editTitle')}
         >
           <motion.div
-            className="relative flex h-full max-h-full w-full min-w-0 flex-col overflow-hidden border-default bg-card shadow-2xl sm:h-[92vh] sm:max-h-[880px] sm:max-w-[1280px] sm:rounded-2xl sm:border"
+            className="relative flex h-full max-h-full w-full min-w-0 flex-col overflow-hidden border-default bg-card shadow-2xl sm:h-[92vh] sm:max-h-[880px] sm:max-w-wide sm:rounded-2xl sm:border"
             initial={{ opacity: 0, y: 16, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.985 }}
@@ -209,7 +209,7 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
             onMouseDown={(event) => event.stopPropagation()}
           >
             {/* 头部：标题 + 未保存徽标 + 关闭。视图切换统一收在工具栏里 */}
-            <div className="flex h-14 flex-shrink-0 items-center justify-between gap-3 px-4 sm:h-[68px] sm:px-6">
+            <div className="flex h-14 shrink-0 items-center justify-between gap-3 px-4 sm:h-[68px] sm:px-6">
               <div className="flex min-w-0 items-center gap-2.5">
                 <h2 className="truncate text-base font-semibold text-text-primary sm:text-lg">
                   {t('profile.userPage.editTitle')}
@@ -221,7 +221,7 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ duration: 0.15 }}
-                      className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-400/10 dark:text-amber-300"
+                      className="flex shrink-0 items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-400/10 dark:text-amber-300"
                     >
                       <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                       {t('profile.userPage.unsavedChanges')}
@@ -235,7 +235,7 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
                 onClick={requestClose}
                 title={t('common.close')}
                 aria-label={t('common.close')}
-                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/[0.05] hover:text-text-primary dark:hover:bg-white/[0.08]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/8"
               >
                 <FaTimes className="h-3.5 w-3.5" />
               </button>
@@ -257,14 +257,14 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
             {saveError && (
               <div
                 role="alert"
-                className="mx-4 mb-1 flex flex-shrink-0 items-start gap-2 rounded-lg bg-red-500/[0.08] px-3 py-2 text-red-600 ring-1 ring-red-500/15 sm:mx-6 dark:text-red-300"
+                className="mx-4 mb-1 flex shrink-0 items-start gap-2 rounded-lg bg-red-500/8 px-3 py-2 text-red-600 ring-1 ring-red-500/15 sm:mx-6 dark:text-red-300"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{t('profile.userPage.saveError')}</p>
                   <ul className="mt-0.5 space-y-0.5">
                     {saveError.map((line, index) => (
-                      <li key={index} className="break-words text-xs leading-relaxed opacity-90">
+                      <li key={index} className="wrap-break-word text-xs leading-relaxed opacity-90">
                         {line}
                       </li>
                     ))}
@@ -274,13 +274,13 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
             )}
 
             {/* 底部操作区 */}
-            <div className="flex flex-shrink-0 items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-3 sm:px-6">
               <div className="ml-auto flex w-full gap-2 sm:w-auto">
                 <button
                   type="button"
                   onClick={requestClose}
                   disabled={isSaving}
-                  className="flex-1 rounded-lg border border-default px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-black/[0.04] disabled:opacity-50 sm:flex-none dark:hover:bg-white/[0.06]"
+                  className="flex-1 rounded-lg border border-default px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-black/4 disabled:opacity-50 sm:flex-none dark:hover:bg-white/6"
                 >
                   {t('profile.userPage.cancel')}
                 </button>
@@ -327,7 +327,7 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
                     className="w-full max-w-sm rounded-xl border border-default bg-card p-5 shadow-2xl"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
                         <AlertTriangle className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
@@ -343,7 +343,7 @@ const UserPageEditModal: React.FC<UserPageEditModalProps> = ({ isOpen, onClose, 
                       <button
                         type="button"
                         onClick={() => setConfirmOpen(false)}
-                        className="rounded-lg border border-default px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                        className="rounded-lg border border-default px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-black/4 dark:hover:bg-white/6"
                       >
                         {t('profile.userPage.keepEditing')}
                       </button>

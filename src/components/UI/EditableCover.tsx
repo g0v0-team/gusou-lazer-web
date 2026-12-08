@@ -81,7 +81,7 @@ const EditableCover: React.FC<EditableCoverProps> = ({
 
         {editable && (
           <button
-            className="absolute inset-0 bg-black bg-opacity-50 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+            className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
             onClick={() => setShowUploadModal(true)}
           >
             <div className="text-white text-center">

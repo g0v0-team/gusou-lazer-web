@@ -65,7 +65,7 @@ const FriendStatsRow: React.FC<FriendStatsRowProps> = ({
           whileTap={{ scale: 0.98 }}
           title={t('profile.friendActions.message')}
           aria-label={t('profile.friendActions.message')}
-          className="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 px-3 py-2 rounded-full flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 transition-all duration-200 cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 px-3 py-2 rounded-full flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 transition-all duration-200 cursor-pointer select-none focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
         >
           <MessageCircle className="w-4 h-4" />
           <span>{t('profile.friendActions.message')}</span>

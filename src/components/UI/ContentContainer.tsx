@@ -68,7 +68,7 @@ const ContentContainer: React.FC<ContentContainerProps> = ({
       <div className="absolute bottom-0 left-0 right-0">
         {/* 渐变遮罩 - 只在未展开且需要显示按钮时显示 */}
         <div
-          className={`h-16 bg-gradient-to-t from-white dark:from-gray-900 to-transparent pointer-events-none
+          className={`h-16 bg-linear-to-t from-white dark:from-gray-900 to-transparent pointer-events-none
         transition-all duration-300 ease-in-out ${!isExpanded && showButton && showExpandButton ? '' : 'opacity-0'}`}
         />
 

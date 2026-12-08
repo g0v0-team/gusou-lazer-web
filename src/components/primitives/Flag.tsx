@@ -33,7 +33,7 @@ export default function Flag({ code, src, alt = '', className, ...rest }: FlagPr
       decoding="async"
       className={cn(
         'inline-block h-4 w-auto shrink-0 rounded-[2px] object-contain align-middle',
-        'ring-1 ring-black/[0.08] dark:ring-white/[0.12]',
+        'ring-1 ring-black/8 dark:ring-white/12',
         className
       )}
     />

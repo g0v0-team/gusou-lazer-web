@@ -160,7 +160,7 @@ const TotpSetupModal: React.FC<TotpSetupModalProps> = ({ isOpen, onClose, onSucc
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute m-[-10px] inset-1 bg-black/60 backdrop-blur-sm"
+            className="absolute m-[-10px] inset-1 bg-black/60 backdrop-blur-xs"
             onClick={onClose}
           />
 

@@ -220,7 +220,7 @@ const Avatar: React.FC<AvatarProps> = ({
         {shouldShowUpload && isHovering && (
           <motion.div
             key="overlay"
-            className={`absolute inset-0 bg-black bg-opacity-60 flex flex-col items-center justify-center ${radius} z-10 will-change-[opacity,transform]`}
+            className={`absolute inset-0 bg-black/60 flex flex-col items-center justify-center ${radius} z-10 will-change-[opacity,transform]`}
             /** 不抢事件，让容器来处理点击/hover */
             style={{ pointerEvents: 'none' }}
             initial={{ opacity: 0 }}
@@ -251,7 +251,7 @@ const Avatar: React.FC<AvatarProps> = ({
         className={[
           sizeClasses[size],
           radius,
-          'overflow-hidden flex-shrink-0 shadow-md relative',
+          'overflow-hidden shrink-0 shadow-md relative',
           shouldShowUpload
             ? 'cursor-pointer hover:shadow-lg transition-all duration-200 select-none'
             : '',

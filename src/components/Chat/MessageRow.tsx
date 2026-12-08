@@ -34,14 +34,14 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, currentUser, isGrouped
     <div
       className={`
         group relative flex gap-3 rounded-md px-2 py-0.5
-        hover:bg-black/[0.035] dark:hover:bg-white/[0.05]
+        hover:bg-black/[0.035] dark:hover:bg-white/5
         ${isGrouped ? 'mt-0.5' : 'mt-3.5'}
       `}
     >
       {isGrouped ? (
-        <div className="w-8 flex-shrink-0" aria-hidden="true" />
+        <div className="w-8 shrink-0" aria-hidden="true" />
       ) : (
-        <div className="flex flex-shrink-0 items-start">
+        <div className="flex shrink-0 items-start">
           <UserChip
             userId={message.sender_id}
             username={senderName}
@@ -74,7 +74,7 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, currentUser, isGrouped
             </UserHoverCard>
             {/* 组首固定显示时间，组内后续消息的时间仍在悬停时出现 */}
             {timeLabel && (
-              <span className="flex-shrink-0 text-[11px] leading-4 tabular-nums text-text-muted">
+              <span className="shrink-0 text-[11px] leading-4 tabular-nums text-text-muted">
                 {timeLabel}
               </span>
             )}
@@ -83,7 +83,7 @@ const MessageRow: React.FC<MessageRowProps> = ({ message, currentUser, isGrouped
 
         <div
           className={`
-            selectable-text whitespace-pre-wrap break-words text-[13px] leading-[1.6]
+            selectable-text whitespace-pre-wrap wrap-break-word text-[13px] leading-[1.6]
             text-text-primary
             ${message.is_action ? 'italic text-text-secondary' : ''}
             ${isGrouped ? '' : 'mt-0.5'}

@@ -141,12 +141,12 @@ const NotificationCard = ({
       }}
       className={`p-3 rounded-lg border border-card bg-card transition-colors ${
         isActionable
-          ? 'cursor-pointer hover:border-osu-pink/30 hover:bg-gray-50 dark:hover:bg-gray-700/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-osu-pink/40'
+          ? 'cursor-pointer hover:border-osu-pink/30 hover:bg-gray-50 dark:hover:bg-gray-700/40 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-osu-pink/40'
           : ''
       }`}
     >
       <div className="flex items-start space-x-3">
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
           {showAvatar && (
             <img
               ref={handleAvatarRef}
@@ -179,12 +179,12 @@ const NotificationCard = ({
                 </p>
               )}
 
-              <h3 className="selectable-text font-medium text-gray-900 dark:text-white break-words">
+              <h3 className="selectable-text font-medium text-gray-900 dark:text-white wrap-break-word">
                 {display.title}
               </h3>
 
               {display.body !== '' && (
-                <p className="selectable-text text-sm text-gray-600 dark:text-gray-400 mt-1 break-words">
+                <p className="selectable-text text-sm text-gray-600 dark:text-gray-400 mt-1 wrap-break-word">
                   {display.body}
                 </p>
               )}
@@ -197,7 +197,7 @@ const NotificationCard = ({
             {isActionable && (
               <ChevronRight
                 size={16}
-                className="mt-1 flex-shrink-0 text-gray-400 dark:text-gray-500"
+                className="mt-1 shrink-0 text-gray-400 dark:text-gray-500"
                 aria-hidden
               />
             )}

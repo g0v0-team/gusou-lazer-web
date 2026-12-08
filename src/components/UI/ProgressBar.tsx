@@ -61,7 +61,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
           {/* 光泽效果 */}
           {animated && (
             <motion.div
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent rounded-full"
+              className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent rounded-full"
               animate={{ x: ['-100%', '100%'] }}
               transition={{
                 duration: 2,

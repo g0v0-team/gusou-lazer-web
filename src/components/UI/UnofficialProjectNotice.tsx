@@ -29,7 +29,7 @@ export default function UnofficialProjectNotice() {
 
   return (
     <Dialog open={isOpen} onClose={() => {}} className="relative z-toast">
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" aria-hidden="true" />
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-xs" aria-hidden="true" />
       <div className="fixed inset-0 overflow-y-auto">
         <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
           <DialogPanel className="w-full max-w-xl rounded-2xl border border-default bg-card p-5 text-text-primary shadow-2xl sm:p-8">

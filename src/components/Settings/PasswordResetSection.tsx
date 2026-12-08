@@ -165,7 +165,7 @@ const PasswordResetSection: React.FC = () => {
           <p className="text-sm text-gray-600 dark:text-gray-400">
             {t('settings.password.description')}
           </p>
-          <button onClick={() => setIsExpanded(true)} className="btn-primary !px-4 !py-2 text-sm">
+          <button onClick={() => setIsExpanded(true)} className="btn-primary px-4! py-2! text-sm">
             {t('settings.password.change')}
           </button>
         </div>
@@ -361,7 +361,7 @@ const PasswordResetSection: React.FC = () => {
             <button
               onClick={handleChangePassword}
               disabled={isChanging || isLoadingTotpStatus}
-              className="flex items-center gap-2 btn-primary !px-4 !py-2 !text-sm !inline-flex disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 btn-primary px-4! py-2! text-sm! inline-flex! disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <FiCheck className="w-4 h-4" />
               {isChanging ? t('settings.password.changing') : t('settings.password.change')}
@@ -369,7 +369,7 @@ const PasswordResetSection: React.FC = () => {
             <button
               onClick={handleCancel}
               disabled={isChanging}
-              className="flex items-center gap-2 btn-secondary !px-4 !py-2 !text-sm !inline-flex disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 btn-secondary px-4! py-2! text-sm! inline-flex! disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <FiX className="w-4 h-4" />
               {t('settings.password.cancel')}

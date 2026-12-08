@@ -48,7 +48,7 @@ const TeamRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode, ranking
     >
       <RankBadge rank={rank} size="sm" className="justify-self-end" />
 
-      <span className="flex h-6 w-12 items-center justify-center overflow-hidden rounded-[3px] bg-surface-2 ring-1 ring-black/[0.08] sm:h-7 sm:w-14 dark:ring-white/[0.12]">
+      <span className="flex h-6 w-12 items-center justify-center overflow-hidden rounded-[3px] bg-surface-2 ring-1 ring-black/8 sm:h-7 sm:w-14 dark:ring-white/12">
         <Flag
           src={team.flag_url}
           alt={team.short_name || team.name}

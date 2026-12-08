@@ -94,7 +94,7 @@ const CountrySelect: React.FC<CountrySelectProps> = ({
             onFocus={openList}
             placeholder={placeholderLabel}
             disabled={isLoading}
-            className="min-h-11 w-full rounded-lg border border-line bg-surface py-2 pl-3 pr-16 text-sm font-medium text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-12 sm:px-4 sm:pr-16"
+            className="min-h-11 w-full rounded-lg border border-line bg-surface py-2 pl-3 pr-16 text-sm font-medium text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-hidden focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-12 sm:px-4 sm:pr-16"
           />
 
           {/* 国旗显示 */}

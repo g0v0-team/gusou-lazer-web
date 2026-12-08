@@ -25,9 +25,9 @@ const BeatmapPageSkeleton = () => {
 
       <div className="px-4 pb-6 pt-0 lg:px-6">
         <div className="mx-auto w-full max-w-7xl">
-          <div className="relative min-h-[29rem] overflow-hidden rounded-2xl border border-border-color bg-card shadow-lg">
-            <div className="absolute inset-0 bg-gradient-to-br from-card-hover via-card to-background opacity-80 motion-safe:animate-pulse" />
-            <div className="relative flex min-h-[29rem] flex-col justify-between gap-6 px-5 py-6 sm:px-6 lg:px-8">
+          <div className="relative min-h-116 overflow-hidden rounded-2xl border border-border-color bg-card shadow-lg">
+            <div className="absolute inset-0 bg-linear-to-br from-card-hover via-card to-background opacity-80 motion-safe:animate-pulse" />
+            <div className="relative flex min-h-116 flex-col justify-between gap-6 px-5 py-6 sm:px-6 lg:px-8">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-wrap gap-2">
                   <SkeletonBlock className="h-6 w-20 rounded-full" />

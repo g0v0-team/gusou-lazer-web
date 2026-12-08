@@ -167,11 +167,11 @@ const StepItem: React.FC<{ number: number; children: React.ReactNode }> = ({
   children,
 }) => (
   <div className="flex gap-4 sm:gap-6">
-    <div className="flex flex-shrink-0 flex-col items-center">
+    <div className="flex shrink-0 flex-col items-center">
       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-solid text-lg font-bold text-accent-fg sm:h-10 sm:w-10">
         {number}
       </div>
-      <div className="my-2 min-h-[2rem] w-0.5 flex-1 bg-surface-3"></div>
+      <div className="my-2 min-h-8 w-0.5 flex-1 bg-surface-3"></div>
     </div>
     <div className="flex-1 pb-8">{children}</div>
   </div>
@@ -294,7 +294,7 @@ const HowToJoinPage: React.FC = () => {
                       <span className="block text-sm font-semibold text-text-primary">
                         {t('howToJoin.method1.steps.step1.useUnstable')}
                       </span>
-                      <span className="relative inline-flex flex-shrink-0 items-center">
+                      <span className="relative inline-flex shrink-0 items-center">
                         <input
                           type="checkbox"
                           role="switch"
@@ -302,7 +302,7 @@ const HowToJoinPage: React.FC = () => {
                           onChange={(event) => setIsUnstable(event.target.checked)}
                           className="peer sr-only"
                         />
-                        <span className="h-6 w-11 rounded-full bg-surface-3 transition-colors after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform after:content-[''] peer-checked:bg-accent-solid peer-checked:after:translate-x-5 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-accent/50"></span>
+                        <span className="h-6 w-11 rounded-full bg-surface-3 transition-colors after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform after:content-[''] peer-checked:bg-accent-solid peer-checked:after:translate-x-5 peer-focus-visible:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-accent/50"></span>
                       </span>
                     </label>
 
@@ -333,7 +333,7 @@ const HowToJoinPage: React.FC = () => {
                   <h3 className="text-xl font-bold text-fg">
                     {t('howToJoin.method1.steps.step2.title')}
                   </h3>
-                  <div className="ml-1 hidden flex-shrink-0 sm:block">
+                  <div className="ml-1 hidden shrink-0 sm:block">
                     <img src="/htj/p3.webp" alt={t('common.media.decorativeImage')} className="w-32 object-contain" />
                   </div>
                 </div>
@@ -368,7 +368,7 @@ const HowToJoinPage: React.FC = () => {
 
             <div className="relative mb-8 overflow-visible rounded-r-lg border-l-4 border-amber-500 bg-amber-50 p-4 dark:bg-amber-900/10">
               <div className="flex items-start gap-3">
-                <FaExclamationTriangle className="mt-0.5 flex-shrink-0 text-xl text-amber-500" />
+                <FaExclamationTriangle className="mt-0.5 shrink-0 text-xl text-amber-500" />
                 <div className="flex-1 sm:mr-28">
                   <h4 className="text-sm font-bold text-amber-800 dark:text-amber-400">
                     {t('howToJoin.method2.warning.title')}

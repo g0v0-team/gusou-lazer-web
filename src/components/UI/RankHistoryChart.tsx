@@ -68,7 +68,7 @@ const RankHistoryChart: React.FC<RankHistoryChartProps> = ({
       initial={false}
       animate={{ opacity: 1, y: 0 }}
       transition={shouldAnimateRefresh ? { delay } : { duration: 0 }}
-      className="bg-card rounded-2xl p-6 outline-none focus:outline-none ring-0 focus:ring-0"
+      className="bg-card rounded-2xl p-6 outline-hidden focus:outline-hidden ring-0 focus:ring-0"
       style={{ outline: 'none' }}
     >
       <div className={fullBleed ? '-mx-6' : ''} style={{ height }}>

@@ -77,7 +77,7 @@ const TotpDisableModal: React.FC<TotpDisableModalProps> = ({ isOpen, onClose, on
         <div className="flex items-start gap-3 pr-8">
           <span
             aria-hidden
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--danger-soft)] text-danger"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--danger-soft) text-danger"
           >
             <FiAlertTriangle className="h-5 w-5" />
           </span>
@@ -86,7 +86,7 @@ const TotpDisableModal: React.FC<TotpDisableModalProps> = ({ isOpen, onClose, on
           </h2>
         </div>
 
-        <p className="mt-4 rounded-md border border-line bg-[var(--danger-soft)] p-3 text-sm leading-relaxed text-danger">
+        <p className="mt-4 rounded-md border border-line bg-(--danger-soft) p-3 text-sm leading-relaxed text-danger">
           {t('settings.totp.disableWarning')}
         </p>
 

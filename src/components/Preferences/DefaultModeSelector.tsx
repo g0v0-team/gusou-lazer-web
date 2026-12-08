@@ -134,7 +134,7 @@ const DefaultModeSelector: React.FC = () => {
                 {getModeName(currentMode ?? 'osu')}
               </span>
             </div>
-            <button onClick={handleStartEdit} className="btn-secondary !px-4 !py-2 text-sm">
+            <button onClick={handleStartEdit} className="btn-secondary px-4! py-2! text-sm">
               {t('settings.preferences.defaultMode.change')}
             </button>
           </div>
@@ -188,7 +188,7 @@ const DefaultModeSelector: React.FC = () => {
               <button
                 onClick={handleSaveMode}
                 disabled={isSaving || selectedMode === currentMode}
-                className="flex items-center gap-2 btn-primary !px-4 !py-2 !text-sm !inline-flex disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 btn-primary px-4! py-2! text-sm! inline-flex! disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <FiCheck className="w-4 h-4" />
                 {isSaving
@@ -198,7 +198,7 @@ const DefaultModeSelector: React.FC = () => {
               <button
                 onClick={handleCancelEdit}
                 disabled={isSaving}
-                className="flex items-center gap-2 btn-secondary !px-4 !py-2 !text-sm !inline-flex disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 btn-secondary px-4! py-2! text-sm! inline-flex! disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t('settings.username.cancel')}
               </button>
