@@ -10,6 +10,9 @@ export const profilePage = {
       title: '玩家信息',
       globalRank: '全球排名',
       countryRank: '地区排名',
+      unranked: '无排名',
+      viewGlobalRanking: '查看该模式的全球排行榜',
+      viewCountryRanking: '查看该模式的地区排行榜',
       underConstruction: '剩下数据正在努力施工中',
     },
     stats: {

@@ -10,6 +10,9 @@ export const profilePage = {
       title: 'Player Information',
       globalRank: 'Global Rank',
       countryRank: 'Country Rank',
+      unranked: 'Unranked',
+      viewGlobalRanking: 'View the global ranking for this mode',
+      viewCountryRanking: 'View the country ranking for this mode',
       underConstruction: 'Remaining data is under construction',
     },
     stats: {
@@ -152,8 +155,7 @@ export const profilePage = {
     },
     devPreview: {
       title: 'User Page BBCode Edit Overlay · Debug Bench',
-      subtitle:
-        'Temporary route for inspecting the real edit overlay. Excluded from navigation and indexing.',
+      subtitle: 'Temporary route for inspecting the real edit overlay. Excluded from navigation and indexing.',
       preset: 'Content preset',
       controls: 'Debug toggles',
       openOverlay: 'Open edit overlay',
