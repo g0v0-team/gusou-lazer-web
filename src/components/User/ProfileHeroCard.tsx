@@ -183,6 +183,19 @@ const ProfileHeroCard: React.FC<ProfileHeroCardProps> = ({
   const countryName = countryCode ? getCountryName(t, countryCode, user.country?.name) : undefined;
   const teamName = user.team?.name;
   const teamShortName = user.team?.short_name;
+  // 战队名连同旗帜做成链接：点哪儿都能进战队页，模式一起带过去（战队页按模式看统计）
+  const teamPath = user.team?.id ? `/teams/${user.team.id}?mode=${selectedMode}` : undefined;
+  const teamLabel = (
+    <>
+      <Flag src={user.team?.flag_url} alt={t('common.media.teamFlag')} className="h-4 md:h-4.5" />
+      {/* 简称是次要信息：淡色，且与全称重复时不再占位 */}
+      {teamShortName && teamShortName !== teamName && (
+        // 简称只在 md 以上出现：窄屏那点宽度留给全称，不然会被挤成一词一行
+        <span className="hidden shrink-0 font-mono text-xs text-fg-subtle md:inline">{`[${teamShortName}]`}</span>
+      )}
+      <span className="wrap-break-word underline-offset-2 group-hover:underline">{teamName}</span>
+    </>
+  );
 
   // 展开头图时头像与右侧文本一起上浮。两者布局盒相同、位移相同，文本才会垂直居中于
   // 头像的可见区域；只移头像的话，头像越往上，文本相对它就越偏下（会低于头像底缘）。
@@ -246,31 +259,23 @@ const ProfileHeroCard: React.FC<ProfileHeroCardProps> = ({
                 <Flag
                   code={countryCode.toLowerCase()}
                   alt={countryName ?? countryCode}
-                  className="h-4 cursor-help md:h-[18px]"
-                  data-tooltip-id={scoped('country-tooltip')}
-                  data-tooltip-content={countryName ?? countryCode}
+                  className="h-4 cursor-help md:h-4.5"
                 />
                 <span className="wrap-break-word">{countryName}</span>
               </span>
             )}
 
-            {teamName && (
-              <span className="flex min-w-0 items-center gap-2">
-                <Flag
-                  src={user.team?.flag_url}
-                  alt={t('common.media.teamFlag')}
-                  className="h-4 cursor-help md:h-[18px]"
-                  data-tooltip-id={scoped('team-tooltip')}
-                  data-tooltip-content={teamName}
-                />
-                <span className="wrap-break-word">{teamName}</span>
-                {/* 简称是次要信息：淡色，且与全称重复时不再占位 */}
-                {teamShortName && teamShortName !== teamName && (
-                  // 简称只在 md 以上出现：窄屏那点宽度留给全称，不然会被挤成一词一行
-                  <span className="hidden shrink-0 text-xs text-fg-subtle md:inline">{teamShortName}</span>
-                )}
-              </span>
-            )}
+            {teamName &&
+              (teamPath ? (
+                <Link
+                  to={teamPath}
+                  className="group flex min-w-0 items-center gap-2 rounded-sm transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {teamLabel}
+                </Link>
+              ) : (
+                <span className="flex min-w-0 items-center gap-2">{teamLabel}</span>
+              ))}
           </div>
         </div>
 
