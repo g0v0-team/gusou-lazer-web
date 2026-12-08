@@ -19,7 +19,7 @@ export const createAppI18n = (language: AppLanguages): I18nInstance => {
     supportedLngs: [...SUPPORTED_LANGUAGES],
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
-    initImmediate: false,
+    initAsync: false,
     interpolation: {
       escapeValue: false,
     },
