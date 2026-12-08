@@ -4,15 +4,15 @@ import { useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import App from '../App';
 import { AudioProvider } from './UI/AudioPlayer';
-import { AuthProvider } from '../contexts/AuthContext';
-import { ProfileColorProvider } from '../contexts/ProfileColorContext';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { ProfileColorProvider } from '@/contexts/ProfileColorContext';
 import SsrDataProvider from '../contexts/SsrDataProvider';
-import { VerificationProvider } from '../contexts/VerificationContext';
-import { createAppI18n } from '../i18n';
-import type { AppLanguages } from '../i18n/resources';
-import type { Beatmapset, User, UserPageSsrPayload } from '../types';
-import type { BeatmapsetsSsrSuccessPayload } from '../utils/beatmapsetsSsr';
-import type { PublicPageSsrData } from '../utils/publicPageSsr';
+import { VerificationProvider } from '@/contexts/VerificationContext';
+import { createAppI18n } from '@/i18n';
+import type { AppLanguages } from '@/i18n/resources';
+import type { Beatmapset, User, UserPageSsrPayload } from '@/types';
+import type { BeatmapsetsSsrSuccessPayload } from '@/utils/beatmapsetsSsr';
+import type { PublicPageSsrData } from '@/utils/publicPageSsr';
 
 interface NextApplicationProps {
   language: AppLanguages;

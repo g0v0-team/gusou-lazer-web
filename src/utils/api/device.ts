@@ -5,7 +5,7 @@ import type {
   DeviceSummary,
   SessionsResponse,
   TrustedDevicesResponse,
-} from '../../types/device';
+} from '@/types';
 
 export const deviceAPI = {
   // ========== 新的 API 端点 ==========

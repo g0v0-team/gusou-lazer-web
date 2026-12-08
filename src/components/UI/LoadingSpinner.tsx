@@ -1,5 +1,5 @@
 import Spinner from '../primitives/Spinner';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg';

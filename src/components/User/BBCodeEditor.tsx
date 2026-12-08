@@ -28,8 +28,8 @@ import {
 } from 'lucide-react';
 import LoadingSpinner from '../UI/LoadingSpinner';
 import { Popover } from '../primitives/Popover';
-import { formatBBCodeIssue, formatBBCodeWarning } from '../../utils/bbcodeParser';
-import { useBBCodeParse } from '../../hooks/useBBCodeParse';
+import { formatBBCodeIssue, formatBBCodeWarning } from '@/utils/bbcodeParser';
+import { useBBCodeParse } from '@/hooks/useBBCodeParse';
 import BBCodeRenderer from '../BBCode/BBCodeRenderer';
 import BBCodeColorPicker from './BBCodeColorPicker';
 import BBCodeHelpPanel from './BBCodeHelpPanel';

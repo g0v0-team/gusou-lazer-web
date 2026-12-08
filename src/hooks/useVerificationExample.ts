@@ -1,5 +1,5 @@
 // 这是一个使用示例，展示如何手动触发验证流程
-import { useVerification } from '../contexts/useVerification';
+import { useVerification } from '@/contexts/useVerification';
 
 export const useVerificationExample = () => {
   const { showVerificationModal } = useVerification();

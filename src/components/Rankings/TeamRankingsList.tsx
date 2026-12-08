@@ -3,8 +3,8 @@ import { FiUsers } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import TeamRankingCard, { TEAM_RANKING_ROW_GRID } from './TeamRankingCard';
 import EmptyState from '../primitives/EmptyState';
-import { cn } from '../../utils/cn';
-import type { TeamRankingsResponse, GameMode, RankingType, TeamRanking } from '../../types';
+import { cn } from '@/utils/cn';
+import type { TeamRankingsResponse, GameMode, RankingType, TeamRanking } from '@/types';
 
 interface Props {
   rankings: TeamRankingsResponse | null;

@@ -1,4 +1,4 @@
-import type { User } from '../types';
+import type { User } from '@/types';
 
 const SESSION_ENDPOINT = '/api/auth/session';
 

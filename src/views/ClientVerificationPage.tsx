@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FiAlertCircle, FiCheckCircle, FiShield, FiXCircle } from 'react-icons/fi';
-import { useAuth } from '../contexts/AuthContext';
-import { deviceAPI } from '../utils/api';
-import { isVerificationError } from '../utils/api/verification';
+import { useAuth } from '@/contexts/AuthContext';
+import { deviceAPI } from '@/utils/api';
+import { isVerificationError } from '@/utils/api/verification';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
 
 type Outcome = 'confirm' | 'allowed' | 'denied';

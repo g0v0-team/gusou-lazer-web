@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { beatmapAPI } from '../../utils/api';
+import { beatmapAPI } from '@/utils/api';
 
 interface BeatmapLinkProps {
   beatmapUrl?: string;

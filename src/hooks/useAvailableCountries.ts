@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { rankingsAPI } from '../utils/api';
-import type { GameMode } from '../types';
+import { rankingsAPI } from '@/utils/api';
+import type { GameMode } from '@/types';
 
 interface Country {
   code: string;

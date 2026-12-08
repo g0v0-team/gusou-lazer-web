@@ -4,7 +4,7 @@ import type {
   SetDefaultModeResponse,
   GetUserPreferencesResponse,
   UpdateUserPreferencesRequest,
-} from '../../types';
+} from '@/types';
 
 export const preferencesAPI = {
   // 设置默认游戏模式 (Legacy)

@@ -1,11 +1,11 @@
 import type { TFunction } from 'i18next';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { userAPI } from '../../utils/api';
-import type { UserActivity } from '../../types';
-import { getUserPageSsrActivityLimit } from '../../utils/userPageSsr';
-import { getModeIconClass, getModeLabel } from '../../utils/modeIcon';
-import { cn } from '../../utils/cn';
+import { userAPI } from '@/utils/api';
+import type { UserActivity } from '@/types';
+import { getUserPageSsrActivityLimit } from '@/utils/userPageSsr';
+import { getModeIconClass, getModeLabel } from '@/utils/modeIcon';
+import { cn } from '@/utils/cn';
 import { Button, EmptyState, Skeleton, Spinner } from '../primitives';
 import BeatmapLink from '../UI/BeatmapLink';
 import ProfileSectionHeader from './ProfileSectionHeader';

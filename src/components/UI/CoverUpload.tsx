@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import { FiUpload, FiX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { userAPI } from '../../utils/api';
+import { userAPI } from '@/utils/api';
 import ImageCropper from './ImageCropper';
-import { getApiErrorMessage } from '../../utils/typeGuards';
+import { getApiErrorMessage } from '@/utils/typeGuards';
 
 interface CoverUploadProps {
   userId?: number;

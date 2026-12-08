@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 interface EmptyStateProps {
   /** 40px 描边图标；不传则只排文字，用于行内小空态 */

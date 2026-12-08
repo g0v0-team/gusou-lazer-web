@@ -1,9 +1,9 @@
 import { useId } from 'react';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
-import type { ModDefinition, ModSettingDefinition, ScoreMod } from '../../types/mods';
-import { getModDefinition, getModTypeColor } from '../../data/mods';
-import { t } from '../../utils/i18n';
+import type { ModDefinition, ModSettingDefinition, ScoreMod } from '@/types';
+import { getModDefinition, getModTypeColor } from '@/data/mods';
+import { t } from '@/utils/i18n';
 
 type ModIconSize = 'sm' | 'md' | 'lg';
 

@@ -4,8 +4,8 @@ import { FiUsers, FiTrendingUp } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import RankBadge from '../UI/RankBadge';
 import Flag from '../primitives/Flag';
-import { cn } from '../../utils/cn';
-import type { TeamRanking, GameMode, RankingType } from '../../types';
+import { cn } from '@/utils/cn';
+import type { TeamRanking, GameMode, RankingType } from '@/types';
 
 interface Props {
   ranking: TeamRanking;

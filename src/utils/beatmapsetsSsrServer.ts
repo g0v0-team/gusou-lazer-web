@@ -1,5 +1,5 @@
-import type { BeatmapsetSearchResponse } from '../types';
-import { API_BASE_URL } from './api/baseUrl';
+import type { BeatmapsetSearchResponse } from '@/types';
+import { API_BASE_URL } from '@/utils/api';
 import type { BeatmapsetsSsrDocumentPayload } from './beatmapsetsSsr';
 
 const normalizeBeatmapsetsPath = (pathname: string): boolean => /^\/beatmapsets\/?$/.test(pathname);

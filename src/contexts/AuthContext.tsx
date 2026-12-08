@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authAPI, userAPI, handleApiError, CLIENT_CONFIG } from '../utils/api';
-import { clearServerAuthSession, syncServerAuthSession } from '../utils/authSession';
-import { clearRelationshipStatusCache } from '../hooks/useFriendRelationship';
+import { authAPI, userAPI, handleApiError, CLIENT_CONFIG } from '@/utils/api';
+import { clearServerAuthSession, syncServerAuthSession } from '@/utils/authSession';
+import { clearRelationshipStatusCache } from '@/hooks/useFriendRelationship';
 import { useVerification } from './useVerification';
-import type { User, TokenResponse } from '../types';
+import type { User, TokenResponse } from '@/types';
 import toast from 'react-hot-toast';
 
 interface AuthContextType {

@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { FiUserX, FiMoreHorizontal } from 'react-icons/fi';
 import ConfirmDialog from '../primitives/ConfirmDialog';
 import { useTranslation } from 'react-i18next';
-import { teamsAPI, handleApiError } from '../../utils/api';
+import { teamsAPI, handleApiError } from '@/utils/api';
 import { useAuth } from '../../hooks/useAuth';
 import toast from 'react-hot-toast';
-import type { User, Team } from '../../types';
+import type { User, Team } from '@/types';
 
 interface Props {
   member: User;

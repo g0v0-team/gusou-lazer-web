@@ -1,4 +1,4 @@
-import type { AppLanguages } from '../../i18n/resources';
+import type { AppLanguages } from '@/i18n/resources';
 import type { DynamicSeoData, SeoCopy } from './types';
 
 const DEFAULT_SEO: Record<AppLanguages, SeoCopy> = {

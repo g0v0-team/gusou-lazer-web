@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { FiAlertTriangle } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { userAPI } from '../../utils/api';
-import { isRecord } from '../../utils/typeGuards';
+import { userAPI } from '@/utils/api';
+import { isRecord } from '@/utils/typeGuards';
 import { Button, Field, Input, Modal } from '../primitives';
 
 interface TotpDisableModalProps {

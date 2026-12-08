@@ -6,8 +6,8 @@ import type {
   TeamDetailResponse,
   TopUsersResponse,
   User,
-} from '../types';
-import { API_BASE_URL } from './api/baseUrl';
+} from '@/types';
+import { API_BASE_URL } from '@/utils/api';
 
 export interface PublicPageSsrData {
   pathname: string;

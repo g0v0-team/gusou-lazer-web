@@ -1,6 +1,6 @@
 import { Children, cloneElement, forwardRef, isValidElement, useId } from 'react';
 import type { InputHTMLAttributes, ReactElement, ReactNode, TextareaHTMLAttributes } from 'react';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 /** 输入控件的唯一外观。改造前有 3 套输入框、3 种 focus ring、5 种圆角。 */
 const fieldBase =

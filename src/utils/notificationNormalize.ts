@@ -1,5 +1,5 @@
 import { isRecord } from './typeGuards';
-import type { APINotification, NotificationDetails } from '../types';
+import type { APINotification, NotificationDetails } from '@/types';
 
 const toFiniteNumber = (value: unknown): number | null => {
   if (typeof value === 'number') {

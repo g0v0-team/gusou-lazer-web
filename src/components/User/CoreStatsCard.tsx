@@ -2,8 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import TextSkeleton from '../UI/TextSkeleton';
-import { GAME_MODE_COLORS } from '../../types';
-import type { UserStatistics, GameMode } from '../../types';
+import { GAME_MODE_COLORS } from '@/types';
+import type { UserStatistics, GameMode } from '@/types';
 
 interface CoreStatsCardProps {
   statistics?: UserStatistics;

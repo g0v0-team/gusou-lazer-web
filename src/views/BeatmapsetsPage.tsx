@@ -34,19 +34,19 @@ import {
   Sparkles,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { beatmapAPI } from '../utils/api';
-import { formatDuration, formatNumber } from '../utils/format';
-import { getErrorMessage } from '../utils/typeGuards';
-import { getStarDifficultyColor } from '../utils/starRating';
+import { beatmapAPI } from '@/utils/api';
+import { formatDuration, formatNumber } from '@/utils/format';
+import { getErrorMessage } from '@/utils/typeGuards';
+import { getStarDifficultyColor } from '@/utils/starRating';
 import StarRatingBadge from '../components/UI/StarRatingBadge';
 import LazyImage from '../components/UI/LazyImage';
-import { useUserPreferences } from '../hooks/useUserPreferences';
-import { AudioPlayButton, AudioPlayerControls } from '../components/UI/AudioPlayer';
+import { useUserPreferences } from '@/hooks/useUserPreferences';
+import { AudioPlayButton, AudioPlayerControls } from '@/components/UI/AudioPlayer';
 import {
   getBeatmapsetsSsrMaxAge,
   getBeatmapsetsSsrPayloadFromDocument,
-} from '../utils/beatmapsetsSsr';
-import { useSsrData } from '../contexts/useSsrData';
+} from '@/utils/beatmapsetsSsr';
+import { useSsrData } from '@/contexts/useSsrData';
 import Spinner from '../components/primitives/Spinner';
 import type {
   BeatmapsetSearchCategory,
@@ -60,7 +60,7 @@ import type {
   BeatmapsetSearchResult,
   BeatmapsetSearchSort,
   BeatmapsetSearchBeatmap,
-} from '../types';
+} from '@/types';
 
 type FilterOption<T extends string> = {
   value: T;

@@ -4,9 +4,9 @@ import { Tooltip } from 'react-tooltip';
 import { useTranslation } from 'react-i18next';
 import RankBadge from '../UI/RankBadge';
 import LazyAvatar from '../UI/LazyAvatar';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 import Flag from '../primitives/Flag';
-import type { UserRanking, GameMode, RankingType } from '../../types';
+import type { UserRanking, GameMode, RankingType } from '@/types';
 
 interface Props {
   ranking: UserRanking;

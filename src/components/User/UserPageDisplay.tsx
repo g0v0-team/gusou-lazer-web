@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { User } from '../../types';
+import type { User } from '@/types';
 import { useAuth } from '../../hooks/useAuth';
 import { FaEdit, FaUser } from 'react-icons/fa';
 import ContentContainer from '../UI/ContentContainer';
@@ -8,7 +8,7 @@ import UserPageEditModal from './UserPageEditModal';
 import ProfileSectionHeader from './ProfileSectionHeader';
 import { Button, EmptyState } from '../primitives';
 import BBCodeRenderer from '../BBCode/BBCodeRenderer';
-import { parseBBCode } from '../../utils/bbcodeParser';
+import { parseBBCode } from '@/utils/bbcodeParser';
 
 interface UserPageDisplayProps {
   user: User;

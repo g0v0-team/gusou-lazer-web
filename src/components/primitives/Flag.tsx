@@ -1,5 +1,5 @@
 import type { ImgHTMLAttributes } from 'react';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 interface FlagProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'width' | 'height'> {
   /** ISO 3166-1 alpha-2，大小写都行 */

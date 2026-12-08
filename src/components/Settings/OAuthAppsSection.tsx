@@ -12,8 +12,8 @@ import {
 } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { oauthAPI } from '../../utils/api';
-import type { OAuthApp, CreateOAuthAppResponse } from '../../types/oauth';
+import { oauthAPI } from '@/utils/api';
+import type { OAuthApp, CreateOAuthAppResponse } from '@/types';
 import Spinner from '../primitives/Spinner';
 
 const OAuthAppsSection: React.FC = () => {

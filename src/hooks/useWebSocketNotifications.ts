@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { notificationsAPI } from '../utils/api';
-import { apiCache } from '../utils/apiCache';
-import { API_BASE_URL } from '../utils/api/baseUrl';
-import { isRecord } from '../utils/typeGuards';
-import { isChannelNotification, normalizeNotification } from '../utils/notificationNormalize';
-import { getNotificationDisplay, toToastText } from '../utils/notificationText';
-import type { SocketMessage, APINotification, ChatMessage, User } from '../types';
-import { showCustomToast } from '../components/customToastUtils';
+import { notificationsAPI } from '@/utils/api';
+import { apiCache } from '@/utils/apiCache';
+import { API_BASE_URL } from '@/utils/api';
+import { isRecord } from '@/utils/typeGuards';
+import { isChannelNotification, normalizeNotification } from '@/utils/notificationNormalize';
+import { getNotificationDisplay, toToastText } from '@/utils/notificationText';
+import type { SocketMessage, APINotification, ChatMessage, User } from '@/types';
+import { showCustomToast } from '@/components/customToastUtils';
 
 // 生成唯一通知 ID 的函数
 let notificationIdCounter = 0;

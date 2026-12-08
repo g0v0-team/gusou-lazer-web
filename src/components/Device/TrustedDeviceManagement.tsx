@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { FiTrash2, FiShield } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { deviceAPI } from '../../utils/api';
-import type { TrustedDevice, TrustedDevicesResponse } from '../../types/device';
+import { deviceAPI } from '@/utils/api';
+import type { TrustedDevice, TrustedDevicesResponse } from '@/types';
 import RemoveDeviceModal from './RemoveDeviceModal';
 import {
   DeviceBadge,
@@ -12,8 +12,8 @@ import {
   DeviceRow,
   DeviceSectionHeader,
 } from './DeviceListParts';
-import { getDeviceDisplayName, getDeviceRowView } from '../../utils/deviceDisplay';
-import { formatDateTimeShort } from '../../utils/format';
+import { getDeviceDisplayName, getDeviceRowView } from '@/utils/deviceDisplay';
+import { formatDateTimeShort } from '@/utils/format';
 
 interface TrustedDeviceManagementProps {
   className?: string;

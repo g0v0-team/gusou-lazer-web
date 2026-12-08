@@ -1,6 +1,6 @@
 import { FiBell, FiMessageCircle } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 interface NavbarActivityProps {
   /** 聊天未读（频道消息/团队频道） */

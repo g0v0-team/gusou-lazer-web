@@ -4,8 +4,8 @@ import Navbar from './Navbar';
 import UnofficialProjectNotice from '../UI/UnofficialProjectNotice';
 import { Toaster } from 'react-hot-toast';
 import { useAuth } from '../../hooks/useAuth';
-import { NotificationProvider } from '../../contexts/NotificationContext';
-import { MessageCenterProvider } from '../../contexts/MessageCenterContext';
+import { NotificationProvider } from '@/contexts/NotificationContext';
+import { MessageCenterProvider } from '@/contexts/MessageCenterContext';
 import MessageCenterOverlay from '../Chat/MessageCenterOverlay';
 import RouteGuard from '../Auth/RouteGuard';
 

@@ -2,7 +2,7 @@ import React from 'react';
 import UserChip from '../UI/UserChip';
 import UserLink from '../UI/UserLink';
 import UserHoverCard from '../UI/UserHoverCard';
-import type { ChatMessage, User } from '../../types';
+import type { ChatMessage, User } from '@/types';
 import { useTranslation } from 'react-i18next';
 
 interface MessageRowProps {

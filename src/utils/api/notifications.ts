@@ -1,6 +1,6 @@
 import { api } from './client';
 import { normalizeNotification } from '../notificationNormalize';
-import type { APINotification, NotificationsResponse } from '../../types';
+import type { APINotification, NotificationsResponse } from '@/types';
 
 const fetchNotifications = async (): Promise<NotificationsResponse> => {
   const response = await api.get('/api/v2/notifications');

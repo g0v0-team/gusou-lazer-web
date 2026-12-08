@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useAuth } from '../hooks/useAuth';
-import { preferencesAPI } from '../utils/api';
-import { hexToHue, normalizeHexColor } from '../utils/oklch';
+import { preferencesAPI } from '@/utils/api';
+import { hexToHue, normalizeHexColor } from '@/utils/oklch';
 
 interface ProfileColorContextType {
   profileColor: string;

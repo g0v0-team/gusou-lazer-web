@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { FaEllipsisV, FaThumbtack, FaDownload } from 'react-icons/fa';
 import { Eye } from 'lucide-react';
-import { scoreAPI, handleApiError } from '../../utils/api';
+import { scoreAPI, handleApiError } from '@/utils/api';
 import toast from 'react-hot-toast';
 import {
   useFloating,

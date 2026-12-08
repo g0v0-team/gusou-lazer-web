@@ -3,10 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { FiEdit, FiTrash2, FiUserPlus, FiLogOut, FiMoreHorizontal } from 'react-icons/fi';
 import ConfirmDialog from '../primitives/ConfirmDialog';
 import { useTranslation } from 'react-i18next';
-import { teamsAPI, handleApiError } from '../../utils/api';
+import { teamsAPI, handleApiError } from '@/utils/api';
 import { useAuth } from '../../hooks/useAuth';
 import toast from 'react-hot-toast';
-import type { Team, User } from '../../types';
+import type { Team, User } from '@/types';
 
 interface Props {
   team: Team;

@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { ScoreDetail } from '../../types';
+import type { ScoreDetail } from '@/types';
 
 export const scoreAPI = {
   // 获取成绩详情

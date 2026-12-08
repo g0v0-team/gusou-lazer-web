@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { findRouteMeta } from '../../config/routeMeta';
+import { findRouteMeta } from '@/config/routeMeta';
 import Spinner from '../primitives/Spinner';
 
 /**

@@ -16,7 +16,7 @@ import {
 } from '@floating-ui/react';
 import type { Placement } from '@floating-ui/react';
 import { FiCheck } from 'react-icons/fi';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 /**
  * 全站唯一的浮层基元：贴着触发元素定位、Esc / 点外部关闭、方向键在条目间移动。

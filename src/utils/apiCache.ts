@@ -1,5 +1,5 @@
 import { chatAPI, userAPI } from './api';
-import type { ChatChannel, ChatMessage, User } from '../types';
+import type { ChatChannel, ChatMessage, User } from '@/types';
 
 // API缓存管理器
 class APICache {

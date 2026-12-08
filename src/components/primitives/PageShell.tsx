@@ -1,5 +1,5 @@
 import type { ElementType, ReactNode } from 'react';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 export type ShellWidth = 'wide' | 'default' | 'narrow' | 'prose';
 

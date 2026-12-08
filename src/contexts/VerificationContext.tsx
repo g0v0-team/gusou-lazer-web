@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { VerificationModal } from '../components/VerificationModal/VerificationModal';
+import { VerificationModal } from '@/components/VerificationModal';
 import {
   verificationAPI,
   isVerificationError,
   getVerificationMethod,
-} from '../utils/api/verification';
-import { setGlobalVerificationHandler } from '../utils/api/client';
+} from '@/utils/api/verification';
+import { setGlobalVerificationHandler } from '@/utils/api/client';
 import { VerificationContext } from './verificationContextCore';
 import type { VerificationContextType, VerificationProviderProps } from './verificationContextCore';
 

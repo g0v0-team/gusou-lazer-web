@@ -7,7 +7,7 @@ import type {
   RefreshSecretResponse,
   GenerateCodeRequest,
   GenerateCodeResponse,
-} from '../../types/oauth';
+} from '@/types';
 
 /**
  * OAuth 应用管理 API

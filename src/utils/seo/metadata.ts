@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { AppLanguages } from '../../i18n/resources';
+import type { AppLanguages } from '@/i18n/resources';
 import { getSeoCopy } from './copy';
 import { getLocalizedPath, PRIVATE_PATHS } from './paths';
 import type { DynamicSeoData } from './types';

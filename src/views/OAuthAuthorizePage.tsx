@@ -3,9 +3,9 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { Trans, useTranslation } from 'react-i18next';
 import { FiAlertCircle, FiCheck, FiExternalLink, FiKey } from 'react-icons/fi';
 import toast from 'react-hot-toast';
-import { useAuth } from '../contexts/AuthContext';
-import { oauthAPI, userAPI } from '../utils/api';
-import type { OAuthApp, User } from '../types';
+import { useAuth } from '@/contexts/AuthContext';
+import { oauthAPI, userAPI } from '@/utils/api';
+import type { OAuthApp, User } from '@/types';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
 import UserLink from '../components/UI/UserLink';
 

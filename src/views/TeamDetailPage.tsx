@@ -2,12 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { FiArrowLeft, FiUsers, FiCalendar, FiAward } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import { teamsAPI, handleApiError } from '../utils/api';
+import { teamsAPI, handleApiError } from '@/utils/api';
 import TeamDetailUserCard from '../components/Rankings/TeamDetailUserCard';
 import TeamActions from '../components/Teams/TeamActions';
 import MemberActions from '../components/Teams/MemberActions';
-import type { TeamDetailResponse, User, GameMode } from '../types';
-import { useSsrData } from '../contexts/useSsrData';
+import type { TeamDetailResponse, User, GameMode } from '@/types';
+import { useSsrData } from '@/contexts/useSsrData';
 import Spinner from '../components/primitives/Spinner';
 
 const TeamDetailPage: React.FC = () => {

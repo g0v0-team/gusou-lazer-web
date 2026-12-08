@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { FiX } from 'react-icons/fi';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 export type ModalSize = 'sm' | 'md' | 'lg';
 

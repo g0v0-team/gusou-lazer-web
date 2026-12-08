@@ -1,9 +1,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import RankBadge from '../UI/RankBadge';
-import { GAME_MODE_COLORS } from '../../types';
-import type { CountryRanking, GameMode } from '../../types';
-import { getCountryName } from '../../utils/countryName';
+import { GAME_MODE_COLORS } from '@/types';
+import type { CountryRanking, GameMode } from '@/types';
+import { getCountryName } from '@/utils/countryName';
 import Flag from '../primitives/Flag';
 
 interface Props {

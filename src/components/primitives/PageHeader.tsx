@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 interface PageHeaderProps {
   /** 页面标题。每页只有一个 h1，全站统一 2xl，左对齐 */

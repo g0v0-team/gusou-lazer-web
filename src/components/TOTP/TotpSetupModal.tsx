@@ -4,8 +4,8 @@ import { FiX, FiShield, FiDownload, FiEye, FiEyeOff } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
 import toast from 'react-hot-toast';
-import { userAPI, type TOTPCreateStart, type TOTPBackupCodes } from '../../utils/api';
-import { isRecord } from '../../utils/typeGuards';
+import { userAPI, type TOTPCreateStart, type TOTPBackupCodes } from '@/utils/api';
+import { isRecord } from '@/utils/typeGuards';
 import Spinner from '../primitives/Spinner';
 
 interface TotpSetupModalProps {

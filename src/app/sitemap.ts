@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { SUPPORTED_LANGUAGES } from '../i18n/config';
-import { SITE_URL } from '../utils/seo';
+import { SUPPORTED_LANGUAGES } from '@/i18n/config';
+import { SITE_URL } from '@/utils/seo';
 
 const PUBLIC_PATHS = [
   { path: '', changeFrequency: 'weekly', priority: 1 },

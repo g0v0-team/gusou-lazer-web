@@ -1,4 +1,4 @@
-import type { AppLanguages } from '../../i18n/resources';
+import type { AppLanguages } from '@/i18n/resources';
 import { getSeoCopy } from './copy';
 import { getLocalizedPath } from './paths';
 import { SITE_URL } from './site';

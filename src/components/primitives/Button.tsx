@@ -7,7 +7,7 @@ import type {
 } from 'react';
 import { Link } from 'react-router-dom';
 import Spinner from './Spinner';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'profile';
 export type ButtonSize = 'sm' | 'md' | 'lg';

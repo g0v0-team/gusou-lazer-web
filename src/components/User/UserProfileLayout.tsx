@@ -6,7 +6,7 @@ import RankHistoryChart from '../UI/RankHistoryChart';
 import PlayerRankCard from '../User/PlayerRankCard';
 import StatsCard from '../User/StatsCard';
 import LevelProgress from '../UI/LevelProgress';
-import { type User, type GameMode, type BestScore, type UserActivity } from '../../types';
+import { type User, type GameMode, type BestScore, type UserActivity } from '@/types';
 import FriendStats from './FriendStats';
 import UserRecentActivity from './UserRecentActivity';
 import UserPinnedScores from './UserPinnedScores';
@@ -17,8 +17,8 @@ import RestrictedBanner from './RestrictedBanner';
 import { FaTools, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { Tooltip } from 'react-tooltip';
 import { useAuth } from '../../hooks/useAuth';
-import { useUserPreferences } from '../../hooks/useUserPreferences';
-import { useProfileColor } from '../../contexts/ProfileColorContext';
+import { useUserPreferences } from '@/hooks/useUserPreferences';
+import { useProfileColor } from '@/contexts/ProfileColorContext';
 import Flag from '../primitives/Flag';
 
 interface UserProfileLayoutProps {

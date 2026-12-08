@@ -1,6 +1,6 @@
 import { useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 /** tab 的 DOM id；调用方给 tabpanel 标注 aria-labelledby 时用同一个基名 */
 export const tabId = (base: string, value: string) => `${base}-tab-${value}`;

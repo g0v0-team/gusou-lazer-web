@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { friendsAPI, handleApiError } from '../utils/api';
-import { getApiErrorStatus, getApiErrorMessage, getErrorMessage } from '../utils/typeGuards';
+import { friendsAPI, handleApiError } from '@/utils/api';
+import { getApiErrorStatus, getApiErrorMessage, getErrorMessage } from '@/utils/typeGuards';
 
 export type FriendStatus = {
   isFriend: boolean;

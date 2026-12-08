@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiChevronDown } from 'react-icons/fi';
-import { getCountryName } from '../../utils/countryName';
+import { getCountryName } from '@/utils/countryName';
 import Spinner from '../primitives/Spinner';
 import Flag from '../primitives/Flag';
 import { Popover, PopoverItem, PopoverNote } from '../primitives/Popover';

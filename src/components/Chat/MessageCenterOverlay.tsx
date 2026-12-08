@@ -13,13 +13,13 @@ import {
 } from 'react-icons/fi';
 import { useAuth } from '../../hooks/useAuth';
 // 使用全局通知上下文，避免与 Navbar 各自实例不同步
-import { useNotificationContext } from '../../contexts/useNotificationContext';
-import { useMessageCenter } from '../../contexts/useMessageCenter';
-import type { MessageCenterTarget } from '../../contexts/messageCenterContextCore';
-import { useWebSocketNotifications } from '../../hooks/useWebSocketNotifications';
-import { chatAPI, teamsAPI } from '../../utils/api';
-import { apiCache } from '../../utils/apiCache';
-import { DEFAULT_AVATAR_URL } from '../../utils/avatar';
+import { useNotificationContext } from '@/contexts/useNotificationContext';
+import { useMessageCenter } from '@/contexts/useMessageCenter';
+import type { MessageCenterTarget } from '@/contexts/messageCenterContextCore';
+import { useWebSocketNotifications } from '@/hooks/useWebSocketNotifications';
+import { chatAPI, teamsAPI } from '@/utils/api';
+import { apiCache } from '@/utils/apiCache';
+import { DEFAULT_AVATAR_URL } from '@/utils/avatar';
 import { useTranslation } from 'react-i18next';
 
 import MessageRow from './MessageRow';
@@ -30,9 +30,9 @@ import MessageInput from './MessageInput';
 import NotificationCard from '../Notification/NotificationCard';
 import ChatLoadingOverlay from './ChatLoadingOverlay';
 import PrivateMessageModal from './PrivateMessageModal';
-import type { ChatChannel, ChatMessage, APINotification } from '../../types';
-import { getNotificationAction } from '../../utils/notificationText';
-import { getApiErrorStatus } from '../../utils/typeGuards';
+import type { ChatChannel, ChatMessage, APINotification } from '@/types';
+import { getNotificationAction } from '@/utils/notificationText';
+import { getApiErrorStatus } from '@/utils/typeGuards';
 import toast from 'react-hot-toast';
 import Spinner from '../primitives/Spinner';
 import EmptyState from '../primitives/EmptyState';

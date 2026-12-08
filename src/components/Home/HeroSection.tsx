@@ -3,7 +3,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import InfoCard from '../InfoCard';
-import { features } from '../../data/features';
+import { features } from '@/data/features';
 import {
   FaDesktop,
   FaRocket,

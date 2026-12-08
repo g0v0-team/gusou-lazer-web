@@ -1,6 +1,6 @@
 import { api } from './client';
 import { getApiErrorStatus } from '../typeGuards';
-import type { ChannelDetailResponse, ChatChannel, ChatUpdatesResponse } from '../../types/chat';
+import type { ChannelDetailResponse, ChatChannel, ChatUpdatesResponse } from '@/types';
 
 export const chatAPI = {
   getChannels: async () => {

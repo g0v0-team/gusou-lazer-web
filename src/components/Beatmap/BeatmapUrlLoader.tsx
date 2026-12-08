@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { beatmapAPI } from '../../utils/api';
+import { beatmapAPI } from '@/utils/api';
 import toast from 'react-hot-toast';
 import { ExternalLink, Search } from 'lucide-react';
-import type { Beatmap, Beatmapset } from '../../types';
+import type { Beatmap, Beatmapset } from '@/types';
 import Spinner from '../primitives/Spinner';
 
 interface BeatmapUrlLoaderProps {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigationType } from 'react-router-dom';
-import { rankingsAPI, handleApiError } from '../utils/api';
+import { rankingsAPI, handleApiError } from '@/utils/api';
 import CountrySelect from '../components/UI/CountrySelect';
 import RankingTypeSelector from '../components/UI/RankingTypeSelector';
 import UserRankingsList from '../components/Rankings/UserRankingsList';
@@ -10,8 +10,8 @@ import TeamRankingsList from '../components/Rankings/TeamRankingsList';
 import PaginationControls from '../components/Rankings/PaginationControls';
 import RankingsSkeleton from '../components/Rankings/RankingsSkeleton';
 import GameModeSelector from '../components/UI/GameModeSelector';
-import { useAvailableCountries } from '../hooks/useAvailableCountries';
-import { useUrlState } from '../hooks/useUrlState';
+import { useAvailableCountries } from '@/hooks/useAvailableCountries';
+import { useUrlState } from '@/hooks/useUrlState';
 import type {
   GameMode,
   TopUsersResponse,
@@ -19,8 +19,8 @@ import type {
   TeamRankingsResponse,
   TabType,
   RankingType,
-} from '../types';
-import { useSsrData } from '../contexts/useSsrData';
+} from '@/types';
+import { useSsrData } from '@/contexts/useSsrData';
 import { PageShell, PageHeader, Tabs, tabId, tabPanelId } from '../components/primitives';
 
 const RANKINGS_TABS_ID = 'rankings-scope';

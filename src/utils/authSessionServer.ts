@@ -1,5 +1,5 @@
-import type { User } from '../types';
-import { API_BASE_URL } from './api/baseUrl';
+import type { User } from '@/types';
+import { API_BASE_URL } from '@/utils/api';
 
 export const AUTH_SESSION_COOKIE = 'g0v0_auth_session';
 

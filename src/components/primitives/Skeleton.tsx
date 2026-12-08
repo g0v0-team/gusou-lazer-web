@@ -1,4 +1,4 @@
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 interface SkeletonProps {
   /** 文本行数；每行高度由 `lineHeight` 决定 */

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Hash, Lock, MessageCircle, Users } from 'lucide-react';
-import type { ChatChannel } from '../../types';
-import { DEFAULT_AVATAR_URL, nextAvatarFallback } from '../../utils/avatar';
+import type { ChatChannel } from '@/types';
+import { DEFAULT_AVATAR_URL, nextAvatarFallback } from '@/utils/avatar';
 import UnreadCount from '../primitives/UnreadCount';
 
 interface ChannelItemProps {

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiX, FiSend, FiSearch } from 'react-icons/fi';
-import { chatAPI } from '../../utils/api';
+import { chatAPI } from '@/utils/api';
 import Avatar from '../UI/Avatar';
-import type { User, ChatChannel } from '../../types';
+import type { User, ChatChannel } from '@/types';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 

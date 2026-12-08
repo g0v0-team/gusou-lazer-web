@@ -3,7 +3,7 @@ import {
   AUTH_SESSION_COOKIE,
   fetchAuthenticatedUser,
   getAuthSessionCookieOptions,
-} from '../../../../utils/authSessionServer';
+} from '@/utils/authSessionServer';
 
 const isSameOrigin = (request: Request): boolean => {
   const origin = request.headers.get('origin');

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 export type UnreadVariant = 'badge' | 'inline' | 'dot';
 export type UnreadTone = 'danger' | 'accent';

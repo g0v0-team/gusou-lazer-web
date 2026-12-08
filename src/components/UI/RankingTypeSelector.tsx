@@ -2,7 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiAward, FiChevronDown, FiTrendingUp } from 'react-icons/fi';
 import { Popover, PopoverItem } from '../primitives/Popover';
-import type { RankingType } from '../../types';
+import type { RankingType } from '@/types';
 
 interface RankingTypeSelectorProps {
   value: RankingType;

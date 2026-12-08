@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { FiCheck } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { preferencesAPI } from '../../utils/api';
+import { preferencesAPI } from '@/utils/api';
 import GameModeSelector from '../UI/GameModeSelector';
 import CustomSelect from '../UI/CustomSelect';
 import ProfileColorPicker from './ProfileColorPicker';
-import { DEFAULT_PROFILE_COLOR, useProfileColor } from '../../contexts/ProfileColorContext';
-import { normalizeHexColor } from '../../utils/oklch';
-import type { UserPreferences, BeatmapsetCardSize, BeatmapDownload } from '../../types';
+import { DEFAULT_PROFILE_COLOR, useProfileColor } from '@/contexts/ProfileColorContext';
+import { normalizeHexColor } from '@/utils/oklch';
+import type { UserPreferences, BeatmapsetCardSize, BeatmapDownload } from '@/types';
 import Spinner from '../primitives/Spinner';
 
 const UserPreferencesSection: React.FC = () => {

@@ -2,7 +2,7 @@ import React from 'react';
 import UserInfoCard from './UserInfoCard';
 import GameStatsCard from './GameStatsCard';
 import CoreStatsCard from './CoreStatsCard';
-import type { UserStatistics, GameMode } from '../../types';
+import type { UserStatistics, GameMode } from '@/types';
 
 interface BasicUserInfo {
   id: number;

@@ -2,9 +2,9 @@ import { useCallback, useContext } from 'react';
 import { Bell } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import FriendStatsRow from './FriendStatsRow';
-import { useFriendRelationship } from '../../hooks/useFriendRelationship';
-import { useAuth } from '../../contexts/AuthContext';
-import { MessageCenterContext } from '../../contexts/messageCenterContextCore';
+import { useFriendRelationship } from '@/hooks/useFriendRelationship';
+import { useAuth } from '@/contexts/AuthContext';
+import { MessageCenterContext } from '@/contexts/messageCenterContextCore';
 import type { User } from '@/types';
 
 export default function FriendStats({

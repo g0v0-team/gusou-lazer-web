@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import UserRankingCard, { RANKING_ROW_GRID } from './UserRankingCard';
 import EmptyState from '../primitives/EmptyState';
 import { Button } from '../primitives';
-import { cn } from '../../utils/cn';
-import type { TopUsersResponse, GameMode, RankingType, UserRanking } from '../../types';
+import { cn } from '@/utils/cn';
+import type { TopUsersResponse, GameMode, RankingType, UserRanking } from '@/types';
 
 interface Props {
   rankings: TopUsersResponse | null;

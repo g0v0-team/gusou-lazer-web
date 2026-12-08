@@ -1,4 +1,4 @@
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 import { RANKING_ROW_GRID } from './UserRankingCard';
 import { TEAM_RANKING_ROW_GRID } from './TeamRankingCard';
 

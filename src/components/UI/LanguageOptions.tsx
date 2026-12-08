@@ -1,5 +1,5 @@
-import type { AppLanguages } from '../../i18n/resources';
-import { LANGUAGES } from '../../i18n/languages';
+import type { AppLanguages } from '@/i18n/resources';
+import { LANGUAGES } from '@/i18n/languages';
 import { PopoverItem } from '../primitives/Popover';
 
 interface LanguageOptionsProps {

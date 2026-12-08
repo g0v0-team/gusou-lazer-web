@@ -4,17 +4,17 @@ import { motion } from 'framer-motion';
 import ThemeSelector from '../UI/ThemeSelector';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
-import { useNotificationContext } from '../../contexts/useNotificationContext';
-import { useMessageCenter } from '../../contexts/useMessageCenter';
+import { useNotificationContext } from '@/contexts/useNotificationContext';
+import { useMessageCenter } from '@/contexts/useMessageCenter';
 import UserDropdown from '../UI/UserDropdown';
 import Avatar from '../UI/Avatar';
 import LanguageSelector from '../UI/LanguageSelector';
 import NavbarActivity from './NavbarActivity';
 import MobileMenuDropdown from './MobileMenuDropdown';
-import type { NavItem } from '../../types';
-import type { AppLanguages } from '../../i18n/resources';
-import { createPageMetadata } from '../../utils/seo';
-import { NAV_ROUTES } from '../../config/routeMeta';
+import type { NavItem } from '@/types';
+import type { AppLanguages } from '@/i18n/resources';
+import { createPageMetadata } from '@/utils/seo';
+import { NAV_ROUTES } from '@/config/routeMeta';
 
 // 将 NavItem 组件提取并使用 memo 优化，防止不必要的重新渲染
 const NavItem = memo<{ item: NavItem }>(({ item }) => {

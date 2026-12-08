@@ -1,5 +1,5 @@
 import React from 'react';
-import type { APINotification, UnreadCount, User } from '../types';
+import type { APINotification, UnreadCount, User } from '@/types';
 
 export interface NotificationContextValue {
   unreadCount: UnreadCount;

@@ -20,7 +20,7 @@ import {
   FloatingPortal,
   FloatingFocusManager,
 } from '@floating-ui/react';
-import { beatmapAPI, scoreAPI, handleApiError } from '../utils/api';
+import { beatmapAPI, scoreAPI, handleApiError } from '@/utils/api';
 import { useAuth } from '../hooks/useAuth';
 import type {
   Beatmapset,
@@ -29,19 +29,19 @@ import type {
   BeatmapScore,
   BeatmapScoresResponse,
   BeatmapLeaderboardType,
-} from '../types';
-import { formatDuration, formatNumber } from '../utils/format';
-import { AudioPlayButton, AudioPlayerControls } from '../components/UI/AudioPlayer';
+} from '@/types';
+import { formatDuration, formatNumber } from '@/utils/format';
+import { AudioPlayButton, AudioPlayerControls } from '@/components/UI/AudioPlayer';
 import GameModeSelector from '../components/UI/GameModeSelector';
 import CustomSelect from '../components/UI/CustomSelect';
 import LazyAvatar from '../components/UI/LazyAvatar';
 import RankBadge from '../components/UI/RankBadge';
 import ModsDisplay from '../components/UI/ModsDisplay';
-import { getErrorMessage } from '../utils/typeGuards';
-import { getStarDifficultyColor, getStarDifficultyTextColor } from '../utils/starRating';
+import { getErrorMessage } from '@/utils/typeGuards';
+import { getStarDifficultyColor, getStarDifficultyTextColor } from '@/utils/starRating';
 import StarRatingBadge from '../components/UI/StarRatingBadge';
 import BeatmapPageSkeleton from '../components/Beatmap/BeatmapPageSkeleton';
-import { useSsrData } from '../contexts/useSsrData';
+import { useSsrData } from '@/contexts/useSsrData';
 import Spinner from '../components/primitives/Spinner';
 import Flag from '../components/primitives/Flag';
 

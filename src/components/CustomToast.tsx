@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { userAPI } from '../utils/api';
-import { DEFAULT_AVATAR_URL } from '../utils/avatar';
+import { userAPI } from '@/utils/api';
+import { DEFAULT_AVATAR_URL } from '@/utils/avatar';
 import { FiMessageCircle, FiUsers, FiBell, FiX } from 'react-icons/fi';
 import Spinner from './primitives/Spinner';
 

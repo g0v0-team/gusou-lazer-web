@@ -2,7 +2,7 @@ import React from 'react';
 import { FiGlobe } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import CountryRankingCard from './CountryRankingCard';
-import type { CountryResponse, CountryRanking, GameMode } from '../../types';
+import type { CountryResponse, CountryRanking, GameMode } from '@/types';
 
 interface Props {
   rankings: CountryResponse | null;

@@ -1,4 +1,4 @@
-import type { BeatmapsetSearchResponse } from '../types';
+import type { BeatmapsetSearchResponse } from '@/types';
 
 const BEATMAPSETS_SSR_SCRIPT_ID = '__BEATMAPSETS_SSR_DATA__';
 const BEATMAPSETS_SSR_MAX_AGE = 60_000;

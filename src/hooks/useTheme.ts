@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { Theme } from '../types';
+import type { Theme } from '@/types';
 
 /**
  * 获取系统主题偏好

@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { notificationsAPI } from '../utils/api';
-import { apiCache } from '../utils/apiCache';
-import { isChannelNotification } from '../utils/notificationNormalize';
+import { notificationsAPI } from '@/utils/api';
+import { apiCache } from '@/utils/apiCache';
+import { isChannelNotification } from '@/utils/notificationNormalize';
 import { useWebSocketNotifications } from './useWebSocketNotifications';
-import type { UnreadCount, APINotification, User } from '../types';
+import type { UnreadCount, APINotification, User } from '@/types';
 
 const EMPTY_UNREAD_COUNT: UnreadCount = {
   total: 0,

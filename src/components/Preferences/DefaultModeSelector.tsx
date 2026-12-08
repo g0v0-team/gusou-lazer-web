@@ -3,8 +3,8 @@ import { motion } from 'framer-motion';
 import { FiCheck } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { preferencesAPI } from '../../utils/api';
-import type { GameMode } from '../../types';
+import { preferencesAPI } from '@/utils/api';
+import type { GameMode } from '@/types';
 import Spinner from '../primitives/Spinner';
 
 // 游戏模式配置

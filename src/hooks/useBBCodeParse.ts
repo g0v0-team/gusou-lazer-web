@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { parseBBCode, type BBCodeParseResult } from '../utils/bbcodeParser';
-import type { BBCodeWorkerRequest, BBCodeWorkerResponse } from '../utils/bbcode.worker';
+import { parseBBCode, type BBCodeParseResult } from '@/utils/bbcodeParser';
+import type { BBCodeWorkerRequest, BBCodeWorkerResponse } from '@/utils/bbcode.worker';
 
 type WorkerState = 'connecting' | 'ready' | 'unavailable';
 

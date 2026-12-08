@@ -4,13 +4,13 @@ import type { TFunction } from 'i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaTimes } from 'react-icons/fa';
 import { AlertCircle, AlertTriangle, Save } from 'lucide-react';
-import type { User } from '../../types';
+import type { User } from '@/types';
 import BBCodeEditor from './BBCodeEditor';
 import type { BBCodeView } from './BBCodeEditor';
-import { userAPI } from '../../utils/api';
-import { formatBBCodeIssue, validateBBCodeStructure } from '../../utils/bbcodeParser';
+import { userAPI } from '@/utils/api';
+import { formatBBCodeIssue, validateBBCodeStructure } from '@/utils/bbcodeParser';
 import { useAuth } from '../../hooks/useAuth';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Spinner from '../primitives/Spinner';
 
 interface UserPageEditModalProps {

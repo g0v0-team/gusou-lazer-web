@@ -13,10 +13,10 @@ import BeatmapLink from '../components/UI/BeatmapLink';
 import UserLink from '../components/UI/UserLink';
 import StarRatingBadge from '../components/UI/StarRatingBadge';
 import { useAuth } from '../hooks/useAuth';
-import type { ScoreDetail, ScoreStatistics, User } from '../types';
-import { beatmapAPI, handleApiError, scoreAPI, userAPI } from '../utils/api';
-import { getApiErrorStatus } from '../utils/typeGuards';
-import { useSsrData } from '../contexts/useSsrData';
+import type { ScoreDetail, ScoreStatistics, User } from '@/types';
+import { beatmapAPI, handleApiError, scoreAPI, userAPI } from '@/utils/api';
+import { getApiErrorStatus } from '@/utils/typeGuards';
+import { useSsrData } from '@/contexts/useSsrData';
 import Flag from '../components/primitives/Flag';
 
 type SupportedRulesetId = 0 | 1 | 2 | 3;

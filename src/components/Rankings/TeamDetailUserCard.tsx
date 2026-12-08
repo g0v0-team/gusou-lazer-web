@@ -2,8 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import LazyBackgroundImage from '../UI/LazyBackgroundImage';
 import LazyAvatar from '../UI/LazyAvatar';
-import { GAME_MODE_COLORS } from '../../types';
-import type { UserRanking, GameMode, RankingType } from '../../types';
+import { GAME_MODE_COLORS } from '@/types';
+import type { UserRanking, GameMode, RankingType } from '@/types';
 import Flag from '../primitives/Flag';
 
 interface Props {

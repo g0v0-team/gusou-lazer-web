@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import UserChip from '../UI/UserChip';
 import UserLink from '../UI/UserLink';
 import UserHoverCard from '../UI/UserHoverCard';
-import { friendsAPI } from '../../utils/api';
-import type { FriendRelation, User } from '../../types';
+import { friendsAPI } from '@/utils/api';
+import type { FriendRelation, User } from '@/types';
 import toast from 'react-hot-toast';
 import Spinner from '../primitives/Spinner';
 

@@ -2,8 +2,8 @@ import React, { useCallback, useMemo, useRef, useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiSun, FiMoon, FiMonitor } from 'react-icons/fi';
 import { ArrowLeft } from 'lucide-react';
-import { useTheme } from '../../hooks/useTheme';
-import type { Theme } from '../../types';
+import { useTheme } from '@/hooks/useTheme';
+import type { Theme } from '@/types';
 import { Popover, PopoverItem } from '../primitives/Popover';
 
 interface ThemeOption {

@@ -1,5 +1,5 @@
-import type { Beatmapset } from '../../types';
-import { API_BASE_URL } from '../api/baseUrl';
+import type { Beatmapset } from '@/types';
+import { API_BASE_URL } from '@/utils/api';
 
 const getBeatmapEndpoint = (pathname: string): string | null => {
   const beatmapsetMatch = /^\/beatmapsets\/(\d+)$/.exec(pathname);

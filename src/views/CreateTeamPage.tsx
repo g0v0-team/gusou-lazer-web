@@ -2,12 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiSave, FiImage, FiFlag, FiUsers } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import { teamsAPI, handleApiError } from '../utils/api';
+import { teamsAPI, handleApiError } from '@/utils/api';
 import { useAuth } from '../hooks/useAuth';
 import ImageUploadWithCrop from '../components/UI/ImageUploadWithCrop';
 import MemberSelector from '../components/UI/MemberSelector';
 import toast from 'react-hot-toast';
-import type { User, TeamDetailResponse } from '../types';
+import type { User, TeamDetailResponse } from '@/types';
 import Spinner from '../components/primitives/Spinner';
 import Flag from '../components/primitives/Flag';
 

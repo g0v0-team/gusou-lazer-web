@@ -2,9 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { FiCamera } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { userAPI } from '../../utils/api';
+import { userAPI } from '@/utils/api';
 import AvatarUpload from './AvatarUpload';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 const debugLog = (message: string, data?: unknown) => {
   if (process.env.NODE_ENV === 'development') console.log(message, data);

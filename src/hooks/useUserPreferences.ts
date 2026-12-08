@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { preferencesAPI } from '../utils/api';
-import type { UserPreferences } from '../types';
+import { preferencesAPI } from '@/utils/api';
+import type { UserPreferences } from '@/types';
 import toast from 'react-hot-toast';
 
 /**

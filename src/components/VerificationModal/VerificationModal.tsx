@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Smartphone, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { getErrorMessage, isRecord } from '../../utils/typeGuards';
+import { getErrorMessage, isRecord } from '@/utils/typeGuards';
 
 interface VerificationModalProps {
   isOpen: boolean;

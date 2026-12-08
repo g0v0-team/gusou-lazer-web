@@ -1,4 +1,4 @@
-import type { ChatMessage } from '../../types';
+import type { ChatMessage } from '@/types';
 
 /**
  * 同一人连续发言合并成一组的时间窗口。

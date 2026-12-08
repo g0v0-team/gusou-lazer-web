@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import TextSkeleton from '../UI/TextSkeleton';
-import type { UserStatistics } from '../../types';
+import type { UserStatistics } from '@/types';
 
 interface GameStatsCardProps {
   statistics?: UserStatistics;

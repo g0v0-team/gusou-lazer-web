@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { APINotification } from '../types';
+import type { APINotification } from '@/types';
 
 const readDetail = (details: Record<string, unknown>, key: string): string | undefined => {
   const value = details[key];

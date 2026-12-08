@@ -1,4 +1,4 @@
-import type { AppLanguages } from '../../i18n/resources';
+import type { AppLanguages } from '@/i18n/resources';
 
 export const PRIVATE_PATHS = [
   /^\/login$/,

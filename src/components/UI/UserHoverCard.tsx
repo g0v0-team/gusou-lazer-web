@@ -17,11 +17,11 @@ import {
 import toast from 'react-hot-toast';
 import Avatar from './Avatar';
 import Flag from '../primitives/Flag';
-import { apiCache } from '../../utils/apiCache';
-import { friendsAPI, handleApiError } from '../../utils/api';
+import { apiCache } from '@/utils/apiCache';
+import { friendsAPI, handleApiError } from '@/utils/api';
 import { useAuth } from '../../hooks/useAuth';
-import { MessageCenterContext } from '../../contexts/messageCenterContextCore';
-import type { User } from '../../types';
+import { MessageCenterContext } from '@/contexts/messageCenterContextCore';
+import type { User } from '@/types';
 import { Bell, Check, CircleUser, Heart, MessageCircle, Plus } from 'lucide-react';
 
 /**

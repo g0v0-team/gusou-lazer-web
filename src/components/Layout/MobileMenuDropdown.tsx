@@ -13,11 +13,11 @@ import { ArrowLeft, Languages } from 'lucide-react';
 import ThemeSelector from '../UI/ThemeSelector';
 import LanguageOptions from '../UI/LanguageOptions';
 import { Popover, PopoverItem, PopoverSeparator } from '../primitives/Popover';
-import { useMessageCenter } from '../../contexts/useMessageCenter';
-import { buildLanguagePath, resolveLanguage } from '../../i18n/languages';
-import type { AppLanguages } from '../../i18n/resources';
-import type { NavItem } from '../../types';
-import { cn } from '../../utils/cn';
+import { useMessageCenter } from '@/contexts/useMessageCenter';
+import { buildLanguagePath, resolveLanguage } from '@/i18n/languages';
+import type { AppLanguages } from '@/i18n/resources';
+import type { NavItem } from '@/types';
+import { cn } from '@/utils/cn';
 
 /**
  * 手机端汉堡菜单。

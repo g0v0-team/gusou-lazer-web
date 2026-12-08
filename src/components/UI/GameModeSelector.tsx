@@ -12,9 +12,9 @@ import {
   useInteractions,
   FloatingFocusManager,
 } from '@floating-ui/react';
-import type { GameMode, MainGameMode } from '../../types';
-import { GAME_MODE_NAMES, GAME_MODE_COLORS, GAME_MODE_GROUPS, MAIN_MODE_ICONS } from '../../types';
-import { useProfileColor } from '../../contexts/ProfileColorContext';
+import type { GameMode, MainGameMode } from '@/types';
+import { GAME_MODE_NAMES, GAME_MODE_COLORS, GAME_MODE_GROUPS, MAIN_MODE_ICONS } from '@/types';
+import { useProfileColor } from '@/contexts/ProfileColorContext';
 
 interface ModeDropdownProps {
   mainMode: MainGameMode;

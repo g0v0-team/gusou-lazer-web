@@ -15,7 +15,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import toast from 'react-hot-toast';
-import { userAPI, type TOTPStatus } from '../utils/api';
+import { userAPI, type TOTPStatus } from '@/utils/api';
 import EditableCover from '../components/UI/EditableCover';
 import Avatar from '../components/UI/Avatar';
 import AvatarUpload from '../components/UI/AvatarUpload';

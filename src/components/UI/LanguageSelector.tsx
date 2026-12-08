@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { FiChevronDown } from 'react-icons/fi';
 import { useLocation } from 'react-router-dom';
 import { Languages } from 'lucide-react';
-import type { AppLanguages } from '../../i18n/resources';
-import { buildLanguagePath, resolveLanguage } from '../../i18n/languages';
+import type { AppLanguages } from '@/i18n/resources';
+import { buildLanguagePath, resolveLanguage } from '@/i18n/languages';
 import { Popover } from '../primitives/Popover';
 import LanguageOptions from './LanguageOptions';
 

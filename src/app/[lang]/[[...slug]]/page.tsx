@@ -4,18 +4,18 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import NextApplication from '../../../components/NextApplication';
 import StructuredData from '../../../components/StructuredData';
-import { isSupportedLanguage } from '../../../i18n/config';
-import type { AppLanguages } from '../../../i18n/resources';
-import { fetchBeatmapsetsSsrPayload } from '../../../utils/beatmapsetsSsrServer';
-import { fetchUserPageSsrPayload } from '../../../utils/userPageSsr';
-import { fetchBeatmapScoresSsrData, fetchPublicPageSsrData } from '../../../utils/publicPageSsr';
+import { isSupportedLanguage } from '@/i18n/config';
+import type { AppLanguages } from '@/i18n/resources';
+import { fetchBeatmapsetsSsrPayload } from '@/utils/beatmapsetsSsrServer';
+import { fetchUserPageSsrPayload } from '@/utils/userPageSsr';
+import { fetchBeatmapScoresSsrData, fetchPublicPageSsrData } from '@/utils/publicPageSsr';
 import {
   createPageMetadata,
   createStructuredData,
   isKnownApplicationPath,
-} from '../../../utils/seo';
-import { fetchBeatmapsetSeoData } from '../../../utils/seo';
-import { AUTH_SESSION_COOKIE, fetchAuthenticatedUser } from '../../../utils/authSessionServer';
+} from '@/utils/seo';
+import { fetchBeatmapsetSeoData } from '@/utils/seo';
+import { AUTH_SESSION_COOKIE, fetchAuthenticatedUser } from '@/utils/authSessionServer';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

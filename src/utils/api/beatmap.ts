@@ -9,7 +9,7 @@ import type {
   BeatmapScoresResponse,
   BeatmapLeaderboardType,
   GameMode,
-} from '../../types';
+} from '@/types';
 
 const appendArrayParams = <T extends string>(
   params: URLSearchParams,

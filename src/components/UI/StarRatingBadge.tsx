@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import { getStarDifficultyColor, getStarDifficultyTextColor } from '../../utils/starRating';
+import { getStarDifficultyColor, getStarDifficultyTextColor } from '@/utils/starRating';
 
 type StarRatingBadgeSize = 'xs' | 'sm' | 'md';
 

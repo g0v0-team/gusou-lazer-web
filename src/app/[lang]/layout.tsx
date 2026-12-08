@@ -4,8 +4,8 @@ import NextTopLoader from 'nextjs-toploader';
 import { notFound } from 'next/navigation';
 import '../../styles/tokens.css';
 import '../../index.css';
-import { SUPPORTED_LANGUAGES, isSupportedLanguage } from '../../i18n/config';
-import { SITE_URL } from '../../utils/seo';
+import { SUPPORTED_LANGUAGES, isSupportedLanguage } from '@/i18n/config';
+import { SITE_URL } from '@/utils/seo';
 
 interface LanguageLayoutProps {
   children: React.ReactNode;

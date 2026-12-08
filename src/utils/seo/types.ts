@@ -1,4 +1,4 @@
-import type { Beatmapset, User } from '../../types';
+import type { Beatmapset, User } from '@/types';
 
 export interface SeoCopy {
   title: string;

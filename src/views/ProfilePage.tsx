@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import UserProfileLayout from '../components/User/UserProfileLayout';
-import type { GameMode } from '../types';
+import type { GameMode } from '@/types';
 import Spinner from '../components/primitives/Spinner';
 
 const ProfilePage: React.FC = () => {

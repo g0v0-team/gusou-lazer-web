@@ -1,4 +1,4 @@
-import { GAME_MODE_NAMES } from '../types/common';
+import { GAME_MODE_NAMES } from '@/types';
 
 /**
  * 模式图标：仓库里已有一套 osu! 的 Extra 图标字体

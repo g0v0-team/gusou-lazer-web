@@ -4,7 +4,7 @@ import { FiAlertTriangle, FiHelpCircle } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import Button from './Button';
 import Modal from './Modal';
-import { cn } from '../../utils/cn';
+import { cn } from '@/utils/cn';
 
 export interface ConfirmDialogProps {
   open: boolean;

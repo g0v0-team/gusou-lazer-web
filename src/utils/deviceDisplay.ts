@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { FiMonitor, FiSmartphone, FiTablet } from 'react-icons/fi';
 import { CircleQuestionMark, Compass, Gamepad2 } from 'lucide-react';
 import { formatLocationName } from './format';
-import type { LocationInfo, TrustedDevice, UserAgentInfo } from '../types/device';
+import type { LocationInfo, TrustedDevice, UserAgentInfo } from '@/types';
 
 /**
  * 登录会话与受信任设备的展示逻辑。

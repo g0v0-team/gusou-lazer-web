@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { FiTrash2, FiLock } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { deviceAPI } from '../../utils/api';
-import type { Session, SessionsResponse } from '../../types/device';
+import { deviceAPI } from '@/utils/api';
+import type { Session, SessionsResponse } from '@/types';
 import RemoveDeviceModal from './RemoveDeviceModal';
 import {
   DeviceBadge,
@@ -13,8 +13,8 @@ import {
   DeviceSectionHeader,
 } from './DeviceListParts';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
-import { getDeviceDisplayName, getDeviceRowView } from '../../utils/deviceDisplay';
-import { formatDateTimeShort } from '../../utils/format';
+import { getDeviceDisplayName, getDeviceRowView } from '@/utils/deviceDisplay';
+import { formatDateTimeShort } from '@/utils/format';
 
 interface SessionManagementProps {
   className?: string;

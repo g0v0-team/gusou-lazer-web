@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { FiBarChart, FiUsers, FiActivity, FiPlay, FiRefreshCw, FiTrendingUp } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import { statsAPI } from '../../utils/api';
-import type { ServerStats, OnlineHistoryResponse } from '../../types';
+import { statsAPI } from '@/utils/api';
+import type { ServerStats, OnlineHistoryResponse } from '@/types';
 
 // 简单的双线图表组件
 const SimpleLineChart: React.FC<{

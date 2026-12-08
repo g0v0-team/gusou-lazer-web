@@ -1,4 +1,4 @@
-import type { ModDefinition, ModType } from '../types/mods';
+import type { ModDefinition, ModType } from '@/types';
 
 export const MOD_TYPE_COLORS: Record<ModType, string> = {
   Automation: '#66ccff',

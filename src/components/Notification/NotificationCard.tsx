@@ -13,13 +13,13 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { APINotification } from '../../types';
-import { DEFAULT_AVATAR_URL, nextAvatarFallback } from '../../utils/avatar';
+import type { APINotification } from '@/types';
+import { DEFAULT_AVATAR_URL, nextAvatarFallback } from '@/utils/avatar';
 import {
   getNotificationAction,
   getNotificationDisplay,
   getNotificationSourceKind,
-} from '../../utils/notificationText';
+} from '@/utils/notificationText';
 
 export interface NotificationSender {
   name?: string;

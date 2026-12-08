@@ -4,8 +4,8 @@ import { FiClock, FiMapPin } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import EmptyState from '../primitives/EmptyState';
 import Spinner from '../primitives/Spinner';
-import { cn } from '../../utils/cn';
-import type { DeviceRowView } from '../../utils/deviceDisplay';
+import { cn } from '@/utils/cn';
+import type { DeviceRowView } from '@/utils/deviceDisplay';
 
 /**
  * 登录会话 / 受信任设备两块列表的共用零件。

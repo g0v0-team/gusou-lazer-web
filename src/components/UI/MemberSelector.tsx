@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { FiChevronDown, FiUser } from 'react-icons/fi';
 import { GiCrown } from 'react-icons/gi';
 import { useTranslation } from 'react-i18next';
-import type { User } from '../../types';
-import { DEFAULT_AVATAR_URL } from '../../utils/avatar';
+import type { User } from '@/types';
+import { DEFAULT_AVATAR_URL } from '@/utils/avatar';
 import Flag from '../primitives/Flag';
 
 interface MemberSelectorProps {

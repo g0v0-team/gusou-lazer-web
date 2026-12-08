@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import Avatar from './Avatar';
 import LanguageOptions from './LanguageOptions';
 import { Popover, PopoverItem, PopoverSeparator } from '../primitives/Popover';
-import type { AppLanguages } from '../../i18n/resources';
-import { resolveLanguage } from '../../i18n/languages';
-import type { User } from '../../types';
+import type { AppLanguages } from '@/i18n/resources';
+import { resolveLanguage } from '@/i18n/languages';
+import type { User } from '@/types';
 
 interface UserDropdownProps {
   user: User;

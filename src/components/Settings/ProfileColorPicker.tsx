@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HueSlider from '../UI/HueSlider';
 import Spinner from '../primitives/Spinner';
-import { useProfileColor } from '../../contexts/ProfileColorContext';
-import { hexToHue, hueToHex, normalizeHexColor } from '../../utils/oklch';
+import { useProfileColor } from '@/contexts/ProfileColorContext';
+import { hexToHue, hueToHex, normalizeHexColor } from '@/utils/oklch';
 
 interface ProfileColorPickerProps {
   /** 当前已保存颜色（HEX），既是滑块初值也是重置目标 */
