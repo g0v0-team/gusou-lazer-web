@@ -1,90 +1,246 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-xs: 475px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-elevated: var(--surface-elevated);
+  --color-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --color-accent: var(--accent, #5ca9e5);
+  --color-accent-solid: var(--accent-solid, #5ca9e5);
+  --color-profile-color: var(--profile-color, #5ca9e5);
+  --color-osu-pink: var(--accent-solid, #5ca9e5);
+  --color-osu-blue: var(--accent, #5ca9e5);
+  --color-osu-purple: var(--accent, #5ca9e5);
+  --color-primary: var(--accent-solid, #5ca9e5);
+  --color-secondary: var(--accent, #5ca9e5);
+
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-solid-hover: var(--accent-solid-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-strong: var(--accent-soft-strong);
+  --color-accent-fg: var(--fg-on-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-fg: var(--fg-on-danger);
+  --color-medal-1: var(--medal-1);
+  --color-medal-2: var(--medal-2);
+  --color-medal-3: var(--medal-3);
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border-color: var(--border-color);
+  --color-border-hover: var(--border-hover);
+  --color-card-bg: var(--card-bg);
+  --color-card-bg-hover: var(--card-bg-hover);
+  --color-btn-bg: var(--btn-bg);
+  --color-btn-bg-hover: var(--btn-bg-hover);
+  --color-float-panel-bg: var(--float-panel-bg);
+
+  --background-color-card: var(--card-bg);
+  --background-color-card-hover: var(--card-bg-hover);
+  --background-color-float-panel: var(--float-panel-bg);
+  --background-color-navbar: var(--navbar-bg);
+
+  --border-color-default: var(--border-color);
+  --border-color-hover: var(--border-hover);
+
+  --radius-none: 0;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+  --radius-full: 9999px;
+
+  --shadow-none: none;
+  --shadow-xs: 0 1px 1px rgba(10, 15, 20, 0.04);
+  --shadow-sm: 0 1px 2px rgba(10, 15, 20, 0.05);
+  --shadow: 0 1px 3px rgba(10, 15, 20, 0.07);
+  --shadow-md: 0 2px 6px rgba(10, 15, 20, 0.07);
+  --shadow-lg: 0 4px 12px rgba(10, 15, 20, 0.08);
+  --shadow-xl: 0 6px 18px rgba(10, 15, 20, 0.09);
+  --shadow-2xl: 0 10px 28px rgba(10, 15, 20, 0.1);
+  --shadow-inner: inset 0 1px 2px rgba(10, 15, 20, 0.06);
+
+  --container-wide: 1280px;
+  --container-default: 1120px;
+  --container-narrow: 768px;
+  --container-prose: 448px;
+
+  --height-nav: var(--h-nav);
+
+  --z-index-nav: var(--z-nav);
+  --z-index-pop: var(--z-pop);
+  --z-index-overlay: var(--z-overlay);
+  --z-index-modal: var(--z-modal);
+  --z-index-toast: var(--z-toast);
+  --z-index-tooltip: var(--z-tooltip);
+
+  --padding-nav: var(--h-nav);
+
+  --margin-nav: var(--h-nav);
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --ease-design: cubic-bezier(0.2, 0, 0.2, 1);
+
+  --animate-fade-in: fadeIn 0.5s ease-in-out;
+  --animate-slide-up: slideUp 0.3s ease-out;
+
+  --background-image-gradient-radial: radial-gradient(var(--tw-gradient-stops));
+  --background-image-gradient-conic: conic-gradient(
+    from 180deg at 50% 50%,
+    var(--tw-gradient-stops)
+  );
+
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes slideUp {
+    0% {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 /* Fuwari-inspired card components */
-@layer components {
+
+@utility card-base {
   /* 基础卡片样式 */
-  .card-base {
-    @apply rounded-2xl overflow-hidden transition-all duration-300;
-    background: var(--card-bg);
-  }
+  @apply rounded-2xl overflow-hidden transition-all duration-300;
+  background: var(--card-bg);
+}
 
-  .card-shadow {
-    @apply shadow-lg;
-  }
+@utility card-shadow {
+  @apply shadow-lg;
+}
 
-  .card-bordered {
-    border: 1px solid var(--border-color);
-  }
+@utility card-bordered {
+  border: 1px solid var(--border-color);
+}
 
-  .card-hover {
-    @apply hover:shadow-xl;
-  }
+@utility card-hover {
+  @apply hover:shadow-xl;
 
-  .card-hover:hover {
+  &:hover {
     background: var(--card-bg-hover);
     border-color: var(--border-hover);
   }
+}
 
+@utility float-panel {
   /* 浮动面板 */
-  .float-panel {
-    @apply rounded-2xl overflow-hidden transition-shadow shadow-xl;
-    background: var(--float-panel-bg);
-  }
+  @apply rounded-2xl overflow-hidden transition-shadow shadow-xl;
+  background: var(--float-panel-bg);
+}
 
+@utility card-standard {
   /* 常用卡片组合 */
-  .card-standard {
-    @apply rounded-2xl shadow-lg transition-all duration-300;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-  }
+  @apply rounded-2xl shadow-lg transition-all duration-300;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
 
-  .card-standard:hover {
+  &:hover {
     @apply shadow-xl;
     background: var(--card-bg-hover);
     border-color: var(--border-hover);
   }
+}
 
+@utility modal-card {
   /* Modal 样式 */
-  .modal-card {
-    @apply rounded-2xl shadow-2xl;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-  }
+  @apply rounded-2xl shadow-2xl;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
 
+@utility card-compact {
   /* 紧凑卡片 */
-  .card-compact {
-    @apply rounded-xl shadow transition-all duration-300;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-  }
+  @apply rounded-xl shadow transition-all duration-300;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
 
+@utility bg-card {
   /* 背景样式 - 用于替换 bg-white dark:bg-gray-xxx */
-  .bg-card {
-    background: var(--card-bg);
-  }
+  background: var(--card-bg);
+}
 
-  .bg-card-hover {
-    background: var(--card-bg-hover);
-  }
+@utility bg-card-hover {
+  background: var(--card-bg-hover);
+}
 
-  .bg-panel {
-    background: var(--float-panel-bg);
-  }
+@utility bg-panel {
+  background: var(--float-panel-bg);
+}
 
-  .bg-page {
-    background: var(--page-bg);
-  }
+@utility bg-page {
+  background: var(--page-bg);
+}
 
+@utility border-card {
   /* 边框样式 */
-  .border-card {
-    border-color: var(--border-color);
-  }
+  border-color: var(--border-color);
+}
 
-  .border-card-hover {
-    border-color: var(--border-hover);
-  }
+@utility border-card-hover {
+  border-color: var(--border-hover);
 }
 
 /* 导入 Extra 字体 */
