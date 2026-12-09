@@ -96,12 +96,9 @@ export const homePage = {
         content:
           'Both the server and client are open source. The server also provides plugin support so you can extend it with plugins.',
         imageAlt: 'Open and transparent',
-        details: {
-          license: 'The server is AGPL-3.0 open source — self-host it or build on it.',
-          plugin: 'A plugin system extends commands, scoring rules and tournament features.',
-        },
         actions: {
           org: 'View our GitHub organization',
+          plugins: 'Plugin development docs',
         },
       },
       rulesetLeaderboard: {
@@ -109,9 +106,12 @@ export const homePage = {
         content:
           'We support custom ruleset score calculations, submissions plus robust leaderboard support. You no longer play alone!',
         imageAlt: 'Ruleset leaderboards',
+        details: {
+          score: 'Scores from custom rulesets feed into pp calculation and the rankings.',
+          compat: 'Compatible with the lazer ruleset interface — no client changes needed.',
+        },
         actions: {
           rulesets: 'View g0v0! custom rulesets',
-          plugins: '插件开发文档',
         },
       },
       userBeatmaps: {
