@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import Image from 'next/image';
@@ -35,6 +35,7 @@ const FeatureCarousel: React.FC = () => {
   const [expanded, setExpanded] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [slideWidth, setSlideWidth] = useState(0);
+  const controls = useAnimationControls();
 
   // 位移必须用 px：百分比形式的 x 与拖拽的 px 偏移相加会得到非法 transform
   useEffect(() => {
@@ -59,6 +60,21 @@ const FeatureCarousel: React.FC = () => {
     [total]
   );
 
+  // 轨道位置只能由 controls 驱动：拖拽结束但没翻页时，也要显式回到原位
+  const snapTo = useCallback(
+    (target: number) => {
+      void controls.start({
+        x: -target * slideWidth,
+        transition: reduceMotion ? { duration: 0 } : carouselSpring,
+      });
+    },
+    [controls, reduceMotion, slideWidth]
+  );
+
+  useEffect(() => {
+    snapTo(index);
+  }, [snapTo, index]);
+
   return (
     <div
       className="relative rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-profile-color/40"
@@ -76,22 +92,31 @@ const FeatureCarousel: React.FC = () => {
         }
       }}
     >
-      <div ref={viewportRef} className="overflow-hidden rounded-2xl">
+      {/* overflow-clip：拖拽/焦点都不会让视口产生 scrollLeft 偏移 */}
+      <div ref={viewportRef} className="overflow-clip rounded-2xl">
         <motion.div
           className="flex items-stretch"
-          animate={{ x: -index * slideWidth }}
-          transition={reduceMotion ? { duration: 0 } : carouselSpring}
+          animate={controls}
           drag={reduceMotion ? false : 'x'}
           // 约束覆盖整条轨道，手指移动与卡片位移保持 1:1，只在首尾留弹性
           dragConstraints={{ left: -(total - 1) * slideWidth, right: 0 }}
           dragElastic={0.12}
           dragMomentum={false}
           onDragEnd={(_, info) => {
-            if (info.offset.x < -48 || info.velocity.x < -400) {
-              go(index + 1);
-            } else if (info.offset.x > 48 || info.velocity.x > 400) {
-              go(index - 1);
+            const intended =
+              info.offset.x < -48 || info.velocity.x < -400
+                ? index + 1
+                : info.offset.x > 48 || info.velocity.x > 400
+                  ? index - 1
+                  : index;
+            const target = Math.max(0, Math.min(total - 1, intended));
+
+            if (target === index) {
+              // 位移与速度都不够、或已经在首尾：回弹到当前项，不留在两张之间
+              snapTo(index);
+              return;
             }
+            go(target);
           }}
         >
           {features.map((feature, i) => {
@@ -110,6 +135,8 @@ const FeatureCarousel: React.FC = () => {
                 initial={false}
                 animate={active ? 'active' : 'idle'}
                 aria-hidden={!active}
+                // 非当前项不可聚焦：否则 Tab 会落到屏幕外的按钮上并按可见性滚动轨道
+                inert={!active}
               >
                 <article className="flex h-full flex-col gap-5 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-7 lg:flex-row lg:items-center lg:gap-10 lg:p-9 dark:border-zinc-700 dark:bg-zinc-900">
                   {/* 配图：移动端在上，桌面端在左 */}
