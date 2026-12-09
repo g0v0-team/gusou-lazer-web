@@ -1,6 +1,7 @@
 import type { AxiosRequestConfig } from 'axios';
 
 import { API_BASE_URL, api } from './client';
+import { postMultipart } from './upload';
 import { t } from '../i18n';
 
 // TOTP 相关类型定义
@@ -16,6 +17,14 @@ export interface TOTPCreateStart {
 
 export type TOTPBackupCodes = string[];
 
+export interface AvatarUploadResult {
+  avatar_url: string;
+}
+
+export interface CoverUploadResult {
+  cover_url: string;
+}
+
 const userRequestCache = new Map<string, Promise<unknown>>();
 
 const getUserRequestKey = (userIdOrName: string | number, ruleset?: string): string =>
@@ -29,9 +38,7 @@ export const userAPI = {
   },
 
   getUser: async (userIdOrName: string | number, ruleset?: string, config?: AxiosRequestConfig) => {
-    const url = ruleset
-      ? `/api/v2/users/${userIdOrName}/${ruleset}`
-      : `/api/v2/users/${userIdOrName}/`;
+    const url = ruleset ? `/api/v2/users/${userIdOrName}/${ruleset}` : `/api/v2/users/${userIdOrName}/`;
 
     // 带自定义 config 的请求可能有不同 header / signal，不做共享，避免误取消或配置串用。
     if (config) {
@@ -59,47 +66,11 @@ export const userAPI = {
   },
 
   uploadAvatar: async (imageFile: File | Blob) => {
-    console.log('开始上传头像，文件类型:', imageFile.type, '文件大小:', imageFile.size);
+    // 文件名跟随实际编码格式，服务端按扩展名校验时不会错位
+    const fileName =
+      imageFile instanceof File ? imageFile.name : `avatar.${imageFile.type === 'image/png' ? 'png' : 'jpg'}`;
 
-    const formData = new FormData();
-    const isJpeg = imageFile.type === 'image/jpeg';
-    const fileName = isJpeg ? 'avatar.jpg' : 'avatar.png';
-    formData.append('content', imageFile, fileName);
-
-    console.log('FormData内容:');
-    for (const [key, value] of formData.entries()) {
-      console.log(key, value);
-      if (value instanceof Blob) {
-        console.log(`  类型: ${value.type}, 大小: ${value.size}`);
-      }
-    }
-
-    const token = localStorage.getItem('access_token');
-    if (!token) {
-      throw new Error(t('errors.missing_access_token'));
-    }
-
-    console.log('准备发送请求到:', `${API_BASE_URL}/api/private/avatar/upload`);
-
-    const response = await fetch(`${API_BASE_URL}/api/private/avatar/upload`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    });
-
-    console.log('响应状态:', response.status, response.statusText);
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => null);
-      console.error('上传失败响应:', errorData);
-      throw new Error(errorData?.detail || errorData?.message || `HTTP ${response.status}`);
-    }
-
-    const result = await response.json();
-    console.log('上传响应:', result);
-    return result;
+    return postMultipart<AvatarUploadResult>('/api/private/avatar/upload', imageFile, { fileName });
   },
 
   rename: async (newUsername: string) => {
@@ -136,52 +107,10 @@ export const userAPI = {
   },
 
   uploadCover: async (imageFile: File | Blob) => {
-    console.log('开始上传头图，文件类型:', imageFile.type, '文件大小:', imageFile.size);
+    const fileName =
+      imageFile instanceof File ? imageFile.name : `cover.${imageFile.type === 'image/png' ? 'png' : 'jpg'}`;
 
-    const formData = new FormData();
-    const isJpeg = imageFile.type === 'image/jpeg';
-    const fileName = isJpeg ? 'cover.jpg' : 'cover.png';
-    formData.append('content', imageFile, fileName);
-
-    console.log('FormData内容:');
-    for (const [key, value] of formData.entries()) {
-      console.log(key, value);
-      if (value instanceof Blob) {
-        console.log(`  类型: ${value.type}, 大小: ${value.size}`);
-      }
-    }
-
-    const token = localStorage.getItem('access_token');
-    if (!token) {
-      throw new Error(t('errors.missing_access_token'));
-    }
-
-    console.log('准备发送请求到:', `${API_BASE_URL}/api/private/cover/upload`);
-
-    const response = await fetch(`${API_BASE_URL}/api/private/cover/upload`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    });
-
-    console.log('响应状态:', response.status, response.statusText);
-
-    if (!response.ok) {
-      let errorData;
-      try {
-        errorData = await response.json();
-      } catch {
-        errorData = await response.text();
-      }
-      console.error('上传失败响应:', errorData);
-      throw new Error(errorData?.detail || errorData?.message || `HTTP ${response.status}`);
-    }
-
-    const result = await response.json();
-    console.log('上传响应:', result);
-    return result;
+    return postMultipart<CoverUploadResult>('/api/private/cover/upload', imageFile, { fileName });
   },
 
   getRecentActivity: async (userId: number, limit: number = 6, offset: number = 0) => {
@@ -218,12 +147,7 @@ export const userAPI = {
     return response.data;
   },
 
-  getBestScores: async (
-    userId: number,
-    mode: string = 'osu',
-    limit: number = 6,
-    offset: number = 0
-  ) => {
+  getBestScores: async (userId: number, mode: string = 'osu', limit: number = 6, offset: number = 0) => {
     console.log('获取用户最佳成绩:', { userId, mode, limit, offset });
 
     const params = new URLSearchParams();

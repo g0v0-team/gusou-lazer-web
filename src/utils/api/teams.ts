@@ -1,5 +1,11 @@
 import { api } from './client';
 
+// 创建与更新共用同一条 multipart 提交路径，只有方法与地址不同
+const submitTeamForm = async (method: 'post' | 'patch', url: string, teamData: FormData) => {
+  const response = await api.request({ method, url, data: teamData });
+  return response.data;
+};
+
 export const teamsAPI = {
   getTeam: async (teamId: number) => {
     const response = await api.get(`/api/v2/team/${teamId}/`);
@@ -11,23 +17,10 @@ export const teamsAPI = {
     return response.data;
   },
 
-  createTeam: async (teamData: FormData) => {
-    const response = await api.post('/api/private/team', teamData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-    return response.data;
-  },
+  createTeam: async (teamData: FormData) => submitTeamForm('post', '/api/private/team', teamData),
 
-  updateTeam: async (teamId: number, teamData: FormData) => {
-    const response = await api.patch(`/api/private/team/${teamId}`, teamData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-    return response.data;
-  },
+  updateTeam: async (teamId: number, teamData: FormData) =>
+    submitTeamForm('patch', `/api/private/team/${teamId}`, teamData),
 
   deleteTeam: async (teamId: number) => {
     const response = await api.delete(`/api/private/team/${teamId}`);
