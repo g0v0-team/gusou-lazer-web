@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // 首页特性卡片用 next/image 加载 /image/ui/*.svg，SVG 不走白名单会被优化器拒掉（400）
+  images: {
+    dangerouslyAllowSVG: true,
+    contentDispositionType: 'attachment',
+  },
   compiler: {
     removeConsole: {
       exclude: ['error', 'warn'],
