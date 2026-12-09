@@ -380,7 +380,7 @@
 }
 
 /* 高对比度模式 */
-@media (prefers-contrast: high) {
+@media (prefers-contrast: more) {
   .bbcode blockquote {
     border-left-color: #000;
     background: #f0f0f0;
