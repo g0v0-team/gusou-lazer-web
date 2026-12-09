@@ -3,6 +3,7 @@ import { FiCamera } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { userAPI } from '@/utils/api';
+import { appendCacheBust } from '@/utils/cacheBust';
 import AvatarUpload from './AvatarUpload';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -42,11 +43,7 @@ const ImageBlock = React.memo(function ImageBlock({
 }) {
   return (
     <div className="relative w-full h-full" style={{ transform: 'translateZ(0)' }}>
-      {isLoading && (
-        <div
-          className={`absolute inset-0 bg-gray-300 dark:bg-gray-700 animate-pulse ${radiusClass}`}
-        />
-      )}
+      {isLoading && <div className={`absolute inset-0 bg-gray-300 dark:bg-gray-700 animate-pulse ${radiusClass}`} />}
       <img
         /** 关键点二：不给 <img> 设置任何会触发重算的 key；hover 时 props 不变、就不会重建节点 */
         src={src}
@@ -185,7 +182,7 @@ const Avatar: React.FC<AvatarProps> = ({
     setIsLoading(false);
 
     // 立即更新本地显示的头像URL（带时间戳破坏缓存）
-    const urlWithTimestamp = `${newAvatarUrl}${newAvatarUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+    const urlWithTimestamp = appendCacheBust(newAvatarUrl);
     setCurrentImageUrl(urlWithTimestamp);
 
     // 延迟执行用户信息刷新，给服务器一些时间处理头像
@@ -228,13 +225,9 @@ const Avatar: React.FC<AvatarProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.12, ease: 'easeInOut' }}
           >
-            <FiCamera
-              className={`${size === 'sm' || size === 'md' ? 'w-4 h-4' : 'w-6 h-6'} text-white mb-1`}
-            />
+            <FiCamera className={`${size === 'sm' || size === 'md' ? 'w-4 h-4' : 'w-6 h-6'} text-white mb-1`} />
             {showUploadHint && (size === 'lg' || size === 'xl' || size === '2xl') && (
-              <span
-                className={`text-white text-xs ${hoverOverlaySizes[size]} text-center px-1 leading-tight`}
-              >
+              <span className={`text-white text-xs ${hoverOverlaySizes[size]} text-center px-1 leading-tight`}>
                 {t('common.media.avatarUploadHint')}
               </span>
             )}
@@ -252,9 +245,7 @@ const Avatar: React.FC<AvatarProps> = ({
           sizeClasses[size],
           radius,
           'overflow-hidden shrink-0 shadow-md relative',
-          shouldShowUpload
-            ? 'cursor-pointer hover:shadow-lg transition-all duration-200 select-none'
-            : '',
+          shouldShowUpload ? 'cursor-pointer hover:shadow-lg transition-all duration-200 select-none' : '',
           className,
         ]
           .filter(Boolean)
@@ -285,11 +276,7 @@ const Avatar: React.FC<AvatarProps> = ({
               }
             : undefined
         }
-        title={
-          shouldShowUpload
-            ? t('common.media.avatarUploadTitle')
-            : t('common.media.avatarTitle', { username })
-        }
+        title={shouldShowUpload ? t('common.media.avatarUploadTitle') : t('common.media.avatarTitle', { username })}
         role={shouldShowUpload ? 'button' : 'img'}
         tabIndex={shouldShowUpload ? 0 : -1}
         onKeyDown={
@@ -314,9 +301,7 @@ const Avatar: React.FC<AvatarProps> = ({
             onError={handleImageError}
           />
         ) : (
-          <div
-            className={`w-full h-full flex items-center justify-center bg-gray-400 text-white font-bold ${radius}`}
-          >
+          <div className={`w-full h-full flex items-center justify-center bg-gray-400 text-white font-bold ${radius}`}>
             {fallbackLetter}
           </div>
         )}

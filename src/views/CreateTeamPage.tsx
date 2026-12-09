@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiSave, FiImage, FiFlag, FiUsers } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
@@ -66,20 +66,35 @@ const CreateTeamPage: React.FC = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // 本地预览用 objectURL，避免把 MB 级图片转成 base64 字符串常驻内存
+  const flagPreviewUrlRef = useRef<string | null>(null);
+  const coverPreviewUrlRef = useRef<string | null>(null);
+
+  const replacePreview = (holder: { current: string | null }, file: File, setPreview: (url: string) => void) => {
+    if (holder.current) URL.revokeObjectURL(holder.current);
+    const url = URL.createObjectURL(file);
+    holder.current = url;
+    setPreview(url);
+  };
+
+  useEffect(
+    () => () => {
+      if (flagPreviewUrlRef.current) URL.revokeObjectURL(flagPreviewUrlRef.current);
+      if (coverPreviewUrlRef.current) URL.revokeObjectURL(coverPreviewUrlRef.current);
+    },
+    []
+  );
+
   // 处理旗帜文件选择
   const handleFlagSelect = (file: File) => {
     setFlagFile(file);
-    const reader = new FileReader();
-    reader.onload = (e) => setFlagPreview(e.target?.result as string);
-    reader.readAsDataURL(file);
+    replacePreview(flagPreviewUrlRef, file, setFlagPreview);
   };
 
   // 处理封面文件选择
   const handleCoverSelect = (file: File) => {
     setCoverFile(file);
-    const reader = new FileReader();
-    reader.onload = (e) => setCoverPreview(e.target?.result as string);
-    reader.readAsDataURL(file);
+    replacePreview(coverPreviewUrlRef, file, setCoverPreview);
   };
 
   // 提交表单
@@ -154,10 +169,7 @@ const CreateTeamPage: React.FC = () => {
 
   if (!user) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: 'var(--bg-primary)' }}
-      >
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
         <div className="text-center">
           <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">
             {t('teams.create.loginRequired')}
@@ -170,15 +182,10 @@ const CreateTeamPage: React.FC = () => {
 
   if (isEditing && isLoading) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: 'var(--bg-primary)' }}
-      >
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
         <div className="text-center">
           <Spinner size="lg" className="mb-4 text-accent" />
-          <p className="text-gray-500 dark:text-gray-400 font-medium">
-            {t('teams.create.loading')}
-          </p>
+          <p className="text-gray-500 dark:text-gray-400 font-medium">{t('teams.create.loading')}</p>
         </div>
       </div>
     );
@@ -213,16 +220,11 @@ const CreateTeamPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-8">
             {/* 基本信息 */}
             <div className="bg-card rounded-xl shadow-sm border border-card p-6">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
-                {t('teams.create.basicInfo')}
-              </h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">{t('teams.create.basicInfo')}</h2>
 
               <div className="space-y-6">
                 <div>
-                  <label
-                    htmlFor="name"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                  >
+                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     {t('teams.create.teamName')} {t('teams.create.required')}
                   </label>
                   <input
@@ -267,9 +269,7 @@ const CreateTeamPage: React.FC = () => {
 
             {/* 旗帜上传 */}
             <div className="bg-card rounded-xl shadow-sm border border-card p-6">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
-                {t('teams.create.teamFlag')}
-              </h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">{t('teams.create.teamFlag')}</h2>
 
               <ImageUploadWithCrop
                 onImageSelect={handleFlagSelect}
@@ -289,9 +289,7 @@ const CreateTeamPage: React.FC = () => {
 
             {/* 封面上传 */}
             <div className="bg-card rounded-xl shadow-sm border border-card p-6">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
-                {t('teams.create.teamCover')}
-              </h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">{t('teams.create.teamCover')}</h2>
 
               <ImageUploadWithCrop
                 onImageSelect={handleCoverSelect}
@@ -346,26 +344,19 @@ const CreateTeamPage: React.FC = () => {
                         className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
                       >
                         <div className="flex items-center gap-3">
-                          <img
-                            src={member.avatar_url}
-                            alt={member.username}
-                            className="w-8 h-8 rounded-full"
-                          />
+                          <img src={member.avatar_url} alt={member.username} className="w-8 h-8 rounded-full" />
                           <div>
-                            <p className="font-medium text-gray-900 dark:text-white">
-                              {member.username}
-                            </p>
+                            <p className="font-medium text-gray-900 dark:text-white">{member.username}</p>
                             {member.id === teamDetail?.leader?.id && (
                               <p className="text-xs text-yellow-600 dark:text-yellow-400">
                                 {t('teams.create.currentLeader')}
                               </p>
                             )}
-                            {member.id === formData.leader_id &&
-                              formData.leader_id !== teamDetail?.leader?.id && (
-                                <p className="text-xs text-green-600 dark:text-green-400">
-                                  {t('teams.create.willBecomeLeader')}
-                                </p>
-                              )}
+                            {member.id === formData.leader_id && formData.leader_id !== teamDetail?.leader?.id && (
+                              <p className="text-xs text-green-600 dark:text-green-400">
+                                {t('teams.create.willBecomeLeader')}
+                              </p>
+                            )}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -373,11 +364,7 @@ const CreateTeamPage: React.FC = () => {
                             {member.country?.name || t('teams.create.unknown')}
                           </span>
                           {member.country?.code && (
-                            <Flag
-                              code={member.country.code.toLowerCase()}
-                              alt={member.country.name}
-                              className="h-3"
-                            />
+                            <Flag code={member.country.code.toLowerCase()} alt={member.country.name} className="h-3" />
                           )}
                         </div>
                       </div>

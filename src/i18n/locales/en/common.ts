@@ -108,11 +108,12 @@ export const common = {
     title: 'Crop image',
     rotate: 'Rotate',
     free: 'Free crop',
-    ratio: 'Ratio {{ratio}}:1',
+    ratio: 'Ratio {{ratio}}',
     maxSize: 'Max size {{width}}x{{height}}px',
     previewAlt: 'Crop preview',
     processing: 'Processing...',
     confirm: 'Confirm crop',
+    failed: 'Failed to process the image, please try another one',
   },
   media: {
     imageLoadFailed: 'Failed to load the image',

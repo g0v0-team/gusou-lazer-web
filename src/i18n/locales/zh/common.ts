@@ -108,11 +108,12 @@ export const common = {
     title: '裁剪图片',
     rotate: '旋转',
     free: '自由裁剪',
-    ratio: '比例 {{ratio}}:1',
+    ratio: '比例 {{ratio}}',
     maxSize: '最大尺寸 {{width}}x{{height}}px',
     previewAlt: '裁剪预览',
     processing: '处理中...',
     confirm: '确认裁剪',
+    failed: '图片处理失败，请换一张图片重试',
   },
   media: {
     imageLoadFailed: '图片加载失败',

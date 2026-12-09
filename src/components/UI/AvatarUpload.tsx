@@ -1,253 +1,72 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { FiUpload, FiX } from 'react-icons/fi';
+import { useState } from 'react';
+import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { userAPI } from '@/utils/api';
-import ImageCropper from './ImageCropper';
 import { getApiErrorMessage } from '@/utils/typeGuards';
+import ImagePickerModal from './ImagePickerModal';
+import type { ImagePickerConfig } from '@/hooks/useImagePicker';
+
+/** 头像固定 1:1，裁剪后由服务端再统一规格 */
+const AVATAR_PICKER: ImagePickerConfig = {
+  aspectRatio: 1,
+  maxWidth: 256,
+  maxHeight: 256,
+  maxFileSizeMB: 5,
+  accept: ['image/png', 'image/jpeg', 'image/gif'],
+  quality: 0.9,
+};
 
 interface AvatarUploadProps {
+  /** 保留以兼容既有调用；上传只依赖 token，不再要求必须传入用户 ID */
   userId?: number;
   currentAvatarUrl?: string;
   onUploadSuccess: (avatarUrl: string) => void;
   onClose: () => void;
 }
 
-const AvatarUpload: React.FC<AvatarUploadProps> = ({
-  userId,
-  currentAvatarUrl,
-  onUploadSuccess,
-  onClose,
-}) => {
+const AvatarUpload: FC<AvatarUploadProps> = ({ currentAvatarUrl, onUploadSuccess, onClose }) => {
   const { t } = useTranslation();
-  const [imgSrc, setImgSrc] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
-  const [step, setStep] = useState<'select' | 'crop'>('select');
-  const [originalFileName, setOriginalFileName] = useState<string>('');
-  const [isDragOver, setIsDragOver] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // 防止背景滚动
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, []);
-
-  // 处理文件选择
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    processFile(file);
-  };
-
-  // 处理文件（统一的文件处理逻辑）
-  const processFile = (file: File) => {
-    // 验证文件类型
-    if (!['image/png', 'image/jpeg', 'image/gif'].includes(file.type)) {
-      toast.error(t('common.upload.imageOnly'));
-      return;
-    }
-
-    // 验证文件大小 (5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error(t('common.upload.fileTooLarge', { size: 5 }));
-      return;
-    }
-
-    // 读取文件
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setImgSrc(e.target?.result as string);
-      setOriginalFileName(file.name);
-      setStep('crop');
-    };
-    reader.readAsDataURL(file);
-  };
-
-  // 拖拽事件处理
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragOver(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragOver(false);
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragOver(false);
-
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      processFile(files[0]);
-    }
-  };
-
-  // 处理裁剪完成
-  const handleCropComplete = async (croppedFile: File) => {
-    if (!userId) {
-      toast.error(t('common.upload.userIdMissing'));
-      return;
-    }
-
+  const handlePicked = async (file: File): Promise<boolean> => {
     setIsUploading(true);
     try {
-      const response = await userAPI.uploadAvatar(croppedFile);
+      const response = await userAPI.uploadAvatar(file);
       toast.success(t('common.upload.avatarSuccess'));
       onUploadSuccess(response.avatar_url);
       onClose();
+      return true;
     } catch (error: unknown) {
       console.error('头像上传失败:', error);
       const apiMessage = getApiErrorMessage(error);
-      if (apiMessage) {
-        toast.error(apiMessage);
-      } else {
-        toast.error(t('common.upload.avatarFailed'));
-      }
+      toast.error(apiMessage || t('common.upload.avatarFailed'));
+      return false;
     } finally {
       setIsUploading(false);
     }
   };
 
-  // 处理裁剪取消
-  const handleCropCancel = () => {
-    setStep('select');
-    setImgSrc('');
-    setOriginalFileName('');
-  };
-
-  // （保留占位：可能未来需要添加“重新开始”按钮，此处移除未使用的 resetUpload 函数以消除 TS 警告）
-
-  return createPortal(
-    <div
-      className="modal-overlay"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '1rem',
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isUploading) {
-          onClose();
-        }
-      }}
-    >
-      <div
-        className="bg-card rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-hidden"
-        style={{ minHeight: '400px' }}
-      >
-        {/* 头部 */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {step === 'select'
-              ? t('common.upload.avatarTitle')
-              : t('common.upload.avatarCropTitle')}
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isUploading}
-            className="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
-          >
-            <FiX className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* 内容区域 */}
-        <div className="p-6">
-          {step === 'select' && (
-            <div className="text-center">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/jpg,image/gif"
-                onChange={handleFileSelect}
-                className="hidden"
-              />
-
-              {currentAvatarUrl && (
-                <div className="mb-6">
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                    {t('common.upload.currentAvatar')}
-                  </p>
-                  <img
-                    src={currentAvatarUrl}
-                    alt={t('common.upload.currentAvatar')}
-                    className="w-24 h-24 rounded-full mx-auto object-cover border-2 border-gray-200 dark:border-gray-600"
-                  />
-                </div>
-              )}
-
-              <div
-                className={`border-2 border-dashed rounded-lg p-8 mb-4 transition-colors cursor-pointer ${
-                  isDragOver
-                    ? 'border-osu-pink bg-osu-pink/10'
-                    : 'border-gray-300 dark:border-gray-600 hover:border-osu-pink/50'
-                }`}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <FiUpload
-                  className={`w-12 h-12 mx-auto mb-4 ${isDragOver ? 'text-accent' : 'text-gray-400'}`}
-                />
-                <p
-                  className={`mb-2 ${isDragOver ? 'text-accent' : 'text-gray-600 dark:text-gray-400'}`}
-                >
-                  {isDragOver ? t('common.upload.dropToUpload') : t('common.upload.chooseOrDrop')}
-                </p>
-                <p className="text-sm text-gray-500 dark:text-gray-500">
-                  {t('common.upload.avatarHint')}
-                </p>
-                <p className="text-xs text-gray-400 dark:text-gray-400 mt-1">
-                  {t('common.upload.avatarResizeHint')}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="bg-osu-pink hover:bg-osu-pink/90 text-white px-6 py-2 rounded-lg transition-colors"
-              >
-                {t('common.upload.chooseImage')}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 图片裁剪器 */}
-      {step === 'crop' && imgSrc && (
-        <ImageCropper
-          src={imgSrc}
-          aspectRatio={1} // 1:1 正方形头像
-          maxWidth={256}
-          maxHeight={256}
-          quality={0.9}
-          onCropComplete={handleCropComplete}
-          onCancel={handleCropCancel}
-          fileName={originalFileName}
-          isUploading={isUploading}
-          uploadingText={t('common.upload.uploadingAvatar')}
-        />
-      )}
-    </div>,
-    document.body
+  return (
+    <ImagePickerModal
+      open
+      onClose={onClose}
+      title={t('common.upload.avatarTitle')}
+      cropTitle={t('common.upload.avatarCropTitle')}
+      config={AVATAR_PICKER}
+      currentImageUrl={currentAvatarUrl}
+      currentImageLabel={t('common.upload.currentAvatar')}
+      hint={
+        <>
+          {t('common.upload.avatarHint')}
+          <br />
+          {t('common.upload.avatarResizeHint')}
+        </>
+      }
+      onPicked={handlePicked}
+      isUploading={isUploading}
+      uploadingText={t('common.upload.uploadingAvatar')}
+    />
   );
 };
 
