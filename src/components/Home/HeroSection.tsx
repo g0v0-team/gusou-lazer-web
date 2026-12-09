@@ -1,23 +1,9 @@
 import React from 'react';
-import { useTranslation, Trans } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import InfoCard from '../InfoCard';
-import { features } from '@/data/features';
-import {
-  FaDesktop,
-  FaRocket,
-  FaHeart,
-  FaCog,
-  FaBug,
-  FaCodeBranch,
-  FaPaperPlane,
-  FaChartBar,
-  FaChevronDown,
-  FaQq,
-  FaDiscord,
-  FaGithub,
-} from 'react-icons/fa';
+import FeatureCarousel from './FeatureCarousel';
+import { FaRocket, FaChevronDown, FaQq, FaDiscord, FaGithub } from 'react-icons/fa';
 
 // 果冻动画 + 呼吸动画样式
 const jellyKeyframes = `
@@ -237,60 +223,17 @@ const HeroSection: React.FC = () => {
         <div className="absolute inset-0 bg-white dark:bg-gray-900" />
         <div className="absolute inset-0 bg-linear-to-b from-gray-50/30 to-gray-100/30 dark:from-gray-800/30 dark:to-gray-700/30" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="text-center mb-10 md:mb-14">
-            <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 dark:text-gray-200 mb-4">
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div className="text-center mb-8 md:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 dark:text-gray-200 mb-4">
               <span className="gradient-text">{t('hero.featuresTitle')}</span>
-            </h3>
+            </h2>
             <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
               {t('hero.featuresSubtitle')}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 max-w-7xl mx-auto">
-            {features.map((feature, index) => {
-              const icons = [
-                <FaDesktop key="desktop" className="h-6 w-6" />,
-                <FaRocket key="rocket" className="h-6 w-6" />,
-                <FaHeart key="heart" className="h-6 w-6" />,
-                <FaCog key="cog" className="h-6 w-6" />,
-                <FaBug key="bug" className="h-6 w-6" />,
-                <FaCodeBranch key="code" className="h-6 w-6" />,
-                <FaPaperPlane key="plane" className="h-6 w-6" />,
-                <FaChartBar key="chart" className="h-6 w-6" />,
-              ];
-
-              return (
-                <div key={feature.id} className="w-full">
-                  <InfoCard
-                    image={feature.image}
-                    imageAlt={t(feature.imageAltKey)}
-                    title={t(feature.titleKey)}
-                    content={
-                      index === 6 ? (
-                        <Trans
-                          i18nKey={feature.contentKey}
-                          components={{
-                            customRulesetLink: (
-                              <a
-                                href="https://github.com/g0v0-team/custom-rulesets"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-profile-color underline hover:opacity-80"
-                              />
-                            ),
-                          }}
-                        />
-                      ) : (
-                        t(feature.contentKey)
-                      )
-                    }
-                    icon={icons[index]}
-                  />
-                </div>
-              );
-            })}
-          </div>
+          <FeatureCarousel />
         </div>
       </section>
     </div>
