@@ -168,6 +168,8 @@ export type BeatmapsetSearchSort =
 
 export type BeatmapsetSearchExtra = 'video' | 'storyboard';
 
+export type BeatmapsetSearchPlayed = 'any' | 'played' | 'unplayed';
+
 export type BeatmapsetSearchRank = 'XH' | 'X' | 'SH' | 'S' | 'A' | 'B' | 'C' | 'D';
 
 export type BeatmapsetSearchCursor = Record<string, number | string | boolean | null>;
@@ -182,7 +184,7 @@ export interface BeatmapsetSearchQuery {
   sort?: BeatmapsetSearchSort;
   e?: BeatmapsetSearchExtra[];
   r?: BeatmapsetSearchRank[];
-  played?: boolean | null;
+  played?: BeatmapsetSearchPlayed;
   nsfw?: boolean;
   cursor?: BeatmapsetSearchCursor | null;
 }

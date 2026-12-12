@@ -31,3 +31,11 @@ export const getApiErrorStatus = (error: unknown): number | undefined => {
   const status = response.status;
   return typeof status === 'number' ? status : undefined;
 };
+
+export const getApiErrorKey = (error: unknown): string | undefined => {
+  if (!isRecord(error) || !isRecord(error.response) || !isRecord(error.response.data)) {
+    return undefined;
+  }
+  const key = error.response.data.msg_key;
+  return typeof key === 'string' ? key : undefined;
+};

@@ -36,7 +36,8 @@ import {
 import toast from 'react-hot-toast';
 import { beatmapAPI } from '@/utils/api';
 import { formatDuration, formatNumber } from '@/utils/format';
-import { getErrorMessage } from '@/utils/typeGuards';
+import { getApiErrorKey, getErrorMessage } from '@/utils/typeGuards';
+import { getSearchFilterValues, parseSearchLanguage, parseSearchPlayed } from '@/utils/beatmapsetSearchParams';
 import { getStarDifficultyColor } from '@/utils/starRating';
 import StarRatingBadge from '../components/UI/StarRatingBadge';
 import LazyImage from '../components/UI/LazyImage';
@@ -54,6 +55,7 @@ import type {
   BeatmapsetSearchExtra,
   BeatmapsetSearchGeneral,
   BeatmapsetSearchLanguage,
+  BeatmapsetSearchPlayed,
   BeatmapsetSearchCursor,
   BeatmapsetSearchQuery,
   BeatmapsetSearchRank,
@@ -90,11 +92,12 @@ type SearchState = {
   query: string;
   general: BeatmapsetSearchGeneral[];
   mode: number | null;
+  genre: number | null;
   category: BeatmapsetSearchCategory;
   language: BeatmapsetSearchLanguage;
   extra: BeatmapsetSearchExtra[];
   ranks: BeatmapsetSearchRank[];
-  played: boolean | null;
+  played: BeatmapsetSearchPlayed;
   nsfw: boolean;
   sortField: SortField;
   sortDirection: SortDirection;
@@ -148,6 +151,8 @@ const LANGUAGE_OPTIONS: FilterOption<BeatmapsetSearchLanguage>[] = [
   { value: 'russian', labelKey: 'beatmapsets.language.russian' },
   { value: 'polish', labelKey: 'beatmapsets.language.polish' },
   { value: 'other', labelKey: 'beatmapsets.language.other' },
+  { value: 'swedish', labelKey: 'beatmapsets.language.swedish' },
+  { value: 'unspecified', labelKey: 'beatmapsets.language.unspecified' },
 ];
 
 const EXTRA_OPTIONS: FilterOption<BeatmapsetSearchExtra>[] = [
@@ -170,14 +175,16 @@ const SORT_OPTIONS: FilterOption<SortField>[] = [
   { value: 'title', labelKey: 'beatmapsets.sort.title' },
   { value: 'artist', labelKey: 'beatmapsets.sort.artist' },
   { value: 'difficulty', labelKey: 'beatmapsets.sort.difficulty' },
+  { value: 'updated', labelKey: 'beatmapsets.sort.updated' },
   { value: 'ranked', labelKey: 'beatmapsets.sort.ranked' },
   { value: 'rating', labelKey: 'beatmapsets.sort.rating' },
   { value: 'plays', labelKey: 'beatmapsets.sort.plays' },
   { value: 'favourites', labelKey: 'beatmapsets.sort.favourites' },
   { value: 'relevance', labelKey: 'beatmapsets.sort.relevance' },
+  { value: 'nominations', labelKey: 'beatmapsets.sort.nominations' },
 ];
 
-const PLAYED_OPTIONS: FilterOption<'any' | 'played' | 'unplayed'>[] = [
+const PLAYED_OPTIONS: FilterOption<BeatmapsetSearchPlayed>[] = [
   { value: 'any', labelKey: 'beatmapsets.played.any' },
   { value: 'played', labelKey: 'beatmapsets.played.played' },
   { value: 'unplayed', labelKey: 'beatmapsets.played.unplayed' },
@@ -194,11 +201,12 @@ const DEFAULT_STATE: SearchState = {
   query: '',
   general: [],
   mode: null,
+  genre: null,
   category: 'leaderboard',
   language: 'any',
   extra: [],
   ranks: [],
-  played: null,
+  played: 'any',
   nsfw: false,
   sortField: DEFAULT_SORT_FIELD,
   sortDirection: DEFAULT_SORT_DIRECTION,
@@ -220,13 +228,9 @@ const MODE_DISPLAY_NAMES: Record<string, string> = {
   soyokaze: 'soyokaze!',
 };
 
-const getArrayParam = <T extends string>(
-  params: URLSearchParams,
-  key: string,
-  allowed: T[]
-): T[] => {
+const getArrayParam = <T extends string>(params: URLSearchParams, key: string, allowed: T[]): T[] => {
   const allowedSet = new Set<string>(allowed);
-  return params.getAll(key).filter((value): value is T => allowedSet.has(value));
+  return getSearchFilterValues(params, key).filter((value): value is T => allowedSet.has(value));
 };
 
 const getSingleParam = <T extends string>(
@@ -242,10 +246,13 @@ const getSingleParam = <T extends string>(
 const getInitialState = (params: URLSearchParams): SearchState => {
   const modeValue = params.get('m');
   const parsedMode = modeValue === null ? Number.NaN : Number(modeValue);
-  const sort = params.get('sort') ?? 'ranked_desc';
-  const [sortField = DEFAULT_STATE.sortField, sortDirection = DEFAULT_STATE.sortDirection] =
-    sort.split('_') as [SortField, SortDirection];
-  const played = params.get('played');
+  const genreValue = params.get('g');
+  const genre = genreValue === null ? Number.NaN : Number(genreValue);
+  const sort = params.get('sort') ?? (params.get('q')?.trim() ? 'relevance_desc' : 'ranked_desc');
+  const [sortField = DEFAULT_STATE.sortField, sortDirection = DEFAULT_STATE.sortDirection] = sort.split('_') as [
+    SortField,
+    SortDirection,
+  ];
 
   return {
     query: params.get('q') ?? DEFAULT_STATE.query,
@@ -255,18 +262,14 @@ const getInitialState = (params: URLSearchParams): SearchState => {
       GENERAL_OPTIONS.map((option) => option.value)
     ),
     mode: Number.isInteger(parsedMode) && parsedMode >= 0 && parsedMode <= 3 ? parsedMode : null,
+    genre: Number.isInteger(genre) && genre >= 0 ? genre : null,
     category: getSingleParam(
       params,
       's',
       DEFAULT_STATE.category,
       CATEGORY_OPTIONS.map((option) => option.value)
     ),
-    language: getSingleParam(
-      params,
-      'l',
-      DEFAULT_STATE.language,
-      LANGUAGE_OPTIONS.map((option) => option.value)
-    ),
+    language: parseSearchLanguage(params.get('l')),
     extra: getArrayParam(
       params,
       'e',
@@ -277,7 +280,7 @@ const getInitialState = (params: URLSearchParams): SearchState => {
       'r',
       RANK_OPTIONS.map((option) => option.value)
     ),
-    played: played === 'true' ? true : played === 'false' ? false : null,
+    played: parseSearchPlayed(params.get('played')),
     nsfw: params.get('nsfw') === 'true',
     sortField: SORT_OPTIONS.some((option) => option.value === sortField)
       ? sortField
@@ -293,6 +296,7 @@ const buildQuery = (
   q: state.query,
   c: state.general,
   m: state.mode,
+  g: state.genre,
   s: state.category,
   l: state.language,
   sort: `${state.sortField}_${state.sortDirection}` as BeatmapsetSearchSort,
@@ -309,17 +313,18 @@ const buildSearchParams = (state: SearchState): URLSearchParams => {
   if (state.query.trim()) params.set('q', state.query.trim());
   state.general.forEach((value) => params.append('c', value));
   if (state.mode !== null) params.set('m', state.mode.toString());
+  if (state.genre !== null) params.set('g', state.genre.toString());
   if (state.category !== DEFAULT_STATE.category) params.set('s', state.category);
   if (state.language !== DEFAULT_STATE.language) params.set('l', state.language);
   if (
-    state.sortField !== DEFAULT_STATE.sortField ||
+    state.sortField !== (state.query.trim() ? SEARCH_SORT_FIELD : DEFAULT_STATE.sortField) ||
     state.sortDirection !== DEFAULT_STATE.sortDirection
   ) {
     params.set('sort', `${state.sortField}_${state.sortDirection}`);
   }
   state.extra.forEach((value) => params.append('e', value));
   state.ranks.forEach((value) => params.append('r', value));
-  if (state.played !== null) params.set('played', String(state.played));
+  if (state.played !== 'any') params.set('played', state.played);
   if (state.nsfw) params.set('nsfw', 'true');
 
   return params;
@@ -406,7 +411,7 @@ const BeatmapsetsPage = () => {
       searchState.extra.length > 0 ||
       searchState.language !== DEFAULT_STATE.language ||
       searchState.ranks.length > 0 ||
-      searchState.played !== null
+      searchState.played !== 'any'
   );
   const [beatmapsets, setBeatmapsets] = useState<BeatmapsetSearchResult[]>(
     () => ssrPayload?.response.beatmapsets ?? []
@@ -508,7 +513,10 @@ const BeatmapsetsPage = () => {
         setCursor(response.cursor);
       } catch (fetchError: unknown) {
         if (ignore) return;
-        const message = getErrorMessage(fetchError) || t('beatmapsets.search.error');
+        const message =
+          getApiErrorKey(fetchError) === 'unsupported_beatmapset_search_filter'
+            ? t('errors.unsupported_beatmapset_search_filter')
+            : getErrorMessage(fetchError) || t('beatmapsets.search.error');
         setError(message);
         setBeatmapsets([]);
         setCursor(null);
@@ -632,8 +640,6 @@ const BeatmapsetsPage = () => {
     });
   };
 
-  const selectedPlayedValue =
-    searchState.played === null ? 'any' : searchState.played ? 'played' : 'unplayed';
   const beatmapDownload = preferences.beatmap_download ?? 'all';
 
   return (
@@ -800,16 +806,11 @@ const BeatmapsetsPage = () => {
                           {PLAYED_OPTIONS.map((option) => (
                             <FilterPill
                               key={option.value}
-                              active={selectedPlayedValue === option.value}
+                              active={searchState.played === option.value}
                               onClick={() =>
                                 updateSearchState((previous) => ({
                                   ...previous,
-                                  played:
-                                    option.value === 'any'
-                                      ? null
-                                      : option.value === 'played'
-                                        ? true
-                                        : false,
+                                  played: option.value,
                                 }))
                               }
                             >

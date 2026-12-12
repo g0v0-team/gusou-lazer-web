@@ -1,17 +1,12 @@
 import type { BeatmapsetSearchResponse } from '@/types';
 import { API_BASE_URL } from '@/utils/api';
 import type { BeatmapsetsSsrDocumentPayload } from './beatmapsetsSsr';
+import { buildBeatmapsetSearchParamsFromUrl, hasPersonalBeatmapsetFilters } from './beatmapsetSearchParams';
 
 const normalizeBeatmapsetsPath = (pathname: string): boolean => /^\/beatmapsets\/?$/.test(pathname);
 
 const buildSearchUrl = (requestUrl: URL): string => {
-  const searchParams = new URLSearchParams(requestUrl.searchParams);
-  if (!searchParams.has('sort')) {
-    searchParams.set('sort', searchParams.get('q')?.trim() ? 'relevance_desc' : 'ranked_desc');
-  }
-  if (!searchParams.has('s')) searchParams.set('s', 'leaderboard');
-  if (!searchParams.has('nsfw')) searchParams.set('nsfw', 'false');
-
+  const searchParams = buildBeatmapsetSearchParamsFromUrl(requestUrl.searchParams);
   return `${API_BASE_URL}/api/v2/beatmapsets/search?${searchParams.toString()}`;
 };
 
@@ -27,6 +22,7 @@ export const fetchBeatmapsetsSsrPayload = async (
 ): Promise<BeatmapsetsSsrDocumentPayload | null> => {
   const requestUrl = new URL(url, 'http://localhost');
   if (!normalizeBeatmapsetsPath(requestUrl.pathname)) return null;
+  if (hasPersonalBeatmapsetFilters(requestUrl.searchParams)) return null;
 
   try {
     const authorizationHeader = getSsrAuthorization(authorization);

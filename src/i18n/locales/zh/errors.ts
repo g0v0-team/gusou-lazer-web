@@ -37,6 +37,7 @@ export const errors = {
   fields_missing: '需要以下字段：{{required}}',
   invalid_ruleset_id: '游戏模式 ID 无效',
   invalid_beatmapset_type: '谱面类型无效',
+  unsupported_beatmapset_search_filter: '服务器暂不支持所选的个性化谱面筛选。',
   beatmap_lookup_args_missing: "至少需要提供 'id', 'checksum', 'filename' 其一",
   beatmapset_ids_too_many: 'beatmapset_ids 内容不可超过 50 条',
   invalid_client_hash: '客户端 Hash 无效',

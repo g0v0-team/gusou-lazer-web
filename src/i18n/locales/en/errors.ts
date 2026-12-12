@@ -37,6 +37,7 @@ export const errors = {
   fields_missing: 'The following fields are required: {{required}}',
   invalid_ruleset_id: 'Invalid ruleset ID',
   invalid_beatmapset_type: 'Invalid beatmapset type',
+  unsupported_beatmapset_search_filter: 'This server does not yet support the selected personalized beatmap filters.',
   beatmap_lookup_args_missing: "At least one of 'id', 'checksum', or 'filename' must be provided.",
   beatmapset_ids_too_many: 'beatmapset_ids cannot exceed 50 items',
   invalid_client_hash: 'Invalid client hash',

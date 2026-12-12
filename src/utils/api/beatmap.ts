@@ -1,51 +1,15 @@
 import { api } from './client';
 import { getApiErrorStatus } from '../typeGuards';
+import { buildBeatmapsetSearchParams } from '../beatmapsetSearchParams';
 import type {
   Beatmap,
   Beatmapset,
-  BeatmapsetSearchCursor,
   BeatmapsetSearchQuery,
   BeatmapsetSearchResponse,
   BeatmapScoresResponse,
   BeatmapLeaderboardType,
   GameMode,
 } from '@/types';
-
-const appendArrayParams = <T extends string>(
-  params: URLSearchParams,
-  key: string,
-  values?: T[]
-) => {
-  values?.forEach((value) => params.append(key, value));
-};
-
-const appendCursorParams = (params: URLSearchParams, cursor?: BeatmapsetSearchCursor | null) => {
-  if (!cursor) return;
-
-  Object.entries(cursor).forEach(([key, value]) => {
-    params.set(`cursor[${key}]`, value === null ? '' : String(value));
-  });
-};
-
-const buildBeatmapsetSearchParams = (query: BeatmapsetSearchQuery): URLSearchParams => {
-  const params = new URLSearchParams();
-
-  if (query.q?.trim()) params.set('q', query.q.trim());
-  appendArrayParams(params, 'c', query.c);
-  if (query.m !== undefined && query.m !== null) params.set('m', query.m.toString());
-  if (query.s) params.set('s', query.s);
-  if (query.g !== undefined && query.g !== null) params.set('g', query.g.toString());
-  if (query.l) params.set('l', query.l);
-  params.set('sort', query.sort ?? 'ranked_desc');
-  appendArrayParams(params, 'e', query.e);
-  appendArrayParams(params, 'r', query.r);
-  if (query.played !== undefined && query.played !== null)
-    params.set('played', String(query.played));
-  params.set('nsfw', String(query.nsfw ?? false));
-  appendCursorParams(params, query.cursor);
-
-  return params;
-};
 
 export const beatmapAPI = {
   // 获取谱面排行榜
