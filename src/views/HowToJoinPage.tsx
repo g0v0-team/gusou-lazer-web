@@ -53,7 +53,7 @@ const clientAssetNames: ClientAssetNames = {
 };
 
 const githubReleasesUrl = 'https://github.com/g0v0-team/g0v0/releases';
-const robinReleaseTag = 'v2026.1012.1-robin';
+const robinReleaseTag = 'v2026.1213.0-robin';
 
 const getClientAssetName = (platform: ClientPlatform, architecture: ClientArchitecture): string => {
   if (platform === 'android' || platform === 'ios') {
