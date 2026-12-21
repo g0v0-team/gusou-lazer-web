@@ -91,6 +91,12 @@ const refreshToken = async (): Promise<string> => {
 
 api.interceptors.request.use(
   async (config) => {
+    // 实例默认 Content-Type 是 application/json，axios 会把 FormData 序列化成 JSON（文件字段变成 {}），
+    // 必须在 transformRequest 前移除，让浏览器补上带 boundary 的 multipart/form-data
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+      config.headers.delete('Content-Type');
+    }
+
     const token = localStorage.getItem('access_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
