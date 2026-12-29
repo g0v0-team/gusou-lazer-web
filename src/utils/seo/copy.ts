@@ -123,6 +123,15 @@ const getDynamicSeo = (
         };
   }
 
+  if (/^\/multiplayer\/rooms\/\d+\/events$/.test(pathname)) {
+    return language === 'zh'
+      ? { title: '比赛历史 | 咕哦！', description: '查看多人房间的比赛历史与对局成绩。' }
+      : {
+          title: 'Match history | g0v0!',
+          description: 'View the match history and game results of a multiplayer room.',
+        };
+  }
+
   return null;
 };
 

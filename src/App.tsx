@@ -18,6 +18,7 @@ import BeatmapsetsPage from './views/BeatmapsetsPage';
 import ScorePage from './views/ScorePage';
 import OAuthAuthorizePage from './views/OAuthAuthorizePage';
 import ClientVerificationPage from './views/ClientVerificationPage';
+import RoomEventsPage from './views/RoomEventsPage';
 
 interface AppProps {
   router?: 'browser' | 'static';
@@ -49,6 +50,7 @@ function App({ router = 'browser', basename, location = '/' }: AppProps) {
           <Route path="beatmapsets" element={<BeatmapsetsPage />} />
           <Route path="beatmaps" element={<Navigate to="/beatmapsets" replace />} />
           <Route path="scores/:scoreId" element={<ScorePage />} />
+          <Route path="multiplayer/rooms/:roomId/events" element={<RoomEventsPage />} />
           <Route path="oauth/authorize" element={<OAuthAuthorizePage />} />
           <Route path="client-verifications/create" element={<ClientVerificationPage />} />
           <Route

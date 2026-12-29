@@ -12,6 +12,7 @@ import { layout } from './layout';
 import { scorePage } from './score';
 import { oauthPage } from './oauth';
 import { clientVerificationPage } from './clientVerification';
+import { roomEventsPage } from './roomEvents';
 
 export const pages = {
   ...appPages,
@@ -28,4 +29,5 @@ export const pages = {
   ...scorePage,
   ...oauthPage,
   ...clientVerificationPage,
+  ...roomEventsPage,
 } as const;

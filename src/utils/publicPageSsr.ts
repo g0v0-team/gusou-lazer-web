@@ -2,6 +2,7 @@ import type {
   Beatmapset,
   BeatmapScoresResponse,
   CountryResponse,
+  RoomEventsResponse,
   ScoreDetail,
   TeamDetailResponse,
   TopUsersResponse,
@@ -17,6 +18,7 @@ export interface PublicPageSsrData {
   score?: ScoreDetail;
   scoreUser?: User;
   beatmapScores?: { beatmapId: number; mode: string; response: BeatmapScoresResponse };
+  roomEvents?: RoomEventsResponse;
 }
 
 const fetchPublicJson = async <T>(path: string): Promise<T | undefined> => {
@@ -55,6 +57,14 @@ export const fetchPublicPageSsrData = async (
       ? await fetchPublicJson<User>(`/api/v2/users/${score.user_id}/${score.beatmap.mode}`)
       : undefined;
     return { pathname, score, scoreUser };
+  }
+
+  const roomEventsMatch = /^\/multiplayer\/rooms\/(\d+)\/events$/.exec(pathname);
+  if (roomEventsMatch) {
+    const roomEvents = await fetchPublicJson<RoomEventsResponse>(
+      `/api/v2/rooms/${roomEventsMatch[1]}/events`
+    );
+    return { pathname, roomEvents };
   }
 
   return null;

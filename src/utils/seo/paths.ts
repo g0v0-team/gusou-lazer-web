@@ -22,6 +22,7 @@ const KNOWN_PATHS = [
   /^\/beatmaps\/\d+$/,
   /^\/beatmapsets\/\d+$/,
   /^\/scores\/\d+$/,
+  /^\/multiplayer\/rooms\/\d+\/events$/,
 ];
 
 export const isKnownApplicationPath = (pathname: string): boolean =>
