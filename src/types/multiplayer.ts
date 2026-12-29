@@ -126,7 +126,7 @@ export interface RoomEventRoom {
 export interface RoomEventsResponse {
   beatmaps: RoomEventBeatmap[];
   beatmapsets: RoomEventBeatmapset[];
-  current_playlist_item_id: number;
+  current_playlist_item_id: number | null;
   events: RealtimeRoomEventJson[];
   first_event_id: number;
   last_event_id: number;
