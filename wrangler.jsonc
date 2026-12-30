@@ -6,9 +6,14 @@
     "nodejs_compat",
     "global_fetch_strictly_public"
   ],
-  "main": "vinext/server/fetch-handler",
+  "main": "worker.ts",
   "placement": {
     "mode": "smart"
+  },
+  // Keep static assets free of Workers Cache charges; worker.ts manages caches.default explicitly.
+  "cache": {
+    "enabled": false,
+    "cross_version_cache": false
   },
   "limits": {
     "cpu_ms": 2000

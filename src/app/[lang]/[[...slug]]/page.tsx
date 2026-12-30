@@ -8,7 +8,7 @@ import { isSupportedLanguage } from '@/i18n/config';
 import type { AppLanguages } from '@/i18n/resources';
 import { fetchBeatmapsetsSsrPayload } from '@/utils/beatmapsetsSsrServer';
 import { fetchUserPageSsrPayload } from '@/utils/userPageSsr';
-import { fetchBeatmapScoresSsrData, fetchPublicPageSsrData } from '@/utils/publicPageSsr';
+import { fetchPublicPageSsrData } from '@/utils/publicPageSsr';
 import {
   createPageMetadata,
   createStructuredData,
@@ -107,9 +107,6 @@ const ApplicationPage = async ({ params, searchParams }: ApplicationPageProps) =
   const userPage = userPayload && 'user' in userPayload ? userPayload : null;
   const beatmapsets =
     beatmapsetsPayload && 'response' in beatmapsetsPayload ? beatmapsetsPayload : null;
-  const beatmapPage = seoData.beatmapset
-    ? await fetchBeatmapScoresSsrData(pathname, seoData.beatmapset)
-    : null;
 
   return (
     <>
@@ -121,7 +118,7 @@ const ApplicationPage = async ({ params, searchParams }: ApplicationPageProps) =
         userPage={userPage}
         beatmapsets={beatmapsets}
         beatmapset={seoData.beatmapset ?? null}
-        publicPage={publicPage ?? beatmapPage}
+        publicPage={publicPage}
       />
     </>
   );

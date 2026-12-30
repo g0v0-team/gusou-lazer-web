@@ -11,6 +11,7 @@ const LANGUAGE_COOKIE = 'app-language';
 const AUTH_SESSION_COOKIE = 'g0v0_auth_session';
 const CANONICAL_ORIGIN = 'https://osu.g0v0.top';
 const REDIRECT_HOSTS = new Set(['lazer.g0v0.top', 'www.g0v0.top', 'g0v0.top']);
+const STATIC_PUBLIC_PATHS = new Set(['/', '/how-to-join']);
 
 const getRequestHost = (request: NextRequest): string =>
   (request.headers.get('host') ?? request.nextUrl.host).split(':')[0].toLowerCase();
@@ -33,24 +34,20 @@ export const proxy = (request: NextRequest) => {
 
   if (isSupportedLanguage(pathLanguage)) {
     const response = NextResponse.next();
-    const currentCookie = request.cookies.get(LANGUAGE_COOKIE)?.value;
-    const needsLanguageCookie = currentCookie !== pathLanguage;
-
-    if (needsLanguageCookie) {
-      response.cookies.set(LANGUAGE_COOKIE, pathLanguage, {
-        maxAge: 60 * 60 * 24 * 365,
-        path: '/',
-        sameSite: 'lax',
-      });
-    }
-
     const strippedPath = pathname.slice(pathLanguage.length + 1) || '/';
     const hasAuthCookie = Boolean(request.cookies.get(AUTH_SESSION_COOKIE)?.value);
     const isCacheableMethod = request.method === 'GET' || request.method === 'HEAD';
 
+    // 不在 SSR 响应头写 Set-Cookie（客户端语言切换器已写入 document.cookie），
+    // 确保匿名公开页可被 Cloudflare Edge Cache 与 BunnyCDN 正常缓存。
     if (hasAuthCookie || isPrivateAppPath(strippedPath) || !isCacheableMethod) {
       response.headers.set('Cache-Control', 'private, no-store');
-    } else if (!needsLanguageCookie) {
+    } else if (STATIC_PUBLIC_PATHS.has(strippedPath)) {
+      response.headers.set(
+        'Cache-Control',
+        'public, max-age=0, s-maxage=300, stale-while-revalidate=600'
+      );
+    } else {
       response.headers.set(
         'Cache-Control',
         'public, max-age=0, s-maxage=60, stale-while-revalidate=300'
