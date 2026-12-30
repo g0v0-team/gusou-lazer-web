@@ -8,7 +8,9 @@ import type {
   TopUsersResponse,
   User,
 } from '@/types';
-import { API_BASE_URL } from '@/utils/api';
+import { SERVER_API_BASE_URL } from '@/utils/api/baseUrl';
+
+const SSR_FETCH_TIMEOUT_MS = 3000;
 
 export interface PublicPageSsrData {
   pathname: string;
@@ -23,8 +25,9 @@ export interface PublicPageSsrData {
 
 const fetchPublicJson = async <T>(path: string): Promise<T | undefined> => {
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await fetch(`${SERVER_API_BASE_URL}${path}`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS),
       headers: { 'x-api-version': '20250913' },
     });
     return response.ok ? ((await response.json()) as T) : undefined;

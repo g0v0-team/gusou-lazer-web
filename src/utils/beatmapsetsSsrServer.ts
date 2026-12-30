@@ -1,13 +1,18 @@
 import type { BeatmapsetSearchResponse } from '@/types';
-import { API_BASE_URL } from '@/utils/api';
+import { SERVER_API_BASE_URL } from '@/utils/api/baseUrl';
 import type { BeatmapsetsSsrDocumentPayload } from './beatmapsetsSsr';
-import { buildBeatmapsetSearchParamsFromUrl, hasPersonalBeatmapsetFilters } from './beatmapsetSearchParams';
+import {
+  buildBeatmapsetSearchParamsFromUrl,
+  hasPersonalBeatmapsetFilters,
+} from './beatmapsetSearchParams';
+
+const SSR_FETCH_TIMEOUT_MS = 3000;
 
 const normalizeBeatmapsetsPath = (pathname: string): boolean => /^\/beatmapsets\/?$/.test(pathname);
 
 const buildSearchUrl = (requestUrl: URL): string => {
   const searchParams = buildBeatmapsetSearchParamsFromUrl(requestUrl.searchParams);
-  return `${API_BASE_URL}/api/v2/beatmapsets/search?${searchParams.toString()}`;
+  return `${SERVER_API_BASE_URL}/api/v2/beatmapsets/search?${searchParams.toString()}`;
 };
 
 const getSsrAuthorization = (authorization?: string): string | undefined => {
@@ -32,13 +37,24 @@ export const fetchBeatmapsetsSsrPayload = async (
       'x-api-version': '20250913',
       ...(authorizationHeader ? { Authorization: authorizationHeader } : {}),
     };
-    let response = await fetch(searchUrl, { headers });
+    let response = await fetch(
+      searchUrl,
+      authorizationHeader
+        ? { headers, cache: 'no-store', signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS) }
+        : {
+            headers,
+            next: { revalidate: 60 },
+            signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS),
+          }
+    );
     if (response.status === 401 && authorizationHeader) {
       response = await fetch(searchUrl, {
         headers: {
           'Content-Type': 'application/json',
           'x-api-version': '20250913',
         },
+        next: { revalidate: 60 },
+        signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS),
       });
     }
 

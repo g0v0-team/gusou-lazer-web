@@ -1,5 +1,7 @@
 import type { Beatmapset } from '@/types';
-import { API_BASE_URL } from '@/utils/api';
+import { SERVER_API_BASE_URL } from '@/utils/api/baseUrl';
+
+const SSR_FETCH_TIMEOUT_MS = 3000;
 
 const getBeatmapEndpoint = (pathname: string): string | null => {
   const beatmapsetMatch = /^\/beatmapsets\/(\d+)$/.exec(pathname);
@@ -28,8 +30,14 @@ export const fetchBeatmapsetSeoData = async (
     }
 
     const response = await fetch(
-      `${API_BASE_URL}${endpoint}`,
-      authorization ? { headers, cache: 'no-store' } : { headers, next: { revalidate: 300 } }
+      `${SERVER_API_BASE_URL}${endpoint}`,
+      authorization
+        ? { headers, cache: 'no-store', signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS) }
+        : {
+            headers,
+            next: { revalidate: 300 },
+            signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS),
+          }
     );
     return response.ok ? ((await response.json()) as Beatmapset) : null;
   } catch {

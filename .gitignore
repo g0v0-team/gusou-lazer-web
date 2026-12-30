@@ -38,3 +38,5 @@ fuwari-main/*
 
 # pnpm store
 .pnpm-store
+.vinext/
+.wrangler/

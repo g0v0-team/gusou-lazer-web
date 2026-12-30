@@ -1,9 +1,10 @@
 import type { GameMode, UserPageSsrPayload } from '@/types';
-import { API_BASE_URL } from '@/utils/api';
+import { SERVER_API_BASE_URL } from '@/utils/api/baseUrl';
 
 const USER_PAGE_SSR_SCRIPT_ID = '__USER_PAGE_SSR_DATA__';
 const USER_PAGE_SSR_MAX_AGE = 60_000;
 const USER_PAGE_ACTIVITY_LIMIT = 6;
+const SSR_FETCH_TIMEOUT_MS = 3000;
 
 const GAME_MODES: readonly GameMode[] = [
   'osu',
@@ -54,6 +55,8 @@ const getUserPageApiVersionHeaders = () => ({
 
 const fetchJson = async <T>(url: string, apiVersion = '20250913'): Promise<T> => {
   const response = await fetch(url, {
+    next: { revalidate: 60 },
+    signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS),
     headers: { ...getUserPageApiVersionHeaders(), 'x-api-version': apiVersion },
   });
 
@@ -101,24 +104,29 @@ export const fetchUserPageSsrPayload = async (
   const mode = getModeFromSearchParams(requestUrl.searchParams);
   const encodedUserId = encodeURIComponent(userId);
   const userUrl = mode
-    ? `${API_BASE_URL}/api/v2/users/${encodedUserId}/${mode}`
-    : `${API_BASE_URL}/api/v2/users/${encodedUserId}/`;
+    ? `${SERVER_API_BASE_URL}/api/v2/users/${encodedUserId}/${mode}`
+    : `${SERVER_API_BASE_URL}/api/v2/users/${encodedUserId}/`;
 
   try {
     const user = await fetchJson<UserPageSsrPayload['user']>(userUrl);
-    const recentActivitiesUrl = `${API_BASE_URL}/api/v2/users/${user.id}/recent_activity?limit=${USER_PAGE_ACTIVITY_LIMIT}&offset=0`;
-    const recentActivitiesResponse = await fetchJson<unknown>(recentActivitiesUrl);
-    const recentActivities = Array.isArray(recentActivitiesResponse)
-      ? recentActivitiesResponse
-      : [];
+    const recentActivitiesUrl = `${SERVER_API_BASE_URL}/api/v2/users/${user.id}/recent_activity?limit=${USER_PAGE_ACTIVITY_LIMIT}&offset=0`;
     const scoreMode = mode ?? user.g0v0_playmode ?? 'osu';
-    const scoreBase = `${API_BASE_URL}/api/v2/users/${user.id}/scores`;
+    const scoreBase = `${SERVER_API_BASE_URL}/api/v2/users/${user.id}/scores`;
     const scoreQuery = new URLSearchParams({ mode: scoreMode, limit: '6', offset: '0' });
-    const [bestResult, pinnedResult, recentResult] = await Promise.allSettled([
-      fetchJson<unknown>(`${scoreBase}/best?${scoreQuery}`, '20220705'),
-      fetchJson<unknown>(`${scoreBase}/pinned?mode=${encodeURIComponent(scoreMode)}`, '20220705'),
-      fetchJson<unknown>(`${scoreBase}/recent?${scoreQuery}&include_fails=false`, '20220705'),
-    ]);
+
+    // 并行拉取 recent_activity 与三类成绩，消除一层串行 RTT
+    const [recentActivitiesResult, bestResult, pinnedResult, recentResult] =
+      await Promise.allSettled([
+        fetchJson<unknown>(recentActivitiesUrl),
+        fetchJson<unknown>(`${scoreBase}/best?${scoreQuery}`, '20220705'),
+        fetchJson<unknown>(`${scoreBase}/pinned?mode=${encodeURIComponent(scoreMode)}`, '20220705'),
+        fetchJson<unknown>(`${scoreBase}/recent?${scoreQuery}&include_fails=false`, '20220705'),
+      ]);
+
+    const recentActivities =
+      recentActivitiesResult.status === 'fulfilled' && Array.isArray(recentActivitiesResult.value)
+        ? recentActivitiesResult.value
+        : [];
     const scoreList = (result: PromiseSettledResult<unknown>) =>
       result.status === 'fulfilled' && Array.isArray(result.value)
         ? (result.value as NonNullable<UserPageSsrPayload['bestScores']>)
