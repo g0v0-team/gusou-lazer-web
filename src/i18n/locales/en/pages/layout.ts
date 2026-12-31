@@ -14,6 +14,6 @@ export const layout = {
     download: 'Download the original game',
   },
   footer: {
-    copyright: '© 2026 g0v0.top. Crafted for rhythm game players.',
+    copyright: '© 2027 g0v0.top. Crafted for rhythm game players.',
   },
 } as const;

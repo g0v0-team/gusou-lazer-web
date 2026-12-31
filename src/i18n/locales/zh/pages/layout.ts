@@ -12,6 +12,6 @@ export const layout = {
     download: '下载原版游戏',
   },
   footer: {
-    copyright: '© 2026 g0v0.top. 为节奏游戏玩家提供最佳体验',
+    copyright: '© 2027 g0v0.top. 为节奏游戏玩家提供最佳体验',
   },
 } as const;
