@@ -71,7 +71,7 @@ export const getUserPageSsrPayloadFromDocument = (): UserPageSsrPayload | null =
 
   try {
     const payload = JSON.parse(script.textContent) as UserPageSsrDocumentPayload;
-    if ('user' in payload && 'recentActivities' in payload) {
+    if ('user' in payload && typeof payload.user === 'object' && payload.user !== null) {
       return payload;
     }
   } catch (error) {
@@ -115,8 +115,8 @@ export const fetchUserPageSsrPayload = async (url: string): Promise<UserPageSsrD
 
     const recentActivities =
       recentActivitiesResult.status === 'fulfilled' && Array.isArray(recentActivitiesResult.value)
-        ? recentActivitiesResult.value
-        : [];
+        ? (recentActivitiesResult.value as NonNullable<UserPageSsrPayload['recentActivities']>)
+        : undefined;
     const scoreList = (result: PromiseSettledResult<unknown>) =>
       result.status === 'fulfilled' && Array.isArray(result.value)
         ? (result.value as NonNullable<UserPageSsrPayload['bestScores']>)
@@ -128,8 +128,12 @@ export const fetchUserPageSsrPayload = async (url: string): Promise<UserPageSsrD
         mode,
       },
       user,
-      recentActivities: recentActivities as UserPageSsrPayload['recentActivities'],
-      recentActivitiesHasMore: recentActivities.length === USER_PAGE_ACTIVITY_LIMIT,
+      ...(recentActivities
+        ? {
+            recentActivities,
+            recentActivitiesHasMore: recentActivities.length === USER_PAGE_ACTIVITY_LIMIT,
+          }
+        : {}),
       bestScores: scoreList(bestResult),
       pinnedScores: scoreList(pinnedResult),
       recentScores: scoreList(recentResult),

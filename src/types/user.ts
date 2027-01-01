@@ -178,8 +178,9 @@ export interface UserPageSsrPayload {
     mode?: GameMode;
   };
   user: User;
-  recentActivities: UserActivity[];
-  recentActivitiesHasMore: boolean;
+  // 最近动态请求失败时省略这两个字段，客户端会自行重新拉取
+  recentActivities?: UserActivity[];
+  recentActivitiesHasMore?: boolean;
   bestScores?: BestScore[];
   pinnedScores?: BestScore[];
   recentScores?: BestScore[];
