@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { friendsAPI, handleApiError } from '@/utils/api';
-import { getApiErrorStatus, getApiErrorMessage, getErrorMessage } from '@/utils/typeGuards';
+import { getApiErrorKey } from '@/utils/typeGuards';
 
 export type FriendStatus = {
   isFriend: boolean;
@@ -146,13 +146,7 @@ export function useFriendRelationship(targetUserId: number, selfUserId: number) 
         setStatus(merged);
       } catch (err: unknown) {
         // 检查是否是"不能查看自己"的错误
-        const errorMessage = getApiErrorMessage(err) || getErrorMessage(err);
-        const isSelfError =
-          errorMessage.includes('Cannot check relationship with yourself') ||
-          errorMessage.includes('yourself') ||
-          (getApiErrorStatus(err) === 422 && errorMessage.includes('relationship'));
-
-        if (isSelfError) {
+        if (getApiErrorKey(err) === 'cannot_check_relationship_with_self') {
           const selfStatus = createSelfStatus();
           relationshipStatusCache.set(relationshipKey, selfStatus);
           if (mountedRef.current) {
@@ -162,12 +156,7 @@ export function useFriendRelationship(targetUserId: number, selfUserId: number) 
         }
 
         // 其他错误正常处理
-        console.error('Real API error:', {
-          targetUserId,
-          selfUserId,
-          errorMessage,
-          status: getApiErrorStatus(err),
-        });
+        console.error('Failed to fetch relationship:', err);
 
         if (mountedRef.current) {
           setStatus((prev) => ({ ...prev, loading: false }));

@@ -2,8 +2,7 @@ import { useState } from 'react';
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { userAPI } from '@/utils/api';
-import { getApiErrorMessage } from '@/utils/typeGuards';
+import { userAPI, resolveApiError } from '@/utils/api';
 import ImagePickerModal from './ImagePickerModal';
 import type { ImagePickerConfig } from '@/hooks/useImagePicker';
 
@@ -39,8 +38,7 @@ const AvatarUpload: FC<AvatarUploadProps> = ({ currentAvatarUrl, onUploadSuccess
       return true;
     } catch (error: unknown) {
       console.error('头像上传失败:', error);
-      const apiMessage = getApiErrorMessage(error);
-      toast.error(apiMessage || t('common.upload.avatarFailed'));
+      toast.error(resolveApiError(error, t('common.upload.avatarFailed')).message);
       return false;
     } finally {
       setIsUploading(false);

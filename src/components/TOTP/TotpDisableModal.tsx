@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { FiAlertTriangle } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { userAPI } from '@/utils/api';
-import { isRecord } from '@/utils/typeGuards';
+import { userAPI, resolveApiError } from '@/utils/api';
+import { getApiErrorKey } from '@/utils/typeGuards';
 import { Button, Field, Input, Modal } from '../primitives';
 
 interface TotpDisableModalProps {
@@ -38,14 +38,17 @@ const TotpDisableModal: React.FC<TotpDisableModalProps> = ({ isOpen, onClose, on
       onClose();
     } catch (error: unknown) {
       console.error('TOTP禁用失败:', error);
-      const responseData =
-        isRecord(error) && isRecord(error.response) && isRecord(error.response.data)
-          ? error.response.data
-          : undefined;
-      if (responseData?.error === 'Invalid TOTP code') {
+      const msgKey = getApiErrorKey(error);
+      if (
+        msgKey === 'invalid_totp_or_backup_code' ||
+        msgKey === 'invalid_totp_code' ||
+        msgKey === 'invalid_totp_format'
+      ) {
         setError(t('settings.totp.errors.invalidCode'));
+      } else if (msgKey === 'too_many_failed_attempts') {
+        setError(t('settings.totp.errors.tooManyAttempts'));
       } else {
-        setError(t('settings.totp.errors.disableFailed'));
+        setError(resolveApiError(error, t('settings.totp.errors.disableFailed')).message);
       }
     } finally {
       setIsLoading(false);
@@ -72,7 +75,12 @@ const TotpDisableModal: React.FC<TotpDisableModalProps> = ({ isOpen, onClose, on
   };
 
   return (
-    <Modal open={isOpen} onClose={handleClose} ariaLabel={t('settings.totp.disableTitle')} locked={isLoading}>
+    <Modal
+      open={isOpen}
+      onClose={handleClose}
+      ariaLabel={t('settings.totp.disableTitle')}
+      locked={isLoading}
+    >
       <form onSubmit={handleConfirm} className="p-5">
         <div className="flex items-start gap-3 pr-8">
           <span

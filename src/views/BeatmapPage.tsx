@@ -20,7 +20,7 @@ import {
   FloatingPortal,
   FloatingFocusManager,
 } from '@floating-ui/react';
-import { beatmapAPI, scoreAPI, handleApiError } from '@/utils/api';
+import { beatmapAPI, scoreAPI, handleApiError, resolveApiError } from '@/utils/api';
 import { useAuth } from '../hooks/useAuth';
 import type {
   Beatmapset,
@@ -37,7 +37,7 @@ import CustomSelect from '../components/UI/CustomSelect';
 import LazyAvatar from '../components/UI/LazyAvatar';
 import RankBadge from '../components/UI/RankBadge';
 import ModsDisplay from '../components/UI/ModsDisplay';
-import { getErrorMessage } from '@/utils/typeGuards';
+import { getApiErrorStatus } from '@/utils/typeGuards';
 import { getStarDifficultyColor, getStarDifficultyTextColor } from '@/utils/starRating';
 import { buildScoreStatistics, resolveStatisticLabel, type StatisticColor } from '@/utils/scoreStatistics';
 import StarRatingBadge from '../components/UI/StarRatingBadge';
@@ -356,12 +356,7 @@ const BeatmapPage: React.FC = () => {
           beatmapsetData = await beatmapAPI.getBeatmapset(targetBeatmapsetId);
         } else if (targetBeatmapId) {
           if (isNaN(targetBeatmapId)) throw new Error(t('beatmap.notFound'));
-          try {
-            beatmapsetData = await beatmapAPI.getBeatmapByBeatmapId(targetBeatmapId);
-          } catch (error: unknown) {
-            if (getErrorMessage(error) === 'Beatmap not found') throw new Error(t('beatmap.notFound'));
-            throw error;
-          }
+          beatmapsetData = await beatmapAPI.getBeatmapByBeatmapId(targetBeatmapId);
         } else {
           throw new Error(t('beatmap.notFound'));
         }
@@ -392,8 +387,11 @@ const BeatmapPage: React.FC = () => {
         }
       } catch (error: unknown) {
         console.error('Failed to fetch beatmap data:', error);
-        setError(getErrorMessage(error) || t('beatmap.error'));
-        toast.error(getErrorMessage(error) || t('beatmap.error'));
+        setError(
+          getApiErrorStatus(error) === 404
+            ? t('beatmap.notFound')
+            : resolveApiError(error, t('beatmap.error')).message
+        );
       } finally {
         setLoading(false);
       }
@@ -413,7 +411,7 @@ const BeatmapPage: React.FC = () => {
       setScoresData(data);
     } catch (error: unknown) {
       console.error('Failed to load scores:', error);
-      setScoresError(getErrorMessage(error) || t('beatmap.error'));
+      setScoresError(resolveApiError(error, t('beatmap.error')).message);
     } finally {
       setScoresLoading(false);
     }
@@ -448,7 +446,7 @@ const BeatmapPage: React.FC = () => {
       setFavouriteCount((prev) => Math.max(0, prev + (nextFavourited ? 1 : -1)));
       toast.success(nextFavourited ? t('beatmapsets.card.favouriteSuccess') : t('beatmapsets.card.unfavouriteSuccess'));
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error) || t('beatmapsets.card.favouriteError'));
+      toast.error(resolveApiError(error, t('beatmapsets.card.favouriteError')).message);
     } finally {
       setFavouriteLoading(false);
     }
@@ -460,7 +458,7 @@ const BeatmapPage: React.FC = () => {
       const url = await beatmapAPI.getBeatmapsetDownloadUrl(beatmapset.id, false);
       window.location.href = url;
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error) || t('beatmapsets.card.downloadError'));
+      toast.error(resolveApiError(error, t('beatmapsets.card.downloadError')).message);
     }
   };
 
@@ -470,7 +468,7 @@ const BeatmapPage: React.FC = () => {
       const url = await beatmapAPI.getBeatmapsetDownloadUrl(beatmapset.id, true);
       window.location.href = url;
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error) || t('beatmapsets.card.downloadError'));
+      toast.error(resolveApiError(error, t('beatmapsets.card.downloadError')).message);
     }
   };
 

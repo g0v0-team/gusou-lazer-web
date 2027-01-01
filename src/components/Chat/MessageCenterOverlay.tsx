@@ -17,7 +17,7 @@ import { useNotificationContext } from '@/contexts/useNotificationContext';
 import { useMessageCenter } from '@/contexts/useMessageCenter';
 import type { MessageCenterTarget } from '@/contexts/messageCenterContextCore';
 import { useWebSocketNotifications } from '@/hooks/useWebSocketNotifications';
-import { chatAPI, teamsAPI } from '@/utils/api';
+import { chatAPI, teamsAPI, resolveApiError } from '@/utils/api';
 import { apiCache } from '@/utils/apiCache';
 import { DEFAULT_AVATAR_URL } from '@/utils/avatar';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +32,6 @@ import ChatLoadingOverlay from './ChatLoadingOverlay';
 import PrivateMessageModal from './PrivateMessageModal';
 import type { ChatChannel, ChatMessage, APINotification } from '@/types';
 import { getNotificationAction } from '@/utils/notificationText';
-import { getApiErrorStatus } from '@/utils/typeGuards';
 import toast from 'react-hot-toast';
 import Spinner from '../primitives/Spinner';
 import EmptyState from '../primitives/EmptyState';
@@ -200,10 +199,7 @@ const MessageCenterContent: React.FC = () => {
   // 区分网络异常（无响应/超时）与服务端返回的错误
   const notifyLoadFailure = useCallback(
     (error?: unknown) => {
-      const status = getApiErrorStatus(error);
-      toast.error(
-        status ? t('messages.toasts.loadMessagesFailed') : t('messages.toasts.networkError')
-      );
+      toast.error(resolveApiError(error, t('messages.toasts.loadMessagesFailed')).message);
     },
     [t]
   );
@@ -907,7 +903,7 @@ const MessageCenterContent: React.FC = () => {
       toast.success(t('messages.toasts.refreshChannelsSuccess', { total: list.length }));
     } catch (error) {
       console.error('手动刷新频道列表失败:', error);
-      toast.error(t('messages.toasts.refreshFailed'));
+      toast.error(resolveApiError(error, t('messages.toasts.refreshFailed')).message);
     } finally {
       setIsRefreshingChannels(false);
     }
@@ -1512,7 +1508,7 @@ const MessageCenterContent: React.FC = () => {
         return true;
       } catch (error) {
         console.error('创建私聊会话失败:', error);
-        toast.error(t('messages.toasts.sendMessageFailed'));
+        toast.error(resolveApiError(error, t('messages.toasts.sendMessageFailed')).message);
         // 草稿留着，输入框也会保留原文，用户可以直接重发
         return false;
       }
@@ -1526,7 +1522,7 @@ const MessageCenterContent: React.FC = () => {
       return true;
     } catch (error) {
       console.error('发送消息失败:', error);
-      toast.error(t('messages.toasts.sendMessageFailed'));
+      toast.error(resolveApiError(error, t('messages.toasts.sendMessageFailed')).message);
       return false;
     }
   };
@@ -1774,7 +1770,7 @@ const MessageCenterContent: React.FC = () => {
         await selectChannel(channel);
       } catch (error) {
         console.warn(`打开通知频道 ${channelId} 失败:`, error);
-        toast.error(t('messages.toasts.channelNotFound'));
+        toast.error(resolveApiError(error, t('messages.toasts.channelNotFound')).message);
       }
     },
     [t, upsertChannels]
@@ -2213,9 +2209,13 @@ const MessageCenterContent: React.FC = () => {
     } catch (error) {
       console.error('处理团队请求失败:', error);
       toast.error(
-        t('messages.toasts.teamRequestActionFailed', {
-          action: action === 'accept' ? t('messages.actions.accept') : t('messages.actions.reject'),
-        })
+        resolveApiError(
+          error,
+          t('messages.toasts.teamRequestActionFailed', {
+            action:
+              action === 'accept' ? t('messages.actions.accept') : t('messages.actions.reject'),
+          })
+        ).message
       );
     }
   };
@@ -2656,7 +2656,9 @@ const MessageCenterContent: React.FC = () => {
             void syncChannelPresence();
           } catch (error) {
             console.error('处理新私聊频道失败:', error);
-            toast.error(t('messages.toasts.loadPrivateChannelFailed'));
+            toast.error(
+              resolveApiError(error, t('messages.toasts.loadPrivateChannelFailed')).message
+            );
           }
         }}
         currentUser={user || undefined}

@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FiUserX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import UserProfileLayout from '../components/User/UserProfileLayout';
-import { userAPI } from '@/utils/api';
+import { userAPI, resolveApiError } from '@/utils/api';
 import type { User, GameMode, UserPageSsrPayload } from '@/types';
 import { getUserPageSsrMaxAge, getUserPageSsrPayloadFromDocument } from '@/utils/userPageSsr';
 import { useSsrData } from '@/contexts/useSsrData';
@@ -139,9 +139,7 @@ const UserPage: React.FC = () => {
         // 忽略被取消的请求
         if (abortController.signal.aborted) return;
 
-        const message = (err as { response?: { data?: { detail?: string } } }).response?.data
-          ?.detail;
-        setError(message || t('profile.errors.loadFailed'));
+        setError(resolveApiError(err, t('profile.errors.loadFailed')).message);
         setUser(null);
         hasVisibleUserRef.current = false;
       })

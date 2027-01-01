@@ -6,7 +6,7 @@ import { Turnstile } from '@marsidev/react-turnstile';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { useAuth } from '../hooks/useAuth';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
-import { authAPI } from '@/utils/api';
+import { authAPI, resolveApiError } from '@/utils/api';
 import toast from 'react-hot-toast';
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA'; // Test key by default
@@ -122,22 +122,7 @@ const PasswordResetPage: React.FC = () => {
         turnstileRef.current.reset();
       }
 
-      // 如果是请求过于频繁的错误，说明验证码已发送，直接跳转到重置步骤
-      const axiosErr = error as {
-        response?: { status?: number; data?: { error?: string; detail?: string } };
-      };
-      if (
-        axiosErr.response?.data?.error === '请求过于频繁，请稍后再试' ||
-        axiosErr.response?.data?.detail?.includes('频繁') ||
-        axiosErr.response?.status === 429
-      ) {
-        toast.success(t('auth.passwordReset.codeSent'));
-        setStep('reset');
-        setResendCountdown(60);
-        setTurnstileToken('');
-      } else {
-        toast.error(t('auth.passwordReset.errors.sendFailed'));
-      }
+      toast.error(resolveApiError(error, t('auth.passwordReset.errors.sendFailed')).message);
     } finally {
       setIsLoading(false);
     }
@@ -153,11 +138,11 @@ const PasswordResetPage: React.FC = () => {
       setResendCountdown(60);
     } catch (error) {
       console.error('Failed to resend code:', error);
-      toast.error(t('auth.passwordReset.errors.sendFailed'));
       // Refresh turnstile on error
       if (turnstileRef.current) {
         turnstileRef.current.reset();
       }
+      toast.error(resolveApiError(error, t('auth.passwordReset.errors.sendFailed')).message);
     } finally {
       setIsLoading(false);
     }
@@ -203,12 +188,11 @@ const PasswordResetPage: React.FC = () => {
       if (turnstileRef.current) {
         turnstileRef.current.reset();
       }
-      const axiosError = error as { response?: { status?: number } };
-      if (axiosError.response?.status === 400 || axiosError.response?.status === 404) {
-        toast.error(t('auth.passwordReset.errors.invalidCode'));
-      } else {
-        toast.error(t('auth.passwordReset.errors.resetFailed'));
-      }
+      const message = resolveApiError(
+        error,
+        t('auth.passwordReset.errors.resetFailed')
+      ).message;
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }

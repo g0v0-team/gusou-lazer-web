@@ -92,6 +92,8 @@ export const settingsPage = {
         totpCodeInvalid: '验证码格式无效。请输入6位数字验证码或10位备份码。',
         invalidTotpCode: 'TOTP 验证码无效或错误，请重试。',
         incorrectPassword: '当前密码错误，请重试。',
+        invalidPassword: '新密码不符合要求，请检查后重试。',
+        tooManyAttempts: '尝试次数过多，请稍后再试。',
       },
     },
     account: {
@@ -154,6 +156,8 @@ export const settingsPage = {
         invalidCodeLength: '验证码必须是{{length}}位数字',
         verificationFailed: '验证失败，请重试',
         disableFailed: '禁用TOTP失败，请重试',
+        tooManyAttempts: '尝试次数过多，请稍后重试。',
+        setupExpired: '设置已过期或数据无效，请重新开始。',
       },
     },
     device: {

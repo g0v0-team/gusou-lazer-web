@@ -34,9 +34,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { beatmapAPI } from '@/utils/api';
+import { beatmapAPI, resolveApiError } from '@/utils/api';
 import { formatDuration, formatNumber } from '@/utils/format';
-import { getApiErrorKey, getErrorMessage } from '@/utils/typeGuards';
 import { getSearchFilterValues, parseSearchLanguage, parseSearchPlayed } from '@/utils/beatmapsetSearchParams';
 import { getStarDifficultyColor } from '@/utils/starRating';
 import StarRatingBadge from '../components/UI/StarRatingBadge';
@@ -513,10 +512,7 @@ const BeatmapsetsPage = () => {
         setCursor(response.cursor);
       } catch (fetchError: unknown) {
         if (ignore) return;
-        const message =
-          getApiErrorKey(fetchError) === 'unsupported_beatmapset_search_filter'
-            ? t('errors.unsupported_beatmapset_search_filter')
-            : getErrorMessage(fetchError) || t('beatmapsets.search.error');
+        const message = resolveApiError(fetchError, t('beatmapsets.search.error')).message;
         setError(message);
         setBeatmapsets([]);
         setCursor(null);
@@ -542,7 +538,7 @@ const BeatmapsetsPage = () => {
       setBeatmapsets((previous) => [...previous, ...response.beatmapsets]);
       setCursor(response.cursor);
     } catch (loadMoreError: unknown) {
-      toast.error(getErrorMessage(loadMoreError) || t('beatmapsets.search.error'));
+      toast.error(resolveApiError(loadMoreError, t('beatmapsets.search.error')).message);
     } finally {
       setLoadingMore(false);
     }
@@ -1218,7 +1214,7 @@ const BeatmapsetCard = ({
           : t('beatmapsets.card.unfavouriteSuccess')
       );
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error) || t('beatmapsets.card.favouriteError'));
+      toast.error(resolveApiError(error, t('beatmapsets.card.favouriteError')).message);
     } finally {
       setFavouriteLoading(false);
     }
@@ -1243,7 +1239,7 @@ const BeatmapsetCard = ({
       );
       window.location.href = url;
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error) || t('beatmapsets.card.downloadError'));
+      toast.error(resolveApiError(error, t('beatmapsets.card.downloadError')).message);
     } finally {
       setDownloadLoading(false);
     }

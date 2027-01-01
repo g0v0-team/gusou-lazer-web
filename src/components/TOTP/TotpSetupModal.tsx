@@ -4,8 +4,8 @@ import { FiX, FiShield, FiDownload, FiEye, FiEyeOff } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
 import toast from 'react-hot-toast';
-import { userAPI, type TOTPCreateStart, type TOTPBackupCodes } from '@/utils/api';
-import { isRecord } from '@/utils/typeGuards';
+import { userAPI, resolveApiError, type TOTPCreateStart, type TOTPBackupCodes } from '@/utils/api';
+import { getApiErrorKey } from '@/utils/typeGuards';
 import Spinner from '../primitives/Spinner';
 
 interface TotpSetupModalProps {
@@ -36,7 +36,7 @@ const TotpSetupModal: React.FC<TotpSetupModalProps> = ({ isOpen, onClose, onSucc
       setStep('verify');
     } catch (error) {
       console.error('创建TOTP密钥失败:', error);
-      toast.error(t('settings.totp.errors.createFailed'));
+      toast.error(resolveApiError(error, t('settings.totp.errors.createFailed')).message);
     } finally {
       setIsLoading(false);
     }
@@ -59,23 +59,18 @@ const TotpSetupModal: React.FC<TotpSetupModalProps> = ({ isOpen, onClose, onSucc
       toast.success(t('settings.totp.setupSuccess'));
     } catch (error: unknown) {
       console.error('TOTP验证失败:', error);
-      const response = isRecord(error) && isRecord(error.response) ? error.response : undefined;
-      const responseData = response && isRecord(response.data) ? response.data : undefined;
-      console.error('错误详情:', responseData);
+      const msgKey = getApiErrorKey(error);
 
-      // 处理不同类型的错误
-      if (response?.status === 400) {
-        const errorDetail = responseData?.detail;
-        if (Array.isArray(errorDetail) && errorDetail.length > 0) {
-          // 处理验证错误
-          setVerificationError(t('settings.totp.errors.invalidCode'));
-        } else if (responseData?.error === 'Invalid TOTP code') {
-          setVerificationError(t('settings.totp.errors.invalidCode'));
-        } else {
-          setVerificationError(t('settings.totp.errors.invalidCode'));
-        }
+      if (msgKey === 'invalid_totp_code' || msgKey === 'invalid_totp_format') {
+        setVerificationError(t('settings.totp.errors.invalidCode'));
+      } else if (msgKey === 'too_many_failed_attempts') {
+        setVerificationError(t('settings.totp.errors.tooManyAttempts'));
+      } else if (msgKey === 'no_totp_setup_or_invalid_data') {
+        setVerificationError(t('settings.totp.errors.setupExpired'));
       } else {
-        setVerificationError(t('settings.totp.errors.verificationFailed'));
+        setVerificationError(
+          resolveApiError(error, t('settings.totp.errors.verificationFailed')).message
+        );
       }
     } finally {
       setIsLoading(false);
