@@ -35,6 +35,16 @@ pnpm start
 - `/robots.txt`、`/sitemap.xml` 与 `/manifest.webmanifest` 由 Next.js Metadata API 生成。
 - 登录、设置、私信和 OAuth 等非公开页面会输出 `noindex, nofollow`。
 
+## Cloudflare Workers 部署
+
+```bash
+pnpm build:vinext
+pnpm deploy:vinext
+```
+
+- 静态资源由 Cloudflare Static Assets 直接提供，`public/_headers` 为绕过 Worker 的资源补齐 CORS 与缓存头。
+- `g0v0.top`、`www.g0v0.top`、`lazer.g0v0.top` 到 `https://osu.g0v0.top` 的主机名重定向由 Cloudflare Zone 的 Redirect Rules 负责（在 Worker 与静态资源之前执行）；`worker.ts` 内保留同款重定向作为兜底。
+
 ## License
 
 This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**.  

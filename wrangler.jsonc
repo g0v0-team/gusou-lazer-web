@@ -56,6 +56,9 @@
   "version_metadata": {
     "binding": "CF_VERSION_METADATA"
   },
+  // 主机名重定向（g0v0.top / www.g0v0.top / lazer.g0v0.top -> osu.g0v0.top）
+  // 需在 Cloudflare Zone 的 Redirect Rules 中配置，才能覆盖绕过 Worker 的静态资源；
+  // worker.ts 内保留同款重定向作为 Worker 请求的兜底。
   "routes": [
     {
       "pattern": "osu-origin.g0v0.top",

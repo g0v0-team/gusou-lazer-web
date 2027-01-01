@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import {
-  DEFAULT_LANGUAGE,
-  getLanguageFromAcceptLanguage,
-  isSupportedLanguage,
-} from './i18n/config';
+import { DEFAULT_LANGUAGE, getLanguageFromAcceptLanguage, isSupportedLanguage } from './i18n/config';
 import { PRIVATE_PATHS } from './utils/seo/paths';
 
 const LANGUAGE_COOKIE = 'app-language';
@@ -19,17 +15,32 @@ const getRequestHost = (request: NextRequest): string =>
 const isPrivateAppPath = (pathnameWithoutLang: string): boolean =>
   PRIVATE_PATHS.some((pattern) => pattern.test(pathnameWithoutLang));
 
+// 只排除语言路由；主机名重定向必须先于这些排除执行，覆盖静态资源和 API 路径
+const LANGUAGE_ROUTING_EXCLUDED_PREFIXES = [
+  '/api',
+  '/_next/static',
+  '/_next/image',
+  '/assets',
+  '/image',
+  '/fonts',
+  '/htj',
+];
+
+const isLanguageRoutingPath = (pathname: string): boolean =>
+  !pathname.includes('.') && !LANGUAGE_ROUTING_EXCLUDED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
 export const proxy = (request: NextRequest) => {
   const host = getRequestHost(request);
   if (REDIRECT_HOSTS.has(host)) {
-    const destination = new URL(
-      `${request.nextUrl.pathname}${request.nextUrl.search}`,
-      CANONICAL_ORIGIN
-    );
+    const destination = new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, CANONICAL_ORIGIN);
     return NextResponse.redirect(destination, 308);
   }
 
   const { pathname } = request.nextUrl;
+  if (!isLanguageRoutingPath(pathname)) {
+    return NextResponse.next();
+  }
+
   const pathLanguage = pathname.split('/')[1] ?? '';
 
   if (isSupportedLanguage(pathLanguage)) {
@@ -43,15 +54,9 @@ export const proxy = (request: NextRequest) => {
     if (hasAuthCookie || isPrivateAppPath(strippedPath) || !isCacheableMethod) {
       response.headers.set('Cache-Control', 'private, no-store');
     } else if (STATIC_PUBLIC_PATHS.has(strippedPath)) {
-      response.headers.set(
-        'Cache-Control',
-        'public, max-age=0, s-maxage=300, stale-while-revalidate=600'
-      );
+      response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
     } else {
-      response.headers.set(
-        'Cache-Control',
-        'public, max-age=0, s-maxage=60, stale-while-revalidate=300'
-      );
+      response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
     }
 
     return response;
@@ -69,7 +74,5 @@ export const proxy = (request: NextRequest) => {
 };
 
 export const config = {
-  matcher: [
-    '/((?!api|_next/static|_next/image|assets|image|fonts|htj|favicon.ico|favicon.png|favicon.svg|lazer.ico|logo.png|logo.svg|g0v0.webp|default.jpg|vite.svg|robots.txt|sitemap.xml|manifest.webmanifest|.*\\..*).*)',
-  ],
+  matcher: ['/:path*'],
 };
