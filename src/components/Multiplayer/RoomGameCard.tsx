@@ -10,6 +10,9 @@ import type {
   TeamColour,
 } from '@/types';
 import { formatDateTimeShort } from '@/utils/format';
+import { useGameModes } from '@/hooks/useGameModes';
+import { buildScoreStatistics, resolveStatisticLabel } from '@/utils/scoreStatistics';
+import { Puzzle } from 'lucide-react';
 import Flag from '../primitives/Flag';
 import LazyAvatar from '../UI/LazyAvatar';
 import ModsDisplay from '../UI/ModsDisplay';
@@ -99,8 +102,15 @@ const getRankIcon = (rank: string): string => RANK_IMAGE_MAP[rank] ?? RANK_IMAGE
 
 const RoomGameCard = ({ playlistItem, beatmap, beatmapset, users }: RoomGameCardProps) => {
   const { t, i18n } = useTranslation();
+  const { findModeById } = useGameModes();
   const { details } = playlistItem;
-  const ruleset = RULESET_CONFIG[playlistItem.ruleset_id] ?? RULESET_CONFIG[0];
+  const officialRuleset = RULESET_CONFIG[playlistItem.ruleset_id];
+  const modeInfo = findModeById(playlistItem.ruleset_id);
+  const modeLabel = officialRuleset
+    ? t(officialRuleset.labelKey)
+    : modeInfo?.readable || modeInfo?.name || `#${playlistItem.ruleset_id}`;
+  const modeIconClass = officialRuleset?.modeIconClass;
+  const isCustomRuleset = !officialRuleset && Boolean(modeInfo?.is_custom_ruleset);
   const showTeams = details.room_type === 'team_versus' || details.room_type === 'tag_team_versus';
   const teams = details.teams ?? {};
   const startedAt = details.started_at;
@@ -159,13 +169,16 @@ const RoomGameCard = ({ playlistItem, beatmap, beatmapset, users }: RoomGameCard
                   <>
                     <StarRatingBadge
                       stars={beatmap.difficulty_rating}
-                      modeIconClass={ruleset.modeIconClass}
-                      title={t(ruleset.labelKey)}
+                      modeIconClass={modeIconClass}
+                      title={modeLabel}
                     />
                     <span className="text-xs font-bold text-amber-600 dark:text-amber-300">
                       {playlistItem.freestyle ? t('roomEvents.game.freestyle') : `[${beatmap.version}]`}
                     </span>
-                    <span className="text-xs text-gray-600 dark:text-gray-300">{t(ruleset.labelKey)}</span>
+                    <span className="inline-flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300">
+                      {isCustomRuleset && <Puzzle className="h-3 w-3" aria-hidden="true" />}
+                      {modeLabel}
+                    </span>
                   </>
                 )}
               </div>
@@ -243,12 +256,21 @@ interface ScoreRowProps {
 const ScoreRow = ({ score, user, team, requiredMods }: ScoreRowProps) => {
   const { t } = useTranslation();
   const extraMods = score.mods.filter((mod) => !requiredMods.has(mod.acronym.toUpperCase()));
-  const definitions = JUDGEMENT_CONFIG[score.ruleset_id] ?? JUDGEMENT_CONFIG[0];
+  const definitions = JUDGEMENT_CONFIG[score.ruleset_id];
   const statistics = score.statistics ?? {};
-  const judgements = definitions.flatMap((definition) => {
-    const value = statistics[definition.key];
-    return typeof value === 'number' ? [{ ...definition, value }] : [];
-  });
+  const judgements = definitions
+    ? definitions.flatMap((definition) => {
+        const value = statistics[definition.key];
+        return typeof value === 'number' ? [{ key: definition.key, label: t(definition.labelKey), value }] : [];
+      })
+    : (() => {
+        const scoreStatistics = buildScoreStatistics(score.ruleset_id, score.statistics, score.maximum_statistics);
+        return [...scoreStatistics.basic, ...scoreStatistics.extra].map((item) => ({
+          key: item.key,
+          label: resolveStatisticLabel(item, (key) => t(key)),
+          value: item.value,
+        }));
+      })();
 
   return (
     <div
@@ -286,7 +308,7 @@ const ScoreRow = ({ score, user, team, requiredMods }: ScoreRowProps) => {
           <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] text-fg-subtle">
             {judgements.map((judgement) => (
               <span key={judgement.key}>
-                {t(judgement.labelKey)}{' '}
+                {judgement.label}{' '}
                 <span className="font-semibold tabular-nums text-fg">{judgement.value.toLocaleString()}</span>
               </span>
             ))}

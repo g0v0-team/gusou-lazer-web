@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import LazyBackgroundImage from '../UI/LazyBackgroundImage';
 import LazyAvatar from '../UI/LazyAvatar';
-import { GAME_MODE_COLORS } from '@/types';
+import { getGameModeColor } from '@/types';
 import type { UserRanking, GameMode, RankingType } from '@/types';
 import Flag from '../primitives/Flag';
 
@@ -63,10 +63,7 @@ const TeamDetailUserCard: React.FC<Props> = ({ ranking, selectedMode, rankingTyp
 
           {/* 分数显示 */}
           <div className="text-right shrink-0">
-            <div
-              className="text-base sm:text-lg font-bold"
-              style={{ color: GAME_MODE_COLORS[selectedMode] }}
-            >
+            <div className="text-base sm:text-lg font-bold" style={{ color: getGameModeColor(selectedMode) }}>
               {rankingType === 'performance'
                 ? `${Math.round(ranking.pp || 0).toLocaleString()}pp`
                 : `${(ranking.ranked_score || 0).toLocaleString()}`}
@@ -122,10 +119,7 @@ const TeamDetailUserCard: React.FC<Props> = ({ ranking, selectedMode, rankingTyp
 
         {/* 分数显示 */}
         <div className="text-right shrink-0">
-          <div
-            className="text-base sm:text-lg font-bold"
-            style={{ color: GAME_MODE_COLORS[selectedMode] }}
-          >
+          <div className="text-base sm:text-lg font-bold" style={{ color: getGameModeColor(selectedMode) }}>
             {rankingType === 'performance'
               ? `${Math.round(ranking.pp || 0).toLocaleString()}pp`
               : `${(ranking.ranked_score || 0).toLocaleString()}`}

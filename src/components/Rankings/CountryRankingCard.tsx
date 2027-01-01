@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import RankBadge from '../UI/RankBadge';
-import { GAME_MODE_COLORS } from '@/types';
+import { getGameModeColor } from '@/types';
 import type { CountryRanking, GameMode } from '@/types';
 import { getCountryName } from '@/utils/countryName';
 import Flag from '../primitives/Flag';
@@ -22,9 +22,7 @@ const CountryRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode }) =>
   return (
     <div
       className={`relative overflow-hidden hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors duration-200 ${
-        isTopThree
-          ? 'bg-linear-to-r from-yellow-50/50 to-transparent dark:from-yellow-900/10'
-          : ''
+        isTopThree ? 'bg-linear-to-r from-yellow-50/50 to-transparent dark:from-yellow-900/10' : ''
       }`}
     >
       <div className="flex items-center gap-3 sm:gap-4 px-4 py-3">
@@ -35,19 +33,12 @@ const CountryRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode }) =>
 
         {/* 国旗 */}
         <div className="shrink-0">
-          <Flag
-            code={ranking.code.toLowerCase()}
-            alt={ranking.code}
-            className="h-7"
-            title={countryName}
-          />
+          <Flag code={ranking.code.toLowerCase()} alt={ranking.code} className="h-7" title={countryName} />
         </div>
 
         {/* 国家信息 */}
         <div className="flex-1 min-w-0">
-          <div className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white truncate">
-            {countryName}
-          </div>
+          <div className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white truncate">{countryName}</div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
             <span>
               {ranking.active_users.toLocaleString()} {t('rankings.countryCard.activeUsers')} •{' '}
@@ -66,10 +57,7 @@ const CountryRankingCard: React.FC<Props> = ({ ranking, rank, selectedMode }) =>
           </div>
 
           {/* 表现分 */}
-          <div
-            className="text-base sm:text-lg font-bold"
-            style={{ color: GAME_MODE_COLORS[selectedMode] }}
-          >
+          <div className="text-base sm:text-lg font-bold" style={{ color: getGameModeColor(selectedMode) }}>
             {Math.round(ranking.performance).toLocaleString()}pp
           </div>
         </div>

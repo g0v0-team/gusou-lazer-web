@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FiChevronDown } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
+import { FiChevronDown, FiMoreHorizontal } from 'react-icons/fi';
+import { Puzzle } from 'lucide-react';
 import {
   useFloating,
   autoUpdate,
@@ -13,11 +15,20 @@ import {
   FloatingFocusManager,
 } from '@floating-ui/react';
 import type { GameMode, MainGameMode } from '@/types';
-import { GAME_MODE_NAMES, GAME_MODE_COLORS, GAME_MODE_GROUPS, MAIN_MODE_ICONS } from '@/types';
+import { GAME_MODE_NAMES, GAME_MODE_GROUPS, MAIN_MODE_ICONS, getGameModeColor } from '@/types';
 import { useProfileColor } from '@/contexts/ProfileColorContext';
+import { useGameModes } from '@/hooks/useGameModes';
+import { getExtraGameModes } from '@/utils/gameModes';
+
+const MAIN_GAME_MODES: readonly MainGameMode[] = ['osu', 'taiko', 'fruits', 'mania'];
+
+interface ModeDropdownOption {
+  mode: GameMode;
+  label: string;
+}
 
 interface ModeDropdownProps {
-  mainMode: MainGameMode;
+  options: ModeDropdownOption[];
   isOpen: boolean;
   onClose: () => void;
   selectedMode: GameMode;
@@ -27,7 +38,7 @@ interface ModeDropdownProps {
 }
 
 const ModeDropdown: React.FC<ModeDropdownProps> = ({
-  mainMode,
+  options,
   isOpen,
   onClose,
   selectedMode,
@@ -88,11 +99,12 @@ const ModeDropdown: React.FC<ModeDropdownProps> = ({
         }}
         {...getFloatingProps()}
       >
-        {GAME_MODE_GROUPS[mainMode].map((mode, index) => (
+        {options.map((option, index) => (
           <motion.button
-            key={mode}
+            key={option.mode}
+            type="button"
             onClick={() => {
-              onSelectMode(mode);
+              onSelectMode(option.mode);
               onClose();
             }}
             initial={{ opacity: 0 }}
@@ -102,11 +114,11 @@ const ModeDropdown: React.FC<ModeDropdownProps> = ({
             whileTap={{ scale: 0.98 }}
             className={`w-full text-left px-3 py-2.5 rounded-md font-medium transition-all duration-200 text-sm hover:bg-card-hover`}
             style={{
-              backgroundColor: selectedMode === mode ? getBrandColor(mode) : 'transparent',
-              color: selectedMode === mode ? 'white' : 'var(--text-primary)',
+              backgroundColor: selectedMode === option.mode ? getBrandColor(option.mode) : 'transparent',
+              color: selectedMode === option.mode ? 'white' : 'var(--text-primary)',
             }}
           >
-            {GAME_MODE_NAMES[mode]}
+            {option.label}
           </motion.button>
         ))}
       </motion.div>
@@ -119,7 +131,7 @@ interface GameModeSelectorProps {
   onModeChange: (mode: GameMode) => void;
   className?: string;
   variant?: 'compact' | 'full';
-  mainModesOnly?: boolean; // 新增：只显示主模式
+  mainModesOnly?: boolean; // 只显示主模式
 }
 
 const GameModeSelector: React.FC<GameModeSelectorProps> = ({
@@ -129,19 +141,29 @@ const GameModeSelector: React.FC<GameModeSelectorProps> = ({
   variant = 'full',
   mainModesOnly = false,
 }) => {
+  const { t } = useTranslation();
   const [showSubModes, setShowSubModes] = useState<MainGameMode | null>(null);
+  const [showExtraModes, setShowExtraModes] = useState(false);
   const [hoveredMode, setHoveredMode] = useState<MainGameMode | null>(null);
   const modeSelectRef = useRef<HTMLDivElement>(null);
   const { profileColor } = useProfileColor();
+  const { modes: availableModes } = useGameModes();
 
-  const selectedMainMode =
-    (Object.keys(GAME_MODE_GROUPS) as MainGameMode[]).find((mainMode) =>
-      GAME_MODE_GROUPS[mainMode].includes(selectedMode)
-    ) || 'osu';
+  const availableNames = new Set(availableModes.map((mode) => mode.name));
+  const mainGroups = MAIN_GAME_MODES.map((main) => ({
+    main,
+    modes: GAME_MODE_GROUPS[main].filter((mode) => availableNames.has(mode)),
+  })).filter((group) => group.modes.length > 0);
+  const extraModes = getExtraGameModes(availableModes);
+  const selectedExtraInfo = extraModes.find((info) => info.name === selectedMode);
+
+  const selectedMainMode = (Object.keys(GAME_MODE_GROUPS) as MainGameMode[]).find((mainMode) =>
+    GAME_MODE_GROUPS[mainMode].includes(selectedMode)
+  );
 
   // 获取实际的颜色值 - 如果是主题色模式，使用 profileColor
   const getBrandColor = (mode: GameMode): string => {
-    const colorValue = GAME_MODE_COLORS[mode];
+    const colorValue = getGameModeColor(mode);
     // 如果颜色值包含 CSS 变量，则使用当前的 profileColor
     if (colorValue.includes('var(--profile-color')) {
       return profileColor;
@@ -153,6 +175,7 @@ const GameModeSelector: React.FC<GameModeSelectorProps> = ({
     const handleClickOutside = (event: MouseEvent) => {
       if (modeSelectRef.current && !modeSelectRef.current.contains(event.target as Node)) {
         setShowSubModes(null);
+        setShowExtraModes(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -164,6 +187,7 @@ const GameModeSelector: React.FC<GameModeSelectorProps> = ({
   const taikoRef = useRef<HTMLButtonElement>(null);
   const fruitsRef = useRef<HTMLButtonElement>(null);
   const maniaRef = useRef<HTMLButtonElement>(null);
+  const extraRef = useRef<HTMLButtonElement>(null);
 
   const getButtonRef = (mainMode: MainGameMode) => {
     switch (mainMode) {
@@ -178,16 +202,17 @@ const GameModeSelector: React.FC<GameModeSelectorProps> = ({
     }
   };
 
-  const handleMainModeClick = (mainMode: MainGameMode) => {
+  const handleMainModeClick = (mainMode: MainGameMode, groupModes: GameMode[]) => {
+    setShowExtraModes(false);
     // 如果只显示主模式，直接选择第一个（主模式）
     if (mainModesOnly) {
-      onModeChange(GAME_MODE_GROUPS[mainMode][0]);
+      onModeChange(groupModes[0]);
       return;
     }
 
-    const hasSubModes = GAME_MODE_GROUPS[mainMode].length > 1;
+    const hasSubModes = groupModes.length > 1;
     if (!hasSubModes) {
-      onModeChange(GAME_MODE_GROUPS[mainMode][0]);
+      onModeChange(groupModes[0]);
       return;
     }
     setShowSubModes(showSubModes === mainMode ? null : mainMode);
@@ -197,18 +222,15 @@ const GameModeSelector: React.FC<GameModeSelectorProps> = ({
     return (
       <div className={`relative ${className}`} ref={modeSelectRef}>
         <div className="flex gap-2">
-          {(Object.keys(GAME_MODE_GROUPS) as MainGameMode[]).map((mainMode) => {
+          {mainGroups.map(({ main: mainMode, modes: groupModes }) => {
             const isActive = selectedMainMode === mainMode;
             const isHovered = hoveredMode === mainMode;
-            const hasSubModes = !mainModesOnly && GAME_MODE_GROUPS[mainMode].length > 1;
+            const hasSubModes = !mainModesOnly && groupModes.length > 1;
             const isExpanded = showSubModes === mainMode;
-            // 修复：当主模式被选中且有子模式时，保持展开状态；或者在悬停/下拉打开时展开
-            const shouldExpand =
-              isExpanded ||
-              (isHovered && hasSubModes && !showSubModes) ||
-              (isActive && hasSubModes);
+            // 当主模式被选中且有子模式时，保持展开状态；或者在悬停/下拉打开时展开
+            const shouldExpand = isExpanded || (isHovered && hasSubModes && !showSubModes) || (isActive && hasSubModes);
 
-            const brand = getBrandColor(GAME_MODE_GROUPS[mainMode][0]);
+            const brand = getBrandColor(groupModes[0]);
 
             return (
               <div
@@ -219,7 +241,8 @@ const GameModeSelector: React.FC<GameModeSelectorProps> = ({
               >
                 <motion.button
                   ref={getButtonRef(mainMode)}
-                  onClick={() => handleMainModeClick(mainMode)}
+                  type="button"
+                  onClick={() => handleMainModeClick(mainMode, groupModes)}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   className={`relative flex items-center justify-center rounded-lg font-medium text-sm transition-colors duration-200 overflow-hidden border ${
@@ -285,7 +308,10 @@ const GameModeSelector: React.FC<GameModeSelectorProps> = ({
                 {/* 子模式下拉菜单 */}
                 {hasSubModes && (
                   <ModeDropdown
-                    mainMode={mainMode}
+                    options={groupModes.map((mode) => ({
+                      mode,
+                      label: GAME_MODE_NAMES[mode] ?? mode,
+                    }))}
                     isOpen={showSubModes === mainMode}
                     onClose={() => setShowSubModes(null)}
                     selectedMode={selectedMode}
@@ -297,36 +323,89 @@ const GameModeSelector: React.FC<GameModeSelectorProps> = ({
               </div>
             );
           })}
+
+          {!mainModesOnly && extraModes.length > 0 && (
+            <div className="relative">
+              <motion.button
+                ref={extraRef}
+                type="button"
+                onClick={() => {
+                  setShowSubModes(null);
+                  setShowExtraModes((open) => !open);
+                }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className={`relative flex items-center justify-center rounded-lg font-medium text-sm transition-colors duration-200 overflow-hidden border ${
+                  selectedExtraInfo ? 'shadow-lg' : 'shadow-sm'
+                }`}
+                style={{
+                  height: '40px',
+                  width: '48px',
+                  backgroundColor: selectedExtraInfo ? getBrandColor(selectedExtraInfo.name) : 'var(--card-bg)',
+                  borderColor: selectedExtraInfo ? `${getBrandColor(selectedExtraInfo.name)}66` : 'var(--border-color)',
+                  boxShadow: selectedExtraInfo ? `0 4px 14px ${getBrandColor(selectedExtraInfo.name)}30` : undefined,
+                  color: selectedExtraInfo ? 'white' : 'var(--text-primary)',
+                }}
+                aria-label={
+                  selectedExtraInfo
+                    ? `${t('common.gameModes.customRulesets')}: ${selectedExtraInfo.readable || selectedExtraInfo.name}`
+                    : t('common.gameModes.more')
+                }
+                aria-expanded={showExtraModes}
+                title={
+                  selectedExtraInfo ? selectedExtraInfo.readable || selectedExtraInfo.name : t('common.gameModes.more')
+                }
+              >
+                <FiMoreHorizontal
+                  size={20}
+                  className="transition-colors duration-200"
+                  style={{ color: selectedExtraInfo ? 'white' : 'currentColor' }}
+                />
+              </motion.button>
+
+              <ModeDropdown
+                options={extraModes.map((info) => ({
+                  mode: info.name,
+                  label: info.readable || info.name,
+                }))}
+                isOpen={showExtraModes}
+                onClose={() => setShowExtraModes(false)}
+                selectedMode={selectedMode}
+                onSelectMode={onModeChange}
+                getBrandColor={getBrandColor}
+                buttonRef={extraRef}
+              />
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
   // 完整版本
-  const allModes: GameMode[] = mainModesOnly
-    ? ['osu', 'taiko', 'fruits', 'mania']
-    : ['osu', 'taiko', 'fruits', 'mania', 'osurx', 'osuap', 'taikorx', 'fruitsrx'];
+  const fullModes = mainModesOnly
+    ? availableModes.filter((info) => MAIN_GAME_MODES.includes(info.name as MainGameMode))
+    : availableModes;
 
   return (
-    <div
-      className={`grid grid-cols-2 md:grid-cols-4 ${mainModesOnly ? 'lg:grid-cols-4' : 'lg:grid-cols-8'} gap-3 ${className}`}
-    >
-      {allModes.map((mode) => {
-        const mainMode = (Object.keys(GAME_MODE_GROUPS) as MainGameMode[]).find((m) =>
-          GAME_MODE_GROUPS[m].includes(mode)
-        );
+    <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 ${className}`}>
+      {fullModes.map((info) => {
+        const mode = info.name;
+        const mainMode = MAIN_GAME_MODES.find((main) => GAME_MODE_GROUPS[main].includes(mode));
         const brand = getBrandColor(mode);
+        const label = mainMode ? (GAME_MODE_NAMES[mode] ?? info.readable) : info.readable || info.name;
 
         return (
           <motion.button
             key={mode}
+            type="button"
             onClick={() => onModeChange(mode)}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             className={`relative rounded-xl font-medium transition-all duration-200 flex flex-col items-center justify-center gap-2 overflow-hidden group border shadow-sm`}
             style={{
-              width: '80px',
-              height: '64px',
+              minHeight: '64px',
+              padding: '8px 4px',
               backgroundColor: selectedMode === mode ? brand : 'var(--card-bg)',
               borderColor: selectedMode === mode ? `${brand}66` : 'var(--border-color)',
               boxShadow: selectedMode === mode ? `0 4px 16px ${brand}25` : undefined,
@@ -342,14 +421,22 @@ const GameModeSelector: React.FC<GameModeSelectorProps> = ({
               }}
               transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             >
-              <i
-                className={`${mainMode ? MAIN_MODE_ICONS[mainMode] : 'icon-osu'} text-xl transition-colors duration-200`}
-                style={{ color: selectedMode === mode ? 'white' : 'currentColor' }}
-              />
+              {mainMode ? (
+                <i
+                  className={`${MAIN_MODE_ICONS[mainMode]} text-xl transition-colors duration-200`}
+                  style={{ color: selectedMode === mode ? 'white' : 'currentColor' }}
+                />
+              ) : (
+                <Puzzle
+                  className="h-5 w-5 transition-colors duration-200"
+                  style={{ color: selectedMode === mode ? 'white' : 'currentColor' }}
+                  aria-hidden="true"
+                />
+              )}
             </motion.div>
 
             <motion.span className="text-xs font-semibold transition-colors duration-200 text-center leading-tight px-1">
-              {GAME_MODE_NAMES[mode]}
+              {label}
             </motion.span>
 
             {/* 悬停效果背景（品牌色薄罩） */}

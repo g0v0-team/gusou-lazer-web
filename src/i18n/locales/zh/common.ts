@@ -157,4 +157,8 @@ export const common = {
     followed: '已关注 {{name}}',
     unfollowed: '已取消关注 {{name}}',
   },
+  gameModes: {
+    more: '更多模式',
+    customRulesets: '自定义模式',
+  },
 } as const;

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { Clock3, Download, Pin, PinOff, Share2 } from 'lucide-react';
+import { Clock3, Download, Pin, PinOff, Puzzle, Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import LazyAvatar from '../components/UI/LazyAvatar';
@@ -13,147 +13,20 @@ import BeatmapLink from '../components/UI/BeatmapLink';
 import UserLink from '../components/UI/UserLink';
 import StarRatingBadge from '../components/UI/StarRatingBadge';
 import { useAuth } from '../hooks/useAuth';
-import type { ScoreDetail, ScoreStatistics, User } from '@/types';
+import { getCachedGameModesResponse, useGameModes } from '@/hooks/useGameModes';
+import { findGameModeById } from '@/utils/gameModes';
+import type { ScoreDetail, User } from '@/types';
 import { beatmapAPI, handleApiError, scoreAPI, userAPI } from '@/utils/api';
 import { getApiErrorStatus } from '@/utils/typeGuards';
+import {
+  buildScoreStatistics,
+  getOfficialRulesetConfig,
+  resolveStatisticLabel,
+  type StatisticColor,
+  type StatisticItem,
+} from '@/utils/scoreStatistics';
 import { useSsrData } from '@/contexts/useSsrData';
 import Flag from '../components/primitives/Flag';
-
-type SupportedRulesetId = 0 | 1 | 2 | 3;
-type StatisticColor = 'perfect' | 'great' | 'good' | 'ok' | 'meh' | 'miss' | 'extra';
-
-interface StatisticDefinition {
-  key: string;
-  labelKey: string;
-  color: StatisticColor;
-  maximumKeys?: string[];
-  mergeKeys?: string[];
-}
-
-interface StatisticItem extends StatisticDefinition {
-  value: number;
-  maximumValue?: number;
-}
-
-interface RulesetConfig {
-  mode: 'osu' | 'taiko' | 'fruits' | 'mania';
-  modeIconClass: string;
-  modeLabelKey: string;
-  basic: StatisticDefinition[];
-  extra: StatisticDefinition[];
-}
-
-const RULESET_CONFIG: Record<SupportedRulesetId, RulesetConfig> = {
-  0: {
-    mode: 'osu',
-    modeIconClass: 'fa-extra-mode-osu',
-    modeLabelKey: 'score.mode.osu',
-    basic: [
-      { key: 'great', labelKey: 'score.judgement.great', color: 'great' },
-      { key: 'ok', labelKey: 'score.judgement.ok', color: 'ok' },
-      { key: 'meh', labelKey: 'score.judgement.meh', color: 'meh' },
-      { key: 'miss', labelKey: 'score.judgement.miss', color: 'miss' },
-    ],
-    extra: [
-      {
-        key: 'large_tick_hit',
-        labelKey: 'score.judgement.sliderTick',
-        color: 'extra',
-        maximumKeys: ['large_tick_hit'],
-      },
-      {
-        key: 'slider_tail_hit',
-        labelKey: 'score.judgement.sliderEnd',
-        color: 'extra',
-        maximumKeys: ['slider_tail_hit'],
-      },
-      {
-        key: 'small_bonus',
-        labelKey: 'score.judgement.spinnerSpin',
-        color: 'extra',
-        maximumKeys: ['small_bonus'],
-      },
-      {
-        key: 'large_bonus',
-        labelKey: 'score.judgement.spinnerBonus',
-        color: 'extra',
-        maximumKeys: ['large_bonus'],
-      },
-    ],
-  },
-  1: {
-    mode: 'taiko',
-    modeIconClass: 'fa-extra-mode-taiko',
-    modeLabelKey: 'score.mode.taiko',
-    basic: [
-      { key: 'great', labelKey: 'score.judgement.great', color: 'great' },
-      { key: 'ok', labelKey: 'score.judgement.ok', color: 'ok' },
-      { key: 'miss', labelKey: 'score.judgement.miss', color: 'miss' },
-    ],
-    extra: [
-      {
-        key: 'small_bonus',
-        labelKey: 'score.judgement.drumTick',
-        color: 'extra',
-        maximumKeys: ['small_bonus'],
-      },
-      {
-        key: 'large_bonus',
-        labelKey: 'score.judgement.bonus',
-        color: 'extra',
-        maximumKeys: ['large_bonus'],
-      },
-    ],
-  },
-  2: {
-    mode: 'fruits',
-    modeIconClass: 'fa-extra-mode-fruits',
-    modeLabelKey: 'score.mode.fruits',
-    basic: [
-      { key: 'great', labelKey: 'score.judgement.great', color: 'great' },
-      {
-        key: 'miss',
-        labelKey: 'score.judgement.miss',
-        color: 'miss',
-        mergeKeys: ['large_tick_miss'],
-      },
-    ],
-    extra: [
-      {
-        key: 'large_tick_hit',
-        labelKey: 'score.judgement.largeDroplet',
-        color: 'extra',
-        maximumKeys: ['large_tick_hit'],
-      },
-      {
-        key: 'small_tick_hit',
-        labelKey: 'score.judgement.smallDroplet',
-        color: 'extra',
-        maximumKeys: ['small_tick_hit'],
-      },
-      {
-        key: 'large_bonus',
-        labelKey: 'score.judgement.banana',
-        color: 'extra',
-        maximumKeys: ['large_bonus'],
-      },
-    ],
-  },
-  3: {
-    mode: 'mania',
-    modeIconClass: 'fa-extra-mode-mania',
-    modeLabelKey: 'score.mode.mania',
-    basic: [
-      { key: 'perfect', labelKey: 'score.judgement.perfect', color: 'perfect' },
-      { key: 'great', labelKey: 'score.judgement.great', color: 'great' },
-      { key: 'good', labelKey: 'score.judgement.good', color: 'good' },
-      { key: 'ok', labelKey: 'score.judgement.ok', color: 'ok' },
-      { key: 'meh', labelKey: 'score.judgement.meh', color: 'meh' },
-      { key: 'miss', labelKey: 'score.judgement.miss', color: 'miss' },
-    ],
-    extra: [],
-  },
-};
 
 const STATISTIC_COLOR_CLASSES: Record<StatisticColor, string> = {
   perfect: 'text-cyan-700 dark:text-cyan-300',
@@ -179,48 +52,14 @@ const RANK_IMAGE_MAP: Record<string, string> = {
 
 const getRankIcon = (rank: string): string => RANK_IMAGE_MAP[rank] ?? RANK_IMAGE_MAP.F;
 
-const getRulesetConfig = (rulesetId: number): RulesetConfig | null => {
-  if (rulesetId === 0 || rulesetId === 1 || rulesetId === 2 || rulesetId === 3) {
-    return RULESET_CONFIG[rulesetId];
-  }
-
-  return null;
-};
-
-const sumStatistics = (statistics: ScoreStatistics, keys: string[]): number =>
-  keys.reduce((total, key) => total + (statistics[key] ?? 0), 0);
-
-const getMaximumValue = (
-  maximumStatistics: ScoreStatistics,
-  definition: StatisticDefinition
-): number | undefined => {
-  const maximumValue = sumStatistics(maximumStatistics, definition.maximumKeys ?? [definition.key]);
-  return maximumValue > 0 ? maximumValue : undefined;
-};
-
-const buildStatisticItems = (
-  score: ScoreDetail,
-  definitions: StatisticDefinition[],
-  extra: boolean
-): StatisticItem[] =>
-  definitions
-    .map((definition) => ({
-      ...definition,
-      value: sumStatistics(score.statistics, [definition.key, ...(definition.mergeKeys ?? [])]),
-      maximumValue: getMaximumValue(score.maximum_statistics, definition),
-    }))
-    .filter((item) => !extra || item.maximumValue !== undefined);
-
 const formatRank = (rank?: number | null): string => (rank ? `#${rank.toLocaleString()}` : '--');
 
 const getCoverUrl = (score: ScoreDetail): string | undefined =>
   score.beatmapset.covers['cover@2x'] ?? score.beatmapset.covers.cover;
 
-const getArtistName = (score: ScoreDetail): string =>
-  score.beatmapset.artist_unicode || score.beatmapset.artist;
+const getArtistName = (score: ScoreDetail): string => score.beatmapset.artist_unicode || score.beatmapset.artist;
 
-const getTitle = (score: ScoreDetail): string =>
-  score.beatmapset.title_unicode || score.beatmapset.title;
+const getTitle = (score: ScoreDetail): string => score.beatmapset.title_unicode || score.beatmapset.title;
 
 const ScorePage = () => {
   const { scoreId } = useParams<{ scoreId: string }>();
@@ -228,14 +67,13 @@ const ScorePage = () => {
   const initialData = publicPage?.pathname === `/scores/${scoreId}` ? publicPage : null;
   const { t, i18n } = useTranslation();
   const { user: currentUser } = useAuth();
+  const { findModeById } = useGameModes();
   const isSignedIn = Boolean(currentUser);
   const [score, setScore] = useState<ScoreDetail | null>(initialData?.score ?? null);
   const [scoreUser, setScoreUser] = useState<User | null>(initialData?.scoreUser ?? null);
   const [loading, setLoading] = useState(!initialData?.score);
   const [error, setError] = useState<string | null>(null);
-  const [isPinned, setIsPinned] = useState(
-    initialData?.score?.current_user_attributes?.pin?.is_pinned ?? false
-  );
+  const [isPinned, setIsPinned] = useState(initialData?.score?.current_user_attributes?.pin?.is_pinned ?? false);
   const [pinLoading, setPinLoading] = useState(false);
   const [downloadLoading, setDownloadLoading] = useState(false);
   const [shareLoading, setShareLoading] = useState(false);
@@ -262,7 +100,9 @@ const ScorePage = () => {
         setScoreUser(null);
 
         try {
-          const userData = (await userAPI.getUser(scoreData.user_id, scoreData.beatmap.mode, {
+          const scoreRuleset =
+            findGameModeById(getCachedGameModesResponse(), scoreData.ruleset_id)?.name ?? scoreData.beatmap.mode;
+          const userData = (await userAPI.getUser(scoreData.user_id, scoreRuleset, {
             signal: abortController.signal,
           })) as User;
           setScoreUser(userData);
@@ -273,9 +113,7 @@ const ScorePage = () => {
         }
       } catch (loadError) {
         if (abortController.signal.aborted) return;
-        setError(
-          getApiErrorStatus(loadError) === 404 ? t('score.notFound') : t('score.error.loadFailed')
-        );
+        setError(getApiErrorStatus(loadError) === 404 ? t('score.notFound') : t('score.error.loadFailed'));
       } finally {
         if (!abortController.signal.aborted) setLoading(false);
       }
@@ -305,31 +143,22 @@ const ScorePage = () => {
     );
   }
 
-  const ruleset = getRulesetConfig(score.ruleset_id);
-  if (!ruleset) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center px-4">
-        <div className="card-standard max-w-md text-center">
-          <h1 className="text-xl font-bold text-text-primary">{t('score.title')}</h1>
-          <p className="mt-2 text-sm text-text-secondary">{t('score.error.unsupportedRuleset')}</p>
-        </div>
-      </div>
-    );
-  }
-
-  const basicStatistics = buildStatisticItems(score, ruleset.basic, false);
-  const extraStatistics = buildStatisticItems(score, ruleset.extra, true);
+  const officialRuleset = getOfficialRulesetConfig(score.ruleset_id);
+  const modeInfo = findModeById(score.ruleset_id);
+  const scoreStatistics = buildScoreStatistics(score.ruleset_id, score.statistics, score.maximum_statistics);
+  const basicStatistics = scoreStatistics.basic;
+  const extraStatistics = scoreStatistics.extra;
   const title = getTitle(score);
   const artist = getArtistName(score);
-  const beatmapUrl = beatmapAPI.buildInternalBeatmapUrl(
-    score.beatmap.beatmapset_id,
-    ruleset.mode,
-    score.beatmap.id
-  );
+  const modeName = officialRuleset?.mode ?? score.beatmap.mode;
+  const modeLabel = officialRuleset
+    ? t(officialRuleset.modeLabelKey)
+    : modeInfo?.readable || modeInfo?.name || `#${score.ruleset_id}`;
+  const isCustomRuleset = !officialRuleset;
+  const beatmapUrl = beatmapAPI.buildInternalBeatmapUrl(score.beatmap.beatmapset_id, modeName, score.beatmap.id);
   const coverUrl = getCoverUrl(score);
   const userCoverUrl = score.user.cover?.url ?? scoreUser?.cover?.url ?? scoreUser?.cover_url;
-  const playerCountryName =
-    score.user.country?.name ?? scoreUser?.country.name ?? score.user.country_code;
+  const playerCountryName = score.user.country?.name ?? scoreUser?.country.name ?? score.user.country_code;
   const playerTeam = score.user.team ?? scoreUser?.team ?? null;
   const playerGlobalRank = scoreUser?.statistics?.global_rank;
   const playerCountryRank = scoreUser?.statistics?.country_rank;
@@ -337,9 +166,7 @@ const ScorePage = () => {
   const client = score.legacy_total_score > 0 ? 'stable' : 'lazer';
   const beatmapMaxCombo = score.beatmap.max_combo ?? null;
   const isFullCombo =
-    score.is_perfect_combo ||
-    score.legacy_perfect ||
-    (beatmapMaxCombo !== null && score.max_combo >= beatmapMaxCombo);
+    score.is_perfect_combo || score.legacy_perfect || (beatmapMaxCombo !== null && score.max_combo >= beatmapMaxCombo);
   const comboText = `${score.max_combo.toLocaleString()}x${
     beatmapMaxCombo !== null ? ` / ${beatmapMaxCombo.toLocaleString()}x` : ''
   }`;
@@ -455,12 +282,16 @@ const ScorePage = () => {
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <StarRatingBadge
                   stars={score.beatmap.difficulty_rating}
-                  modeIconClass={ruleset.modeIconClass}
-                  title={t(ruleset.modeLabelKey)}
+                  modeIconClass={officialRuleset?.modeIconClass}
+                  title={modeLabel}
                 />
-                <span className="text-sm font-bold text-amber-600 dark:text-amber-300">
-                  {score.beatmap.version}
-                </span>
+                {isCustomRuleset && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-xs font-bold text-accent">
+                    <Puzzle className="h-3 w-3" aria-hidden="true" />
+                    {modeLabel}
+                  </span>
+                )}
+                <span className="text-sm font-bold text-amber-600 dark:text-amber-300">{score.beatmap.version}</span>
               </div>
               <div className="mt-2 text-xs text-gray-600 dark:text-white/60">
                 {t('score.beatmap.by', { creator: score.beatmapset.creator })}
@@ -513,17 +344,13 @@ const ScorePage = () => {
             </div>
             <div className="ml-20 flex basis-full gap-5 sm:ml-0 sm:basis-auto sm:gap-7">
               <div>
-                <div className="text-xs text-gray-600 dark:text-white/60">
-                  {t('score.labels.globalRank')}
-                </div>
+                <div className="text-xs text-gray-600 dark:text-white/60">{t('score.labels.globalRank')}</div>
                 <div className="text-xl font-extrabold text-gray-900 tabular-nums dark:text-white sm:text-2xl">
                   {formatRank(playerGlobalRank)}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-gray-600 dark:text-white/60">
-                  {t('score.labels.countryRank')}
-                </div>
+                <div className="text-xs text-gray-600 dark:text-white/60">{t('score.labels.countryRank')}</div>
                 <div className="text-xl font-extrabold text-gray-900 tabular-nums dark:text-white sm:text-2xl">
                   {formatRank(playerCountryRank)}
                 </div>
@@ -536,9 +363,7 @@ const ScorePage = () => {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-600 dark:text-gray-400">
-                  {t('score.labels.score')}
-                </span>
+                <span className="text-xs text-gray-600 dark:text-gray-400">{t('score.labels.score')}</span>
                 <span
                   className={`rounded border px-2 py-0.5 text-[11px] font-bold ${
                     client === 'stable'
@@ -572,10 +397,7 @@ const ScorePage = () => {
               accent={isFullCombo ? 'green' : undefined}
               subLabel={isFullCombo ? t('score.labels.fullCombo') : undefined}
             />
-            <ScoreStat
-              label={t('score.labels.globalRank')}
-              value={formatRank(score.rank_global ?? score.position)}
-            />
+            <ScoreStat label={t('score.labels.globalRank')} value={formatRank(score.rank_global ?? score.position)} />
             <ScoreStat
               label={t('score.labels.pp')}
               value={score.pp === null ? '--' : Math.round(score.pp).toLocaleString()}
@@ -644,9 +466,7 @@ const ScoreStat = ({
     <div className="min-h-21 rounded-lg border border-default bg-gray-50/80 px-4 py-3 dark:bg-white/3">
       <div className="text-xs text-gray-600 dark:text-gray-400">{label}</div>
       <div className={`mt-1 text-xl font-extrabold tabular-nums ${accentClass}`}>{value}</div>
-      {subLabel && (
-        <div className="mt-0.5 text-[11px] text-gray-600 dark:text-gray-400">{subLabel}</div>
-      )}
+      {subLabel && <div className="mt-0.5 text-[11px] text-gray-600 dark:text-gray-400">{subLabel}</div>}
     </div>
   );
 };
@@ -655,29 +475,28 @@ const StatisticGrid = ({ items, extra = false }: { items: StatisticItem[]; extra
   const { t } = useTranslation();
 
   return (
-    <div
-      className={`grid gap-x-4 gap-y-3 ${
-        extra ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'
-      }`}
-    >
-      {items.map((item) => (
-        <div key={item.key} className="min-w-0">
-          <div
-            className={`truncate text-[11px] font-bold uppercase tracking-wide ${STATISTIC_COLOR_CLASSES[item.color]}`}
-            title={t(item.labelKey)}
-          >
-            {t(item.labelKey)}
+    <div className={`grid gap-x-4 gap-y-3 ${extra ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'}`}>
+      {items.map((item) => {
+        const label = resolveStatisticLabel(item, (key) => t(key));
+        return (
+          <div key={item.key} className="min-w-0">
+            <div
+              className={`truncate text-[11px] font-bold uppercase tracking-wide ${STATISTIC_COLOR_CLASSES[item.color]}`}
+              title={label}
+            >
+              {label}
+            </div>
+            <div className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums dark:text-white">
+              {item.value.toLocaleString()}
+              {extra && item.maximumValue !== undefined && (
+                <span className="ml-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+                  / {item.maximumValue.toLocaleString()}
+                </span>
+              )}
+            </div>
           </div>
-          <div className="mt-1 text-lg font-extrabold text-gray-900 tabular-nums dark:text-white">
-            {item.value.toLocaleString()}
-            {extra && item.maximumValue !== undefined && (
-              <span className="ml-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                / {item.maximumValue.toLocaleString()}
-              </span>
-            )}
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

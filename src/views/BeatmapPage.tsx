@@ -39,6 +39,7 @@ import RankBadge from '../components/UI/RankBadge';
 import ModsDisplay from '../components/UI/ModsDisplay';
 import { getErrorMessage } from '@/utils/typeGuards';
 import { getStarDifficultyColor, getStarDifficultyTextColor } from '@/utils/starRating';
+import { buildScoreStatistics, resolveStatisticLabel, type StatisticColor } from '@/utils/scoreStatistics';
 import StarRatingBadge from '../components/UI/StarRatingBadge';
 import BeatmapPageSkeleton from '../components/Beatmap/BeatmapPageSkeleton';
 import { useSsrData } from '@/contexts/useSsrData';
@@ -246,31 +247,24 @@ const getObjectCountItems = (beatmap: Beatmap): ObjectCountItem[] => {
   ];
 };
 
-type ScoreStatisticItem = {
-  key: 'great' | 'ok' | 'meh' | 'miss';
-  label: string;
-  value: number;
-  className: string;
+const SCORE_STATISTIC_COLOR_CLASSES: Record<StatisticColor, string> = {
+  perfect: 'text-cyan-300',
+  great: 'text-sky-300',
+  good: 'text-green-300',
+  ok: 'text-lime-300',
+  meh: 'text-amber-300',
+  miss: 'text-rose-300',
+  extra: 'text-white/75',
 };
 
-const SCORE_STATISTIC_CONFIG: ReadonlyArray<Omit<ScoreStatisticItem, 'value'>> = [
-  { key: 'great', label: 'GREAT', className: 'text-sky-300' },
-  { key: 'ok', label: 'OK', className: 'text-lime-300' },
-  { key: 'meh', label: 'MEH', className: 'text-amber-300' },
-  { key: 'miss', label: 'MISS', className: 'text-rose-300' },
-];
+const getScoreStatisticItems = (score: BeatmapScore) => {
+  const statistics = buildScoreStatistics(score.ruleset_id, score.statistics, score.maximum_statistics);
+  return statistics.config ? statistics.basic : [...statistics.basic, ...statistics.extra];
+};
 
-const getScoreStatisticItems = (score: BeatmapScore): ScoreStatisticItem[] =>
-  SCORE_STATISTIC_CONFIG.map((item) => ({
-    ...item,
-    value: score.statistics[item.key] ?? 0,
-  }));
+const getScoreAccuracyText = (score: BeatmapScore): string => `${(score.accuracy * 100).toFixed(2)}%`;
 
-const getScoreAccuracyText = (score: BeatmapScore): string =>
-  `${(score.accuracy * 100).toFixed(2)}%`;
-
-const getScorePpText = (score: BeatmapScore): string =>
-  score.pp > 0 ? `${Math.round(score.pp)}pp` : '-';
+const getScorePpText = (score: BeatmapScore): string => (score.pp > 0 ? `${Math.round(score.pp)}pp` : '-');
 
 // ── 主页面组件 ───────────────────────────────────────────────────────────────
 
@@ -285,8 +279,7 @@ const BeatmapPage: React.FC = () => {
   const initialBeatmapset =
     serverBeatmapset &&
     ((routeBeatmapsetId !== null && serverBeatmapset.id === routeBeatmapsetId) ||
-      (routeBeatmapId !== null &&
-        serverBeatmapset.beatmaps.some((beatmap) => beatmap.id === routeBeatmapId)))
+      (routeBeatmapId !== null && serverBeatmapset.beatmaps.some((beatmap) => beatmap.id === routeBeatmapId)))
       ? serverBeatmapset
       : null;
   const initialBeatmap =
@@ -294,8 +287,7 @@ const BeatmapPage: React.FC = () => {
     initialBeatmapset?.beatmaps[0] ??
     null;
   const initialScores =
-    publicPage?.pathname ===
-      (beatmapId ? `/beatmaps/${beatmapId}` : `/beatmapsets/${beatmapsetId}`) &&
+    publicPage?.pathname === (beatmapId ? `/beatmaps/${beatmapId}` : `/beatmapsets/${beatmapsetId}`) &&
     publicPage.beatmapScores?.beatmapId === initialBeatmap?.id
       ? (publicPage.beatmapScores?.response ?? null)
       : null;
@@ -313,9 +305,7 @@ const BeatmapPage: React.FC = () => {
 
   // 排行榜状态
   const [leaderboardType, setLeaderboardType] = useState<BeatmapLeaderboardType>('global');
-  const [selectedMode, setSelectedMode] = useState<GameMode>(
-    (initialBeatmap?.mode as GameMode | undefined) ?? 'osu'
-  );
+  const [selectedMode, setSelectedMode] = useState<GameMode>((initialBeatmap?.mode as GameMode | undefined) ?? 'osu');
   const [scoresData, setScoresData] = useState<BeatmapScoresResponse | null>(initialScores);
   const [scoresLoading, setScoresLoading] = useState(false);
   const skippedInitialScoresFetchRef = useRef(Boolean(initialScores) && !isAuthenticated);
@@ -346,8 +336,7 @@ const BeatmapPage: React.FC = () => {
 
       if (beatmapset && hasMatchingBeatmapset) {
         const targetBeatmap =
-          beatmapset.beatmaps.find((beatmap) => beatmap.id === targetBeatmapId) ??
-          beatmapset.beatmaps[0];
+          beatmapset.beatmaps.find((beatmap) => beatmap.id === targetBeatmapId) ?? beatmapset.beatmaps[0];
 
         if (targetBeatmap) {
           setSelectedBeatmap(targetBeatmap);
@@ -370,8 +359,7 @@ const BeatmapPage: React.FC = () => {
           try {
             beatmapsetData = await beatmapAPI.getBeatmapByBeatmapId(targetBeatmapId);
           } catch (error: unknown) {
-            if (getErrorMessage(error) === 'Beatmap not found')
-              throw new Error(t('beatmap.notFound'));
+            if (getErrorMessage(error) === 'Beatmap not found') throw new Error(t('beatmap.notFound'));
             throw error;
           }
         } else {
@@ -421,12 +409,7 @@ const BeatmapPage: React.FC = () => {
     setScoresLoading(true);
     setScoresError(null);
     try {
-      const data = await beatmapAPI.getBeatmapScores(
-        selectedBeatmap.id,
-        selectedMode,
-        leaderboardType,
-        50
-      );
+      const data = await beatmapAPI.getBeatmapScores(selectedBeatmap.id, selectedMode, leaderboardType, 50);
       setScoresData(data);
     } catch (error: unknown) {
       console.error('Failed to load scores:', error);
@@ -460,17 +443,10 @@ const BeatmapPage: React.FC = () => {
     try {
       setFavouriteLoading(true);
       const nextFavourited = !isFavourited;
-      await beatmapAPI.setBeatmapsetFavourite(
-        beatmapset.id,
-        nextFavourited ? 'favourite' : 'unfavourite'
-      );
+      await beatmapAPI.setBeatmapsetFavourite(beatmapset.id, nextFavourited ? 'favourite' : 'unfavourite');
       setIsFavourited(nextFavourited);
       setFavouriteCount((prev) => Math.max(0, prev + (nextFavourited ? 1 : -1)));
-      toast.success(
-        nextFavourited
-          ? t('beatmapsets.card.favouriteSuccess')
-          : t('beatmapsets.card.unfavouriteSuccess')
-      );
+      toast.success(nextFavourited ? t('beatmapsets.card.favouriteSuccess') : t('beatmapsets.card.unfavouriteSuccess'));
     } catch (error: unknown) {
       toast.error(getErrorMessage(error) || t('beatmapsets.card.favouriteError'));
     } finally {
@@ -526,9 +502,7 @@ const BeatmapPage: React.FC = () => {
   }
 
   // ── 排序后的难度列表 ────────────────────────────────────────────────────
-  const sortedBeatmaps = [...beatmapset.beatmaps].sort(
-    (a, b) => a.difficulty_rating - b.difficulty_rating
-  );
+  const sortedBeatmaps = [...beatmapset.beatmaps].sort((a, b) => a.difficulty_rating - b.difficulty_rating);
 
   // ── 标签和玩家标签 ───────────────────────────────────────────────────
   const tagList = beatmapset.tags ? beatmapset.tags.split(' ').filter((tag) => tag.trim()) : [];
@@ -539,21 +513,11 @@ const BeatmapPage: React.FC = () => {
   const currentOsuUrl = `https://osu.ppy.sh/beatmapsets/${beatmapset.id}#${selectedBeatmap.mode}/${selectedBeatmap.id}`;
   const translatedGenreName =
     beatmapset.genre_id > 1 && beatmapset.genre.name
-      ? getTranslatedMetadataName(
-          beatmapset.genre_id,
-          beatmapset.genre.name,
-          GENRE_TRANSLATION_KEYS,
-          t
-        )
+      ? getTranslatedMetadataName(beatmapset.genre_id, beatmapset.genre.name, GENRE_TRANSLATION_KEYS, t)
       : null;
   const translatedLanguageName =
     beatmapset.language_id > 1 && beatmapset.language.name
-      ? getTranslatedMetadataName(
-          beatmapset.language_id,
-          beatmapset.language.name,
-          LANGUAGE_TRANSLATION_KEYS,
-          t
-        )
+      ? getTranslatedMetadataName(beatmapset.language_id, beatmapset.language.name, LANGUAGE_TRANSLATION_KEYS, t)
       : null;
   const submittedDate = new Date(beatmapset.submitted_date).toLocaleDateString();
   const featuredDate = beatmapset.ranked_date
@@ -566,12 +530,9 @@ const BeatmapPage: React.FC = () => {
   const firstFeaturedScore =
     scoresData?.scores[0] ?? (ownFeaturedEntry?.position === 1 ? ownFeaturedEntry.score : null);
   const shouldShowOwnFeaturedScore = Boolean(
-    ownFeaturedEntry &&
-    ownFeaturedEntry.position !== 1 &&
-    ownFeaturedEntry.score.id !== firstFeaturedScore?.id
+    ownFeaturedEntry && ownFeaturedEntry.position !== 1 && ownFeaturedEntry.score.id !== firstFeaturedScore?.id
   );
-  const scoreboardRows =
-    scoresData?.scores.map((score, index) => ({ score, rank: index + 1 })) ?? [];
+  const scoreboardRows = scoresData?.scores.map((score, index) => ({ score, rank: index + 1 })) ?? [];
   const ownScoreInScoreboard = Boolean(
     ownFeaturedEntry && scoreboardRows.some(({ score }) => score.id === ownFeaturedEntry.score.id)
   );
@@ -630,9 +591,7 @@ const BeatmapPage: React.FC = () => {
 
               <div
                 className={`grid grid-cols-1 gap-6 items-end ${
-                  beatmapset.video
-                    ? 'xl:grid-cols-[minmax(0,1fr)_30rem]'
-                    : 'xl:grid-cols-[minmax(0,1fr)_24rem]'
+                  beatmapset.video ? 'xl:grid-cols-[minmax(0,1fr)_30rem]' : 'xl:grid-cols-[minmax(0,1fr)_24rem]'
                 }`}
               >
                 {/* 标题 / 艺术家 / 谱师 */}
@@ -641,10 +600,7 @@ const BeatmapPage: React.FC = () => {
                     {beatmapset.title_unicode || beatmapset.title}
                   </h1>
                   <p className="text-lg sm:text-xl opacity-95 mb-2 wrap-break-word drop-shadow-sm">
-                    by{' '}
-                    <span className="font-semibold">
-                      {beatmapset.artist_unicode || beatmapset.artist}
-                    </span>
+                    by <span className="font-semibold">{beatmapset.artist_unicode || beatmapset.artist}</span>
                   </p>
                   <p className="text-base sm:text-lg opacity-85 drop-shadow-sm">
                     {t('beatmapsets.card.mappedBy', { creator: '' })}
@@ -676,11 +632,7 @@ const BeatmapPage: React.FC = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <div
-                      className={`grid grid-cols-1 gap-2 ${
-                        beatmapset.video ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
-                      }`}
-                    >
+                    <div className={`grid grid-cols-1 gap-2 ${beatmapset.video ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                       <button
                         onClick={handleDownloadVideo}
                         className="flex min-w-0 items-center justify-center gap-2 rounded-lg bg-osu-pink px-3 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-osu-pink/90"
@@ -762,9 +714,7 @@ const BeatmapPage: React.FC = () => {
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/25 text-white ring-1 ring-white/70">
                         <i className={`${getModeClass(mode)} text-sm`} />
                       </span>
-                      <span className="text-sm font-bold text-text-primary">
-                        {getReadableModeName(mode, t)}
-                      </span>
+                      <span className="text-sm font-bold text-text-primary">{getReadableModeName(mode, t)}</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {beatmaps.map((beatmap) => {
@@ -788,9 +738,7 @@ const BeatmapPage: React.FC = () => {
                           >
                             <div className="flex items-center gap-1.5">
                               <i className={`${getModeClass(beatmap.mode)} text-xs`} />
-                              <span className="font-bold">
-                                {beatmap.difficulty_rating.toFixed(2)}
-                              </span>
+                              <span className="font-bold">{beatmap.difficulty_rating.toFixed(2)}</span>
                               <Star className="h-3 w-3 fill-current" />
                             </div>
                           </button>
@@ -809,8 +757,7 @@ const BeatmapPage: React.FC = () => {
                     padding: '0.5rem 0.75rem',
                     fontSize: '0.875rem',
                     fontWeight: '500',
-                    boxShadow:
-                      '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
                   }}
                 />
               </div>
@@ -832,26 +779,18 @@ const BeatmapPage: React.FC = () => {
                     <div className="text-2xl font-bold text-accent mb-1">
                       {formatDuration(selectedBeatmap.total_length)}
                     </div>
-                    <div className="text-xs text-text-secondary uppercase tracking-wide">
-                      {t('beatmap.length')}
-                    </div>
+                    <div className="text-xs text-text-secondary uppercase tracking-wide">{t('beatmap.length')}</div>
                   </div>
                   <div className="text-center p-4 bg-card-hover rounded-lg">
-                    <div className="text-2xl font-bold text-accent mb-1">
-                      {formatBPM(selectedBeatmap.bpm)}
-                    </div>
-                    <div className="text-xs text-text-secondary uppercase tracking-wide">
-                      {t('beatmap.bpm')}
-                    </div>
+                    <div className="text-2xl font-bold text-accent mb-1">{formatBPM(selectedBeatmap.bpm)}</div>
+                    <div className="text-xs text-text-secondary uppercase tracking-wide">{t('beatmap.bpm')}</div>
                   </div>
                   {objectCountItems.map((item) => (
                     <div key={item.key} className="text-center p-4 bg-card-hover rounded-lg">
                       <div className="text-2xl font-bold text-accent mb-1 tabular-nums">
                         {item.value.toLocaleString()}
                       </div>
-                      <div className="text-xs text-text-secondary uppercase tracking-wide">
-                        {t(item.labelKey)}
-                      </div>
+                      <div className="text-xs text-text-secondary uppercase tracking-wide">{t(item.labelKey)}</div>
                     </div>
                   ))}
                 </div>
@@ -864,10 +803,7 @@ const BeatmapPage: React.FC = () => {
                       ? [
                           {
                             value: selectedBeatmap.cs,
-                            label:
-                              selectedBeatmap.mode === 'mania'
-                                ? t('beatmap.keyCount')
-                                : t('beatmap.circleSize'),
+                            label: selectedBeatmap.mode === 'mania' ? t('beatmap.keyCount') : t('beatmap.circleSize'),
                           },
                         ]
                       : []),
@@ -878,13 +814,8 @@ const BeatmapPage: React.FC = () => {
                     { value: selectedBeatmap.accuracy, label: t('beatmap.overallDifficulty') },
                     { value: selectedBeatmap.drain, label: t('beatmap.hpDrain') },
                   ].map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="text-center p-3 border border-border-color rounded-lg"
-                    >
-                      <div className="text-lg font-semibold text-text-primary mb-1">
-                        {stat.value}
-                      </div>
+                    <div key={stat.label} className="text-center p-3 border border-border-color rounded-lg">
+                      <div className="text-lg font-semibold text-text-primary mb-1">{stat.value}</div>
                       <div className="text-xs text-text-secondary">{stat.label}</div>
                     </div>
                   ))}
@@ -904,12 +835,8 @@ const BeatmapPage: React.FC = () => {
                 {[
                   { label: t('beatmap.creator'), value: beatmapset.creator },
                   { label: t('beatmap.source'), value: beatmapset.source || 'N/A' },
-                  ...(translatedGenreName
-                    ? [{ label: t('beatmap.genre'), value: translatedGenreName }]
-                    : []),
-                  ...(translatedLanguageName
-                    ? [{ label: t('beatmap.language'), value: translatedLanguageName }]
-                    : []),
+                  ...(translatedGenreName ? [{ label: t('beatmap.genre'), value: translatedGenreName }] : []),
+                  ...(translatedLanguageName ? [{ label: t('beatmap.language'), value: translatedLanguageName }] : []),
                 ].map((item, i) => (
                   <div key={i}>
                     {i > 0 && <div className="h-px bg-border-color mb-3" />}
@@ -931,9 +858,7 @@ const BeatmapPage: React.FC = () => {
                 </div>
                 <div className="h-px bg-border-color" />
                 <div className="flex min-w-0 items-start justify-between gap-4">
-                  <span className="text-text-secondary font-medium">
-                    {t('beatmap.favouriteCount')}
-                  </span>
+                  <span className="text-text-secondary font-medium">{t('beatmap.favouriteCount')}</span>
                   <span className="font-semibold text-accent flex items-center gap-1">
                     <Heart className="h-3.5 w-3.5" />
                     {formatNumber(favouriteCount)}
@@ -952,9 +877,7 @@ const BeatmapPage: React.FC = () => {
                 <div className="relative">
                   <div
                     className={`p-4 space-y-4 transition-[max-height] duration-300 ${
-                      shouldShowTagToggle && !tagsExpanded
-                        ? 'max-h-40 overflow-hidden'
-                        : 'max-h-112 overflow-y-auto'
+                      shouldShowTagToggle && !tagsExpanded ? 'max-h-40 overflow-hidden' : 'max-h-112 overflow-y-auto'
                     }`}
                   >
                     {tagList.length > 0 && (
@@ -1026,11 +949,7 @@ const BeatmapPage: React.FC = () => {
 
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
               <div className="flex">
-                <GameModeSelector
-                  selectedMode={selectedMode}
-                  onModeChange={setSelectedMode}
-                  variant="compact"
-                />
+                <GameModeSelector selectedMode={selectedMode} onModeChange={setSelectedMode} variant="compact" />
               </div>
 
               <CustomSelect
@@ -1061,11 +980,7 @@ const BeatmapPage: React.FC = () => {
           ) : (
             <div className="min-w-0 space-y-3 p-4 sm:p-5">
               {(firstFeaturedScore || shouldShowOwnFeaturedScore) && (
-                <div
-                  className={`grid min-w-0 gap-3 ${
-                    shouldShowOwnFeaturedScore ? 'xl:grid-cols-2' : 'grid-cols-1'
-                  }`}
-                >
+                <div className={`grid min-w-0 gap-3 ${shouldShowOwnFeaturedScore ? 'xl:grid-cols-2' : 'grid-cols-1'}`}>
                   {firstFeaturedScore && (
                     <FeaturedScoreCard
                       score={firstFeaturedScore}
@@ -1098,12 +1013,8 @@ const BeatmapPage: React.FC = () => {
                           {t('beatmap.scoreboard.headers.rank')}
                         </th>
                         <th className="hidden w-14 px-2 py-2 text-left sm:table-cell" />
-                        <th className="px-2 py-2 text-left">
-                          {t('beatmap.scoreboard.headers.player')}
-                        </th>
-                        <th className="w-24 px-2 py-2 text-right sm:w-28">
-                          {t('beatmap.scoreboard.headers.score')}
-                        </th>
+                        <th className="px-2 py-2 text-left">{t('beatmap.scoreboard.headers.player')}</th>
+                        <th className="w-24 px-2 py-2 text-right sm:w-28">{t('beatmap.scoreboard.headers.score')}</th>
                         <th className="hidden w-20 px-2 py-2 text-right md:table-cell">
                           {t('beatmap.scoreboard.headers.accuracy')}
                         </th>
@@ -1119,10 +1030,7 @@ const BeatmapPage: React.FC = () => {
                         <th className="hidden w-24 px-2 py-2 text-left xl:table-cell">
                           {t('beatmap.scoreboard.headers.time')}
                         </th>
-                        <th
-                          className="w-10 px-1 py-2 text-right sm:px-2"
-                          aria-label={t('common.actions')}
-                        />
+                        <th className="w-10 px-1 py-2 text-right sm:px-2" aria-label={t('common.actions')} />
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border-color">
@@ -1181,14 +1089,7 @@ interface FeaturedScoreCardProps {
   t: TFunction;
 }
 
-const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
-  score,
-  rank,
-  label,
-  beatmapMaxCombo,
-  tone,
-  t,
-}) => {
+const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({ score, rank, label, beatmapMaxCombo, tone, t }) => {
   const isFullCombo = score.is_perfect_combo || score.max_combo >= beatmapMaxCombo;
   const statistics = getScoreStatisticItems(score);
   const absoluteTime = new Date(score.ended_at).toLocaleString();
@@ -1207,9 +1108,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
           style={{ backgroundImage: `url(${score.user.cover.url})` }}
         />
       )}
-      <div
-        className={`absolute inset-0 bg-linear-to-br ${glowClass} via-slate-900/65 to-slate-950/75`}
-      />
+      <div className={`absolute inset-0 bg-linear-to-br ${glowClass} via-slate-900/65 to-slate-950/75`} />
       <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/35 to-transparent" />
 
       <div className="relative space-y-3">
@@ -1266,11 +1165,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
                     title={score.user.team.name}
                   />
                 )}
-                <span
-                  className="cursor-help"
-                  data-tooltip-id={tooltipId}
-                  data-tooltip-content={absoluteTime}
-                >
+                <span className="cursor-help" data-tooltip-id={tooltipId} data-tooltip-content={absoluteTime}>
                   {formatTimeAgo(score.ended_at, t)}
                 </span>
                 <Tooltip
@@ -1314,8 +1209,7 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
                   isFullCombo ? 'text-accent' : 'text-white'
                 }`}
               >
-                {score.max_combo}x
-                <span className="text-2xs text-white/45">/{beatmapMaxCombo}x</span>
+                {score.max_combo}x<span className="text-2xs text-white/45">/{beatmapMaxCombo}x</span>
               </div>
             </div>
             <div className="min-w-0 rounded-lg bg-white/10 p-2.5">
@@ -1334,11 +1228,17 @@ const FeaturedScoreCard: React.FC<FeaturedScoreCardProps> = ({
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
           {statistics.map((statistic) => (
             <div key={statistic.key} className="rounded-lg bg-black/20 px-2.5 py-1.5 text-center">
-              <div className={`text-sm font-black tabular-nums ${statistic.className}`}>
+              <div className={`text-sm font-black tabular-nums ${SCORE_STATISTIC_COLOR_CLASSES[statistic.color]}`}>
                 {statistic.value.toLocaleString()}
+                {statistic.maximumValue !== undefined && (
+                  <span className="text-2xs font-semibold text-white/45">
+                    {' '}
+                    / {statistic.maximumValue.toLocaleString()}
+                  </span>
+                )}
               </div>
               <div className="text-2xs font-black uppercase tracking-wide text-white/40">
-                {statistic.label}
+                {resolveStatisticLabel(statistic, (key) => t(key))}
               </div>
             </div>
           ))}
@@ -1360,13 +1260,7 @@ interface ScoreRowProps {
   t: TFunction;
 }
 
-const ScoreRow: React.FC<ScoreRowProps> = ({
-  score,
-  rank,
-  beatmapMaxCombo,
-  highlighted = false,
-  t,
-}) => {
+const ScoreRow: React.FC<ScoreRowProps> = ({ score, rank, beatmapMaxCombo, highlighted = false, t }) => {
   const navigate = useNavigate();
   const isTopThree = rank <= 3;
   const isFullCombo = score.is_perfect_combo || score.max_combo >= beatmapMaxCombo;
@@ -1445,11 +1339,7 @@ const ScoreRow: React.FC<ScoreRowProps> = ({
                 />
               )}
               {score.user.team && (
-                <Flag
-                  src={score.user.team.flag_url}
-                  alt={score.user.team.short_name}
-                  className="hidden h-3 sm:block"
-                />
+                <Flag src={score.user.team.flag_url} alt={score.user.team.short_name} className="hidden h-3 sm:block" />
               )}
             </div>
           </div>
@@ -1475,11 +1365,7 @@ const ScoreRow: React.FC<ScoreRowProps> = ({
         <ModsDisplay mods={score.mods} size="sm" className="max-w-full overflow-hidden" />
       </td>
       <td className="hidden w-24 truncate whitespace-nowrap px-2 py-2 align-middle text-xs text-text-muted xl:table-cell">
-        <span
-          className="cursor-help"
-          data-tooltip-id={`score-time-${score.id}`}
-          data-tooltip-content={absoluteTime}
-        >
+        <span className="cursor-help" data-tooltip-id={`score-time-${score.id}`} data-tooltip-content={absoluteTime}>
           {timeAgo}
         </span>
         <Tooltip
