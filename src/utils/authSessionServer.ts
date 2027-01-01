@@ -27,7 +27,8 @@ export const fetchAuthenticatedUserRaw = async (accessToken?: string): Promise<s
 
     if (!response.ok) return null;
     const text = await response.text();
-    return text.trim().startsWith('{') ? text : null;
+    const parsed: unknown = JSON.parse(text);
+    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? text : null;
   } catch {
     return null;
   }

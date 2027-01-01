@@ -198,7 +198,10 @@ async function handleAuthSession(request: Request, url: URL, env: WorkerEnv): Pr
     });
     if (upstream.ok) {
       const text = await upstream.text();
-      if (text.trim().startsWith('{')) rawUserJson = text;
+      const parsed: unknown = JSON.parse(text);
+      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+        rawUserJson = text;
+      }
     }
   } catch {
     rawUserJson = null;
