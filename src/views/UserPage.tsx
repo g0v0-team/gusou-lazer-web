@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FiUserX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import UserProfileLayout from '../components/User/UserProfileLayout';
-import { userAPI } from '@/utils/api';
+import { userAPI, resolveApiError } from '@/utils/api';
 import type { User, GameMode, UserPageSsrPayload } from '@/types';
 import { getUserPageSsrMaxAge, getUserPageSsrPayloadFromDocument } from '@/utils/userPageSsr';
 import { useSsrData } from '@/contexts/useSsrData';
@@ -15,7 +15,7 @@ const UserPage: React.FC = () => {
   const { userPage: serverPayload } = useSsrData();
   const navigate = useNavigate();
   const { userId } = useParams<{ userId: string }>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const modeFromUrl = searchParams.get('mode') as GameMode | null;
   const initialSsrPayload = useMemo<UserPageSsrPayload | null>(() => {
     const payload = serverPayload ?? getUserPageSsrPayloadFromDocument();
@@ -47,6 +47,11 @@ const UserPage: React.FC = () => {
   const hasVisibleUserRef = useRef(Boolean(initialSsrPayload));
   const userInitiatedModeChangeRef = useRef(false);
 
+  // 切换到其他用户的资料页时，清掉上一次页面遗留的模式切换标记
+  useEffect(() => {
+    userInitiatedModeChangeRef.current = false;
+  }, [userId]);
+
   // 当用户数据加载后，如果 URL 没有指定模式，使用用户的 g0v0_playmode
   useEffect(() => {
     if (modeFromUrl) {
@@ -60,7 +65,9 @@ const UserPage: React.FC = () => {
     if (!userId) return;
 
     const isUserModeSwitch = userInitiatedModeChangeRef.current;
-    const requestedMode = modeFromUrl ?? (isUserModeSwitch ? selectedMode : undefined);
+    const requestedMode: GameMode | undefined = isUserModeSwitch
+      ? selectedMode
+      : (modeFromUrl ?? undefined);
     const isSsrMatchingRequest = modeFromUrl
       ? initialSsrPayload?.route.mode === modeFromUrl
       : !initialSsrPayload?.route.mode;
@@ -132,9 +139,7 @@ const UserPage: React.FC = () => {
         // 忽略被取消的请求
         if (abortController.signal.aborted) return;
 
-        const message = (err as { response?: { data?: { detail?: string } } }).response?.data
-          ?.detail;
-        setError(message || t('profile.errors.loadFailed'));
+        setError(resolveApiError(err, t('profile.errors.loadFailed')).message);
         setUser(null);
         hasVisibleUserRef.current = false;
       })
@@ -153,10 +158,22 @@ const UserPage: React.FC = () => {
   }, [initialSsrPayload, modeFromUrl, userId, selectedMode, t]);
 
   const handleModeChange = (mode: GameMode) => {
-    if (mode !== selectedMode) {
-      userInitiatedModeChangeRef.current = true;
-    }
+    if (mode === selectedMode) return;
+
+    userInitiatedModeChangeRef.current = true;
     setSelectedMode(mode);
+
+    // 把模式写进地址栏，让 URL、请求模式与页面展示保持一致（刷新/分享也能回到该模式）
+    if (modeFromUrl !== mode) {
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+          params.set('mode', mode);
+          return params;
+        },
+        { replace: true }
+      );
+    }
   };
 
   /**

@@ -12,29 +12,13 @@ import RankingsSkeleton from '../components/Rankings/RankingsSkeleton';
 import GameModeSelector from '../components/UI/GameModeSelector';
 import { useAvailableCountries } from '@/hooks/useAvailableCountries';
 import { useUrlState } from '@/hooks/useUrlState';
-import type {
-  GameMode,
-  TopUsersResponse,
-  CountryResponse,
-  TeamRankingsResponse,
-  TabType,
-  RankingType,
-} from '@/types';
+import type { GameMode, TopUsersResponse, CountryResponse, TeamRankingsResponse, TabType, RankingType } from '@/types';
 import { useSsrData } from '@/contexts/useSsrData';
+import { useGameModes } from '@/hooks/useGameModes';
 import { PageShell, PageHeader, Tabs, tabId, tabPanelId } from '../components/primitives';
 
 const RANKINGS_TABS_ID = 'rankings-scope';
 
-const GAME_MODES = [
-  'osu',
-  'taiko',
-  'fruits',
-  'mania',
-  'osurx',
-  'osuap',
-  'taikorx',
-  'fruitsrx',
-] as const satisfies readonly GameMode[];
 const TAB_TYPES = ['users', 'countries', 'teams'] as const satisfies readonly TabType[];
 const RANKING_TYPES = ['performance', 'score'] as const satisfies readonly RankingType[];
 
@@ -42,10 +26,12 @@ const RankingsPage: React.FC = () => {
   const { t } = useTranslation();
   const navigationType = useNavigationType();
   const { publicPage } = useSsrData();
+  const { modes: availableModes } = useGameModes();
+  const allowedModes = availableModes.map((mode) => mode.name);
 
   // 五个筛选全部由地址驱动：可分享、可刷新，后退也能回到同一屏
   const [selectedMode, setSelectedMode] = useUrlState<GameMode>('mode', 'osu', {
-    allowed: GAME_MODES,
+    allowed: allowedModes,
   });
   const [selectedTab, setSelectedTab] = useUrlState<TabType>('tab', 'users', {
     allowed: TAB_TYPES,
@@ -65,12 +51,8 @@ const RankingsPage: React.FC = () => {
     selectedCountry === '';
   const initialData = publicPage?.pathname === '/rankings' && isDefaultView ? publicPage : null;
 
-  const [userRankings, setUserRankings] = useState<TopUsersResponse | null>(
-    initialData?.userRankings ?? null
-  );
-  const [countryRankings, setCountryRankings] = useState<CountryResponse | null>(
-    initialData?.countryRankings ?? null
-  );
+  const [userRankings, setUserRankings] = useState<TopUsersResponse | null>(initialData?.userRankings ?? null);
+  const [countryRankings, setCountryRankings] = useState<CountryResponse | null>(initialData?.countryRankings ?? null);
   const [teamRankings, setTeamRankings] = useState<TeamRankingsResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -230,12 +212,7 @@ const RankingsPage: React.FC = () => {
       <div className="mb-4 flex flex-col gap-4 sm:mb-6 xl:flex-row xl:items-center xl:gap-6">
         {/* Game mode selection */}
         <div className="rounded-lg border border-line bg-surface p-1.5">
-          <GameModeSelector
-            selectedMode={selectedMode}
-            onModeChange={setSelectedMode}
-            variant="compact"
-            className=""
-          />
+          <GameModeSelector selectedMode={selectedMode} onModeChange={setSelectedMode} variant="compact" className="" />
         </div>
 
         {/* Tabs and filter options */}
@@ -295,11 +272,7 @@ const RankingsPage: React.FC = () => {
             onClearFilters={hasFilters ? clearFilters : undefined}
           />
         ) : selectedTab === 'countries' ? (
-          <CountryRankingsList
-            rankings={countryRankings}
-            currentPage={currentPage}
-            selectedMode={selectedMode}
-          />
+          <CountryRankingsList rankings={countryRankings} currentPage={currentPage} selectedMode={selectedMode} />
         ) : (
           <TeamRankingsList
             rankings={teamRankings}

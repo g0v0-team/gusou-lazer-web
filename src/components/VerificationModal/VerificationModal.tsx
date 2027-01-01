@@ -2,7 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Smartphone, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { getErrorMessage, isRecord } from '@/utils/typeGuards';
+import { getApiErrorKey, isRecord } from '@/utils/typeGuards';
+import { resolveApiError } from '@/utils/api';
+
+const readVerificationFailureReason = (error: unknown): string | undefined => {
+  if (!isRecord(error) || !isRecord(error.response) || !isRecord(error.response.data)) {
+    return undefined;
+  }
+  const reason = error.response.data.reason;
+  return typeof reason === 'string' ? reason : undefined;
+};
 
 interface VerificationModalProps {
   isOpen: boolean;
@@ -65,28 +74,23 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
       setCode('');
     } catch (err: unknown) {
       console.error('验证失败:', err);
+      const msgKey = getApiErrorKey(err);
+      const reason = readVerificationFailureReason(err);
 
-      // 处理特定的 TOTP 错误
-      const responseData =
-        isRecord(err) && isRecord(err.response) && isRecord(err.response.data)
-          ? err.response.data
-          : undefined;
-      const errorMessage = responseData?.error;
-      const errorDetail = responseData?.detail;
-      const errorString = getErrorMessage(err);
-
-      // 检查多种可能的错误格式
-      if (
-        errorMessage === 'No TOTP setup in progress or invalid data' ||
-        errorString.includes('No TOTP setup in progress or invalid data')
-      ) {
+      if (msgKey === 'no_totp_setup_or_invalid_data') {
         setError(t('verification.errors.totpInvalidOrExpired'));
       } else if (
-        errorDetail &&
-        typeof errorDetail === 'string' &&
-        errorDetail.includes('No TOTP setup in progress or invalid data')
+        reason === 'incorrect_key' ||
+        reason === 'incorrect_format' ||
+        reason === 'incorrect_length' ||
+        msgKey === 'invalid_totp_code' ||
+        msgKey === 'invalid_totp_format'
       ) {
-        setError(t('verification.errors.totpInvalidOrExpired'));
+        setError(t('verification.errors.invalidCode'));
+      } else if (msgKey === 'too_many_failed_attempts') {
+        setError(resolveApiError(err).message);
+      } else if (msgKey === 'totp_unavailable_switched_to_mail') {
+        setError(resolveApiError(err).message);
       } else {
         setError(t('verification.errors.totpGenericError'));
       }
@@ -102,8 +106,9 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
 
     try {
       await onSwitchMethod();
-    } catch {
-      setError(t('verification.errors.switchFailed'));
+    } catch (err: unknown) {
+      const msgKey = getApiErrorKey(err);
+      setError(msgKey ? resolveApiError(err).message : t('verification.errors.switchFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -119,8 +124,9 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
     try {
       await onResendCode();
       setResendMessage(t('verification.codeResent'));
-    } catch {
-      setError(t('verification.errors.resendFailed'));
+    } catch (err: unknown) {
+      const msgKey = getApiErrorKey(err);
+      setError(msgKey ? resolveApiError(err).message : t('verification.errors.resendFailed'));
     } finally {
       setResendLoading(false);
     }

@@ -166,7 +166,6 @@ const getActivityDescription = (activity: UserActivity, t: TFunction) => {
               className="h-6 w-auto shrink-0 object-contain"
             />
           )}
-          <span>{t('profile.activities.types.rank.grade')}</span>
           {activity.rank && (
             <span>
               {t('profile.activities.types.rank.rankPrefix')}

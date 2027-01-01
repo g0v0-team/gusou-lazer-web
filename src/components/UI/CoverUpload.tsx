@@ -2,8 +2,7 @@ import { useState } from 'react';
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { userAPI } from '@/utils/api';
-import { getApiErrorMessage } from '@/utils/typeGuards';
+import { userAPI, resolveApiError } from '@/utils/api';
 import ImagePickerModal from './ImagePickerModal';
 import type { ImagePickerConfig } from '@/hooks/useImagePicker';
 
@@ -39,8 +38,7 @@ const CoverUpload: FC<CoverUploadProps> = ({ currentCoverUrl, onUploadSuccess, o
       return true;
     } catch (error: unknown) {
       console.error('头图上传失败:', error);
-      const apiMessage = getApiErrorMessage(error);
-      toast.error(apiMessage || t('common.upload.coverFailed'));
+      toast.error(resolveApiError(error, t('common.upload.coverFailed')).message);
       return false;
     } finally {
       setIsUploading(false);

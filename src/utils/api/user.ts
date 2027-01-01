@@ -27,6 +27,27 @@ export interface CoverUploadResult {
 
 const userRequestCache = new Map<string, Promise<unknown>>();
 
+// 手写 fetch 的接口需要保留与 AxiosError 一致的结构，供 resolveApiError / getApiErrorKey / getApiErrorStatus 解析
+type StructuredHttpError = Error & {
+  isAxiosError: true;
+  response: { status: number; data: unknown; headers: Headers };
+};
+
+const createStructuredHttpError = (response: Response, data: unknown): StructuredHttpError => {
+  return Object.assign(new Error(`HTTP ${response.status}`), {
+    isAxiosError: true as const,
+    response: { status: response.status, data, headers: response.headers },
+  });
+};
+
+const readErrorBody = async (response: Response): Promise<unknown> => {
+  try {
+    return await response.json();
+  } catch {
+    return undefined;
+  }
+};
+
 const getUserRequestKey = (userIdOrName: string | number, ruleset?: string): string =>
   `${userIdOrName}:${ruleset ?? 'default'}`;
 
@@ -91,14 +112,9 @@ export const userAPI = {
     });
 
     if (!response.ok) {
-      let errorData;
-      try {
-        errorData = await response.json();
-      } catch {
-        errorData = await response.text();
-      }
+      const errorData = await readErrorBody(response);
       console.error('重命名失败响应:', errorData);
-      throw new Error(errorData?.detail || errorData?.message || `HTTP ${response.status}`);
+      throw createStructuredHttpError(response, errorData);
     }
 
     const result = await response.json();
@@ -233,14 +249,9 @@ export const userAPI = {
     });
 
     if (!response.ok) {
-      let errorData;
-      try {
-        errorData = await response.json();
-      } catch {
-        errorData = await response.text();
-      }
+      const errorData = await readErrorBody(response);
       console.error('修改密码失败响应:', errorData);
-      throw new Error(errorData?.detail || errorData?.message || `HTTP ${response.status}`);
+      throw createStructuredHttpError(response, errorData);
     }
 
     // 204 No Content 响应没有 body

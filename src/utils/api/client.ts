@@ -2,9 +2,45 @@ import axios from 'axios';
 import type { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { getDeviceUUID } from '../deviceUUID';
 import { clearServerAuthSession, syncServerAuthSession } from '../authSession';
+import { isPendingSessionError } from './apiError';
 import { API_BASE_URL } from './baseUrl';
 
 export { API_BASE_URL } from './baseUrl';
+
+// 只有明确的 token 失效类 401 才触发刷新队列；会话待验证/API Key/验证码失败等 401 不能刷新
+const REFRESHABLE_401_KEYS = new Set(['not_authenticated', 'invalid_or_expired_token']);
+
+const shouldAttemptTokenRefresh = (error: unknown): boolean => {
+  if (typeof error !== 'object' || error === null) return true;
+  const response = (error as { response?: { data?: unknown } }).response;
+  const data = response?.data;
+  if (typeof data !== 'object' || data === null) return true;
+
+  const record = data as { msg_key?: unknown; method?: unknown };
+  if (typeof record.msg_key === 'string') return REFRESHABLE_401_KEYS.has(record.msg_key);
+  // 没有 msg_key 但明确是会话验证相关响应（如 /session/verify 失败），不触发刷新
+  if (record.method === 'totp' || record.method === 'mail') return false;
+  return true;
+};
+
+const getHttpStatus = (error: unknown): number | undefined => {
+  if (typeof error !== 'object' || error === null) return undefined;
+  const response = (error as { response?: { status?: unknown } }).response;
+  const status = response?.status;
+  return typeof status === 'number' ? status : undefined;
+};
+
+// 只有服务端明确拒绝 refresh token（或本地没有 refresh token）才登出；
+// 429 限流、5xx、408 与网络异常属于临时故障，保留会话并交给调用方提示
+const shouldClearSessionOnRefreshFailure = (refreshError: unknown): boolean => {
+  if (refreshError instanceof Error && refreshError.message === 'No refresh token available') {
+    return true;
+  }
+  const status = getHttpStatus(refreshError);
+  if (status === undefined) return false;
+  if (status === 408 || status === 429 || status >= 500) return false;
+  return status >= 400 && status < 500;
+};
 
 // 全局验证处理器，由 VerificationProvider 设置
 let globalVerificationHandler: ((error: unknown) => boolean) | null = null;
@@ -124,8 +160,17 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    // 会话待验证的 401 交给验证弹窗/调用方处理，不能走 token 刷新
+    if (isPendingSessionError(error)) {
+      return Promise.reject(error);
+    }
+
     // 处理 401 错误（token 过期）
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      shouldAttemptTokenRefresh(error)
+    ) {
       const storedAccessToken = localStorage.getItem('access_token');
       const storedRefreshToken = localStorage.getItem('refresh_token');
 
@@ -179,13 +224,17 @@ api.interceptors.response.use(
         // 重新发送原始请求
         return api(originalRequest);
       } catch (refreshError) {
-        // Token 刷新失败，清除所有 token 并重定向到登录页
-        processQueue(new Error('Token refresh failed'));
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
-        void clearServerAuthSession();
-        clearAuthCache(); // 清除缓存
-        window.location.href = '/login';
+        processQueue(
+          refreshError instanceof Error ? refreshError : new Error('Token refresh failed')
+        );
+        if (shouldClearSessionOnRefreshFailure(refreshError)) {
+          // 刷新被服务端拒绝，清除本地会话并回到登录页
+          localStorage.removeItem('access_token');
+          localStorage.removeItem('refresh_token');
+          void clearServerAuthSession();
+          clearAuthCache();
+          window.location.href = '/login';
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

@@ -1,21 +1,13 @@
 import type { GameMode, UserPageSsrPayload } from '@/types';
 import { SERVER_API_BASE_URL } from '@/utils/api/baseUrl';
+import { DEFAULT_GAME_MODE_INFOS } from '@/utils/gameModes';
 
 const USER_PAGE_SSR_SCRIPT_ID = '__USER_PAGE_SSR_DATA__';
 const USER_PAGE_SSR_MAX_AGE = 60_000;
 const USER_PAGE_ACTIVITY_LIMIT = 6;
 const SSR_FETCH_TIMEOUT_MS = 3000;
 
-const GAME_MODES: readonly GameMode[] = [
-  'osu',
-  'taiko',
-  'fruits',
-  'mania',
-  'osurx',
-  'osuap',
-  'taikorx',
-  'fruitsrx',
-];
+const GAME_MODES: readonly GameMode[] = DEFAULT_GAME_MODE_INFOS.map((info) => info.name);
 
 interface UserPageSsrErrorPayload {
   route: {
@@ -93,9 +85,7 @@ export const getUserPageSsrMaxAge = (): number => USER_PAGE_SSR_MAX_AGE;
 
 export const getUserPageSsrActivityLimit = (): number => USER_PAGE_ACTIVITY_LIMIT;
 
-export const fetchUserPageSsrPayload = async (
-  url: string
-): Promise<UserPageSsrDocumentPayload | null> => {
+export const fetchUserPageSsrPayload = async (url: string): Promise<UserPageSsrDocumentPayload | null> => {
   const requestUrl = new URL(url, 'http://localhost');
   const userId = normalizeUserPagePath(requestUrl.pathname);
 
@@ -158,10 +148,7 @@ export const fetchUserPageSsrPayload = async (
   }
 };
 
-export const injectUserPageSsrPayload = (
-  html: string,
-  payload: UserPageSsrDocumentPayload | null
-): string => {
+export const injectUserPageSsrPayload = (html: string, payload: UserPageSsrDocumentPayload | null): string => {
   if (!payload) return html;
 
   const script = `<script id="${USER_PAGE_SSR_SCRIPT_ID}" type="application/json">${escapeJsonForHtml(payload)}</script>`;

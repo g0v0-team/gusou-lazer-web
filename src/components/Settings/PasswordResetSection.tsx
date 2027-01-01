@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { FiLock, FiEye, FiEyeOff, FiCheck, FiX, FiShield } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { userAPI, type TOTPStatus } from '@/utils/api';
-import { getErrorMessage } from '@/utils/typeGuards';
+import { userAPI, resolveApiError, type TOTPStatus } from '@/utils/api';
+import { getApiErrorKey } from '@/utils/typeGuards';
 import Spinner from '../primitives/Spinner';
 
 interface FormData {
@@ -12,6 +12,19 @@ interface FormData {
   newPassword: string;
   confirmPassword: string;
 }
+
+const CHANGE_PASSWORD_ERROR_KEYS: Record<string, string> = {
+  invalid_totp_code: 'settings.password.errors.invalidTotpCode',
+  invalid_totp_format: 'settings.password.errors.totpCodeInvalid',
+  invalid_totp_or_backup_code: 'settings.password.errors.invalidTotpCode',
+  totp_code_required: 'settings.password.errors.totpCodeRequired',
+  totp_not_enabled: 'settings.password.errors.totpCodeInvalid',
+  password_incorrect: 'settings.password.errors.incorrectPassword',
+  password_required: 'settings.password.errors.currentPasswordRequired',
+  fields_missing: 'settings.password.errors.currentPasswordRequired',
+  invalid_password: 'settings.password.errors.invalidPassword',
+  too_many_failed_attempts: 'settings.password.errors.tooManyAttempts',
+};
 
 const PasswordResetSection: React.FC = () => {
   const { t } = useTranslation();
@@ -131,17 +144,13 @@ const PasswordResetSection: React.FC = () => {
       }, 3000);
     } catch (error: unknown) {
       console.error('Failed to change password:', error);
-      const errorMessage = getErrorMessage(error);
-
-      if (errorMessage.includes('Invalid') || errorMessage.includes('incorrect')) {
-        if (totpStatus?.enabled) {
-          toast.error(t('settings.password.errors.invalidTotpCode'));
-        } else {
-          toast.error(t('settings.password.errors.incorrectPassword'));
-        }
-      } else {
-        toast.error(t('settings.password.errors.failed'));
-      }
+      const msgKey = getApiErrorKey(error);
+      const mappedKey = msgKey ? CHANGE_PASSWORD_ERROR_KEYS[msgKey] : undefined;
+      toast.error(
+        mappedKey
+          ? t(mappedKey)
+          : resolveApiError(error, t('settings.password.errors.failed')).message
+      );
     } finally {
       setIsChanging(false);
     }

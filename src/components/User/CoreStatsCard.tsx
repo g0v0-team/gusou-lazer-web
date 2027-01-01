@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import TextSkeleton from '../UI/TextSkeleton';
-import { GAME_MODE_COLORS } from '@/types';
+import { getGameModeColor } from '@/types';
 import type { UserStatistics, GameMode } from '@/types';
 
 interface CoreStatsCardProps {
@@ -12,12 +12,7 @@ interface CoreStatsCardProps {
   delay?: number;
 }
 
-const CoreStatsCard: React.FC<CoreStatsCardProps> = ({
-  statistics,
-  isUpdatingMode,
-  selectedMode,
-  delay = 0,
-}) => {
+const CoreStatsCard: React.FC<CoreStatsCardProps> = ({ statistics, isUpdatingMode, selectedMode, delay = 0 }) => {
   const { t } = useTranslation();
 
   return (
@@ -32,9 +27,7 @@ const CoreStatsCard: React.FC<CoreStatsCardProps> = ({
           <div className="text-lg font-bold text-fg">
             {isUpdatingMode || !statistics ? (
               <TextSkeleton>
-                {statistics?.global_rank
-                  ? `#${statistics.global_rank.toLocaleString()}`
-                  : '#999,999'}
+                {statistics?.global_rank ? `#${statistics.global_rank.toLocaleString()}` : '#999,999'}
               </TextSkeleton>
             ) : statistics.global_rank ? (
               `#${statistics.global_rank.toLocaleString()}`
@@ -42,17 +35,13 @@ const CoreStatsCard: React.FC<CoreStatsCardProps> = ({
               'N/A'
             )}
           </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            {t('profile.info.globalRank')}
-          </div>
+          <div className="text-sm text-gray-600 dark:text-gray-400">{t('profile.info.globalRank')}</div>
         </div>
         <div className="text-center">
           <div className="text-lg font-bold text-fg">
             {isUpdatingMode || !statistics ? (
               <TextSkeleton>
-                {statistics?.country_rank
-                  ? `#${statistics.country_rank.toLocaleString()}`
-                  : '#999,999'}
+                {statistics?.country_rank ? `#${statistics.country_rank.toLocaleString()}` : '#999,999'}
               </TextSkeleton>
             ) : statistics.country_rank ? (
               `#${statistics.country_rank.toLocaleString()}`
@@ -60,12 +49,10 @@ const CoreStatsCard: React.FC<CoreStatsCardProps> = ({
               'N/A'
             )}
           </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            {t('profile.stats.countryRank')}
-          </div>
+          <div className="text-sm text-gray-600 dark:text-gray-400">{t('profile.stats.countryRank')}</div>
         </div>
         <div className="text-center">
-          <div className="text-lg font-bold" style={{ color: GAME_MODE_COLORS[selectedMode] }}>
+          <div className="text-lg font-bold" style={{ color: getGameModeColor(selectedMode) }}>
             {isUpdatingMode || !statistics ? (
               <TextSkeleton>
                 {statistics?.pp ? `${Math.round(statistics.pp).toLocaleString()}pp` : '9,999pp'}
@@ -74,9 +61,7 @@ const CoreStatsCard: React.FC<CoreStatsCardProps> = ({
               `${Math.round(statistics.pp || 0).toLocaleString()}pp`
             )}
           </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            {t('profile.stats.performance')}
-          </div>
+          <div className="text-sm text-gray-600 dark:text-gray-400">{t('profile.stats.performance')}</div>
         </div>
         <div className="text-center">
           <div className="text-lg font-bold text-fg">
@@ -88,9 +73,7 @@ const CoreStatsCard: React.FC<CoreStatsCardProps> = ({
               `${(statistics.hit_accuracy || 0).toFixed(1)}%`
             )}
           </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            {t('profile.stats.accuracy')}
-          </div>
+          <div className="text-sm text-gray-600 dark:text-gray-400">{t('profile.stats.accuracy')}</div>
         </div>
       </div>
     </motion.div>

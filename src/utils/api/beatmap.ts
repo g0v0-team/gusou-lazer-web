@@ -1,5 +1,4 @@
 import { api } from './client';
-import { getApiErrorStatus } from '../typeGuards';
 import { buildBeatmapsetSearchParams } from '../beatmapsetSearchParams';
 import type {
   Beatmap,
@@ -28,27 +27,13 @@ export const beatmapAPI = {
     return response.data;
   },
   getBeatmapByBeatmapId: async (beatmapId: number): Promise<Beatmapset> => {
-    try {
-      const response = await api.get(`/api/v2/beatmapsets/lookup?beatmap_id=${beatmapId}`);
-      return response.data;
-    } catch (error: unknown) {
-      if (getApiErrorStatus(error) === 404) {
-        throw new Error('Beatmap not found');
-      }
-      throw error;
-    }
+    const response = await api.get(`/api/v2/beatmapsets/lookup?beatmap_id=${beatmapId}`);
+    return response.data;
   },
 
   getBeatmapset: async (beatmapsetId: number): Promise<Beatmapset> => {
-    try {
-      const response = await api.get(`/api/v2/beatmapsets/${beatmapsetId}`);
-      return response.data;
-    } catch (error: unknown) {
-      if (getApiErrorStatus(error) === 404) {
-        throw new Error('Beatmapset not found');
-      }
-      throw error;
-    }
+    const response = await api.get(`/api/v2/beatmapsets/${beatmapsetId}`);
+    return response.data;
   },
 
   searchBeatmapsets: async (

@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { FiAlertCircle, FiCheck, FiExternalLink, FiKey } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { oauthAPI, userAPI } from '@/utils/api';
+import { oauthAPI, userAPI, resolveApiError } from '@/utils/api';
 import type { OAuthApp, User } from '@/types';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
 import UserLink from '../components/UI/UserLink';
@@ -168,7 +168,7 @@ const OAuthAuthorizePage: React.FC = () => {
       });
     } catch (error) {
       console.error('生成授权码失败:', error);
-      toast.error(t('oauth.authorize.errors.codeFailed'));
+      toast.error(resolveApiError(error, t('oauth.authorize.errors.codeFailed')).message);
       setIsAuthorizing(false);
     }
   };

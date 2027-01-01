@@ -57,7 +57,6 @@ export const profilePage = {
         rank: {
           prefix: '在',
           middle: '中取得了',
-          grade: '',
           rankPrefix: '排名 #',
         },
         rankLost: {

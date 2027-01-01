@@ -1,3 +1,5 @@
+import { resolveApiError } from './api/apiError';
+
 export const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null;
 };
@@ -14,14 +16,9 @@ export const getErrorMessage = (error: unknown): string => {
   return String(error);
 };
 
-export const getApiErrorMessage = (error: unknown): string | undefined => {
-  if (!isRecord(error)) return undefined;
-  const response = error.response;
-  if (!isRecord(response)) return undefined;
-  const data = response.data;
-  if (!isRecord(data)) return undefined;
-  const message = data.message;
-  return typeof message === 'string' ? message : undefined;
+/** 兼容旧调用：统一委托给 resolveApiError，保证文案解析规则一致 */
+export const getApiErrorMessage = (error: unknown): string => {
+  return resolveApiError(error).message;
 };
 
 export const getApiErrorStatus = (error: unknown): number | undefined => {

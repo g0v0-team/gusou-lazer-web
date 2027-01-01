@@ -157,4 +157,8 @@ export const common = {
     followed: 'Now following {{name}}',
     unfollowed: 'Unfollowed {{name}}',
   },
+  gameModes: {
+    more: 'More rulesets',
+    customRulesets: 'Custom rulesets',
+  },
 } as const;

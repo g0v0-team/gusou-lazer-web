@@ -1,13 +1,9 @@
 import { api } from './client';
+import { isPendingSessionError } from './apiError';
+import type { PendingSessionErrorResponse } from './apiError';
 import { getDeviceUUID } from '../deviceUUID';
-import { isRecord } from '../typeGuards';
 
-export interface VerificationError {
-  error: {
-    error: string;
-    method: 'totp' | 'mail';
-  };
-}
+export type VerificationError = PendingSessionErrorResponse;
 
 export interface VerificationResponse {
   method: 'totp' | 'mail';
@@ -50,23 +46,15 @@ export const verificationAPI = {
   },
 };
 
-// 检查错误是否为用户验证错误
-export const isVerificationError = (
-  error: unknown
-): error is { response: { data: VerificationError } } => {
-  if (!isRecord(error) || !isRecord(error.response)) return false;
-  const data = error.response.data;
-  if (!isRecord(data) || !isRecord(data.error)) return false;
-  return (
-    data.error.error === 'User not verified' &&
-    (data.error.method === 'totp' || data.error.method === 'mail')
-  );
+// 检查错误是否为「会话待验证」，兼容中间件与依赖层的两种平铺响应
+export const isVerificationError = (error: unknown): error is VerificationError => {
+  return isPendingSessionError(error);
 };
 
 // 从错误中获取验证方法
 export const getVerificationMethod = (error: unknown): 'totp' | 'mail' | null => {
   if (isVerificationError(error)) {
-    return error.response.data.error.method;
+    return error.response.data.method;
   }
   return null;
 };

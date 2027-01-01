@@ -97,6 +97,9 @@ export const settingsPage = {
           'Invalid code format. Please enter a 6-digit code or 10-character backup code.',
         invalidTotpCode: 'Invalid or incorrect TOTP code. Please try again.',
         incorrectPassword: 'Incorrect current password. Please try again.',
+        invalidPassword:
+          'The new password does not meet the requirements. Please check and try again.',
+        tooManyAttempts: 'Too many attempts. Please try again later.',
       },
     },
     account: {
@@ -164,6 +167,8 @@ export const settingsPage = {
         invalidCodeLength: 'Verification code must be {{length}} digits',
         verificationFailed: 'Verification failed, please try again',
         disableFailed: 'Failed to disable TOTP, please try again',
+        tooManyAttempts: 'Too many attempts. Please try again later.',
+        setupExpired: 'The setup has expired or is invalid. Please start over.',
       },
     },
     device: {

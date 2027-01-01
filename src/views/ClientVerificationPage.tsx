@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { useTranslation } from 'react-i18next';
 import { FiAlertCircle, FiCheckCircle, FiShield, FiXCircle } from 'react-icons/fi';
 import { useAuth } from '@/contexts/AuthContext';
-import { deviceAPI } from '@/utils/api';
+import { deviceAPI, resolveApiError } from '@/utils/api';
 import { isVerificationError } from '@/utils/api/verification';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
 
@@ -42,7 +42,9 @@ const ClientVerificationPage: React.FC = () => {
     } catch (error) {
       // 会话本身未验证时，全局处理器会弹出验证框，验证完成后刷新页面保留本次链接
       if (!isVerificationError(error)) {
-        setErrorMessage(t('clientVerification.errors.verifyFailed'));
+        setErrorMessage(
+          resolveApiError(error, t('clientVerification.errors.verifyFailed')).message
+        );
         console.error('允许 stable 客户端登录失败:', error);
       }
     } finally {
