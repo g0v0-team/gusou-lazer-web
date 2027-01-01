@@ -392,6 +392,7 @@ const worker = {
       const finalResponse = finalizeResponse(rawResponse, true, ttl, 'MISS');
 
       if (
+        request.method === 'GET' &&
         cache &&
         finalResponse.status === 200 &&
         !RESTRICTIVE_CACHE.test(finalResponse.headers.get('Cache-Control') ?? '')
