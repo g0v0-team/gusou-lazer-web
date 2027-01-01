@@ -160,7 +160,7 @@ export const resolveApiError = (error: unknown, fallbackMessage?: string): ApiEr
   if (validationFields !== undefined) {
     const localized =
       validationFields.length > 0
-        ? localize('errors.fields_invalid', { fields: validationFields.join(', ') })
+        ? localize('errors.fields_invalid', { args: validationFields.join(', ') })
         : undefined;
     return {
       ...base,

@@ -130,7 +130,7 @@ export const errors = {
   you_cannot_let_others_join_or_remove: '你无法让其他人加入或移除房间成员',
 
   // 状态码与网络兜底（后端未提供 msg_key 或响应不是 JSON 时使用）
-  fields_invalid: '以下字段填写有误或缺失：{{fields}}',
+  fields_invalid: '以下字段填写有误或缺失：{{args}}',
   network_error: '网络连接失败，请检查网络后重试。',
   request_timeout: '请求超时，请稍后重试。',
   session_verification_required: '需要先完成身份验证才能继续操作。',
@@ -145,4 +145,13 @@ export const errors = {
   status_409: '请求发生冲突，请刷新后重试。',
   status_413: '请求内容过大，请缩小后重试。',
   status_422: '请求参数有误，请检查填写内容。',
+
+  // 会话验证、密码重置与基础设施错误
+  verification_failed: '验证失败，请检查验证码是否正确。',
+  totp_unavailable_switched_to_mail: 'TOTP 不可用，已切换为邮件验证。',
+  verification_reissue_unavailable: '当前会话无法重新发送验证码。',
+  service_unavailable: '服务暂时不可用，请稍后再试。',
+  email_send_failed: '邮件发送失败，请稍后再试。',
+  password_reset_code_invalid: '验证码无效或已过期。',
+  password_too_short: '密码至少需要 6 个字符。',
 } as const;

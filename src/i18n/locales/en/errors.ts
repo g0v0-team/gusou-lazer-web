@@ -135,7 +135,7 @@ export const errors = {
   you_cannot_let_others_join_or_remove: 'You cannot let others join or remove from this room',
 
   // Status code and network fallbacks (used when the backend omits msg_key or returns non-JSON)
-  fields_invalid: 'The following fields are invalid or missing: {{fields}}',
+  fields_invalid: 'The following fields are invalid or missing: {{args}}',
   network_error: 'Network request failed. Please check your connection and try again.',
   request_timeout: 'The request timed out. Please try again later.',
   session_verification_required: 'Please complete verification before continuing.',
@@ -150,4 +150,14 @@ export const errors = {
   status_409: 'The request conflicts with the current state. Please refresh and try again.',
   status_413: 'The request is too large. Please reduce its size and try again.',
   status_422: 'The request parameters are invalid. Please check your input and try again.',
+
+  // Session verification, password reset and infrastructure errors
+  verification_failed: 'Verification failed. Please check your code and try again.',
+  totp_unavailable_switched_to_mail: 'TOTP is unavailable. Switched to email verification.',
+  verification_reissue_unavailable:
+    'A verification code cannot be reissued for the current session.',
+  service_unavailable: 'The service is temporarily unavailable. Please try again later.',
+  email_send_failed: 'Failed to send the email. Please try again later.',
+  password_reset_code_invalid: 'The verification code is invalid or has expired.',
+  password_too_short: 'The password must be at least 6 characters long.',
 } as const;

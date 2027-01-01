@@ -89,6 +89,8 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
         setError(t('verification.errors.invalidCode'));
       } else if (msgKey === 'too_many_failed_attempts') {
         setError(resolveApiError(err).message);
+      } else if (msgKey === 'totp_unavailable_switched_to_mail') {
+        setError(resolveApiError(err).message);
       } else {
         setError(t('verification.errors.totpGenericError'));
       }
