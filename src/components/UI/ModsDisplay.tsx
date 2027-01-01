@@ -1,9 +1,10 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
 import type { ModDefinition, ModSettingDefinition, ScoreMod } from '@/types';
 import { getModDefinition, getModTypeColor } from '@/data/mods';
-import { t } from '@/utils/i18n';
 
 type ModIconSize = 'sm' | 'md' | 'lg';
 
@@ -55,7 +56,7 @@ const formatSettingName = (name: string): string =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
 
-const formatSettingValue = (value: unknown): string => {
+const formatSettingValue = (value: unknown, t: TFunction): string => {
   if (typeof value === 'boolean') {
     return value ? t('common.mods.enabled') : t('common.mods.disabled');
   }
@@ -69,7 +70,7 @@ const formatSettingValue = (value: unknown): string => {
   }
 
   if (Array.isArray(value)) {
-    return value.map((item) => formatSettingValue(item)).join(', ');
+    return value.map((item) => formatSettingValue(item, t)).join(', ');
   }
 
   if (typeof value === 'object') {
@@ -86,8 +87,7 @@ const formatSettingValue = (value: unknown): string => {
 const findSettingDefinition = (
   settingDefinitions: readonly ModSettingDefinition[],
   name: string
-): ModSettingDefinition | undefined =>
-  settingDefinitions.find((settingDefinition) => settingDefinition.name === name);
+): ModSettingDefinition | undefined => settingDefinitions.find((settingDefinition) => settingDefinition.name === name);
 
 const mixHexWithBlack = (hex: string, amount: number): string => {
   const normalizedHex = hex.replace('#', '');
@@ -115,10 +115,9 @@ const parseFiniteNumber = (value: unknown): number | null => {
   return null;
 };
 
-const formatCompactNumber = (value: number): string =>
-  value.toFixed(2).replace(/\.0+$|(?<=\.\d)0$/u, '');
+const formatCompactNumber = (value: number): string => value.toFixed(2).replace(/\.0+$|(?<=\.\d)0$/u, '');
 
-const formatCompactSettingValue = (value: unknown): string => {
+const formatCompactSettingValue = (value: unknown, t: TFunction): string => {
   const numberValue = parseFiniteNumber(value);
 
   if (numberValue !== null) {
@@ -129,13 +128,10 @@ const formatCompactSettingValue = (value: unknown): string => {
     return value ? t('common.mods.enabledShort') : t('common.mods.disabledShort');
   }
 
-  return formatSettingValue(value);
+  return formatSettingValue(value, t);
 };
 
-const buildSpeedExtensionText = (
-  settings: Record<string, unknown> | undefined,
-  defaultRate: number
-): string | null => {
+const buildSpeedExtensionText = (settings: Record<string, unknown> | undefined, defaultRate: number): string | null => {
   const speedChange = parseFiniteNumber(settings?.speed_change);
 
   if (speedChange === null || Math.abs(speedChange - defaultRate) < 0.001) {
@@ -145,7 +141,7 @@ const buildSpeedExtensionText = (
   return `${formatCompactNumber(speedChange)}x`;
 };
 
-const getModExtensionText = (mod: ScoreMod, acronym: string): string | null => {
+const getModExtensionText = (mod: ScoreMod, acronym: string, t: TFunction): string | null => {
   const settings = mod.settings;
 
   if (acronym === 'DT' || acronym === 'NC') {
@@ -156,9 +152,7 @@ const getModExtensionText = (mod: ScoreMod, acronym: string): string | null => {
     return buildSpeedExtensionText(settings, 0.75);
   }
 
-  const settingsEntries = Object.entries(settings ?? {}).filter(
-    ([, value]) => value !== undefined && value !== null
-  );
+  const settingsEntries = Object.entries(settings ?? {}).filter(([, value]) => value !== undefined && value !== null);
 
   if (acronym !== 'DA' || settingsEntries.length !== 1) {
     return null;
@@ -169,10 +163,10 @@ const getModExtensionText = (mod: ScoreMod, acronym: string): string | null => {
     return null;
   }
 
-  return `${DA_EXTENDED_SETTING_LABELS[settingName] ?? formatSettingName(settingName)}${formatCompactSettingValue(settingValue)}`;
+  return `${DA_EXTENDED_SETTING_LABELS[settingName] ?? formatSettingName(settingName)}${formatCompactSettingValue(settingValue, t)}`;
 };
 
-const buildModTooltip = (mod: ScoreMod, definition: ModDefinition | undefined): string => {
+const buildModTooltip = (mod: ScoreMod, definition: ModDefinition | undefined, t: TFunction): string => {
   const acronym = escapeAcronym(mod.acronym);
   const lines = [`${definition?.name ?? acronym} (${acronym})`];
   const settingsEntries = Object.entries(mod.settings ?? {}).filter(
@@ -182,7 +176,7 @@ const buildModTooltip = (mod: ScoreMod, definition: ModDefinition | undefined): 
   settingsEntries.forEach(([name, value]) => {
     const settingDefinition = findSettingDefinition(definition?.settings ?? [], name);
     const label = settingDefinition?.label || formatSettingName(name);
-    lines.push(`• ${label}: ${formatSettingValue(value)}`);
+    lines.push(`• ${label}: ${formatSettingValue(value, t)}`);
   });
 
   return lines.join('\n');
@@ -193,20 +187,22 @@ const ModBadge = ({
   tooltipId,
   size,
   iconClassName = '',
+  t,
 }: {
   mod: ScoreMod;
   tooltipId: string;
   size: ModIconSize;
   iconClassName?: string;
+  t: TFunction;
 }) => {
   const acronym = escapeAcronym(mod.acronym);
   const definition = getModDefinition(acronym);
   const backgroundColor = getModTypeColor(definition?.type);
   const iconColor = mixHexWithBlack(backgroundColor, 0.1);
   const extenderColor = mixHexWithBlack(backgroundColor, 1 / 3.8);
-  const extensionText = getModExtensionText(mod, acronym);
+  const extensionText = getModExtensionText(mod, acronym, t);
   const hasExtension = extensionText !== null;
-  const tooltipContent = buildModTooltip(mod, definition);
+  const tooltipContent = buildModTooltip(mod, definition, t);
 
   return (
     <span
@@ -267,6 +263,7 @@ export default function ModsDisplay({
   showNoMod = true,
 }: ModsDisplayProps) {
   const tooltipId = `mods-display-${useId().replace(/:/g, '')}`;
+  const { t } = useTranslation();
   const displayMods = mods && mods.length > 0 ? mods : showNoMod ? [{ acronym: 'NM' }] : [];
 
   if (displayMods.length === 0) {
@@ -282,6 +279,7 @@ export default function ModsDisplay({
           tooltipId={tooltipId}
           size={size}
           iconClassName={iconClassName}
+          t={t}
         />
       ))}
       <Tooltip
