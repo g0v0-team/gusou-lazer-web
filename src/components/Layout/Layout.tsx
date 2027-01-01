@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { MessageCenterProvider } from '@/contexts/MessageCenterContext';
 import RouteGuard from '../Auth/RouteGuard';
+import Spinner from '../primitives/Spinner';
 
 const MessageCenterOverlay = lazy(() => import('../Chat/MessageCenterOverlay'));
 
@@ -27,7 +28,15 @@ const Layout: React.FC = () => {
           <UnofficialProjectNotice />
           <main className={shouldApplyTopPadding ? 'pt-nav' : ''}>
             <RouteGuard>
-              <Outlet />
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[60vh] items-center justify-center">
+                    <Spinner size="lg" className="text-accent" />
+                  </div>
+                }
+              >
+                <Outlet />
+              </Suspense>
             </RouteGuard>
           </main>
           <Toaster

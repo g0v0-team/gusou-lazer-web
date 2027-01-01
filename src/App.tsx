@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { lazy } from 'react';
 import { BrowserRouter, MemoryRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ScrollToTop from './components/ScrollToTop';
@@ -34,40 +34,38 @@ function App({ router = 'browser', basename, location = '/' }: AppProps) {
   const routes = (
     <>
       <ScrollToTop />
-      <Suspense fallback={null}>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="login" element={<LoginPage />} />
-            <Route path="register" element={<RegisterPage />} />
-            <Route path="password-reset" element={<PasswordResetPage />} />
-            <Route path="users/:userId" element={<UserPage />} />
-            <Route path="settings" element={<SettingsPage />} />
-            <Route path="rankings" element={<RankingsPage />} />
-            <Route path="teams" element={<TeamsPage />} />
-            <Route path="teams/create" element={<CreateTeamPage />} />
-            <Route path="teams/:teamId" element={<TeamDetailPage />} />
-            <Route path="teams/:teamId/edit" element={<CreateTeamPage />} />
-            <Route path="how-to-join" element={<HowToJoinPage />} />
-            <Route path="beatmaps/:beatmapId" element={<BeatmapPage />} />
-            <Route path="beatmapsets/:beatmapsetId" element={<BeatmapPage />} />
-            <Route path="beatmapsets" element={<BeatmapsetsPage />} />
-            <Route path="beatmaps" element={<Navigate to="/beatmapsets" replace />} />
-            <Route path="scores/:scoreId" element={<ScorePage />} />
-            <Route path="multiplayer/rooms/:roomId/events" element={<RoomEventsPage />} />
-            <Route path="oauth/authorize" element={<OAuthAuthorizePage />} />
-            <Route path="client-verifications/create" element={<ClientVerificationPage />} />
-            <Route
-              path="*"
-              element={
-                <div className="flex items-center justify-center h-screen">
-                  <h1 className="text-2xl font-bold">{t('app.notFound')}</h1>
-                </div>
-              }
-            />
-          </Route>
-        </Routes>
-      </Suspense>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+          <Route path="password-reset" element={<PasswordResetPage />} />
+          <Route path="users/:userId" element={<UserPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="rankings" element={<RankingsPage />} />
+          <Route path="teams" element={<TeamsPage />} />
+          <Route path="teams/create" element={<CreateTeamPage />} />
+          <Route path="teams/:teamId" element={<TeamDetailPage />} />
+          <Route path="teams/:teamId/edit" element={<CreateTeamPage />} />
+          <Route path="how-to-join" element={<HowToJoinPage />} />
+          <Route path="beatmaps/:beatmapId" element={<BeatmapPage />} />
+          <Route path="beatmapsets/:beatmapsetId" element={<BeatmapPage />} />
+          <Route path="beatmapsets" element={<BeatmapsetsPage />} />
+          <Route path="beatmaps" element={<Navigate to="/beatmapsets" replace />} />
+          <Route path="scores/:scoreId" element={<ScorePage />} />
+          <Route path="multiplayer/rooms/:roomId/events" element={<RoomEventsPage />} />
+          <Route path="oauth/authorize" element={<OAuthAuthorizePage />} />
+          <Route path="client-verifications/create" element={<ClientVerificationPage />} />
+          <Route
+            path="*"
+            element={
+              <div className="flex items-center justify-center h-screen">
+                <h1 className="text-2xl font-bold">{t('app.notFound')}</h1>
+              </div>
+            }
+          />
+        </Route>
+      </Routes>
     </>
   );
 
