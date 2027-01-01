@@ -8,12 +8,8 @@ import { isSupportedLanguage } from '@/i18n/config';
 import type { AppLanguages } from '@/i18n/resources';
 import { fetchBeatmapsetsSsrPayload } from '@/utils/beatmapsetsSsrServer';
 import { fetchUserPageSsrPayload } from '@/utils/userPageSsr';
-import { fetchPublicPageSsrData } from '@/utils/publicPageSsr';
-import {
-  createPageMetadata,
-  createStructuredData,
-  isKnownApplicationPath,
-} from '@/utils/seo';
+import { fetchBeatmapScoresSsrData, fetchPublicPageSsrData } from '@/utils/publicPageSsr';
+import { createPageMetadata, createStructuredData, isKnownApplicationPath } from '@/utils/seo';
 import { fetchBeatmapsetSeoData } from '@/utils/seo';
 import { AUTH_SESSION_COOKIE, fetchAuthenticatedUser } from '@/utils/authSessionServer';
 
@@ -34,8 +30,7 @@ const getBeatmapsetsData = cache(fetchBeatmapsetsSsrPayload);
 const getBeatmapsetData = cache(fetchBeatmapsetSeoData);
 const getPublicPageData = cache(fetchPublicPageSsrData);
 
-const getPathname = (slug?: string[]): string =>
-  slug?.length ? `/${slug.map(encodeURIComponent).join('/')}` : '/';
+const getPathname = (slug?: string[]): string => (slug?.length ? `/${slug.map(encodeURIComponent).join('/')}` : '/');
 
 const getSearch = (searchParams: SearchParams): string => {
   const params = new URLSearchParams();
@@ -64,10 +59,7 @@ const resolveSeoData = async (pathname: string, search: string, authorization?: 
   };
 };
 
-export const generateMetadata = async ({
-  params,
-  searchParams,
-}: ApplicationPageProps): Promise<Metadata> => {
+export const generateMetadata = async ({ params, searchParams }: ApplicationPageProps): Promise<Metadata> => {
   const [{ lang, slug }, resolvedSearchParams, accessToken] = await Promise.all([
     params,
     searchParams,
@@ -105,8 +97,9 @@ const ApplicationPage = async ({ params, searchParams }: ApplicationPageProps) =
     getPublicPageData(pathname),
   ]);
   const userPage = userPayload && 'user' in userPayload ? userPayload : null;
-  const beatmapsets =
-    beatmapsetsPayload && 'response' in beatmapsetsPayload ? beatmapsetsPayload : null;
+  const beatmapsets = beatmapsetsPayload && 'response' in beatmapsetsPayload ? beatmapsetsPayload : null;
+
+  const beatmapPage = await fetchBeatmapScoresSsrData(pathname, seoData.beatmapset ?? null);
 
   return (
     <>
@@ -118,7 +111,7 @@ const ApplicationPage = async ({ params, searchParams }: ApplicationPageProps) =
         userPage={userPage}
         beatmapsets={beatmapsets}
         beatmapset={seoData.beatmapset ?? null}
-        publicPage={publicPage}
+        publicPage={publicPage ?? beatmapPage}
       />
     </>
   );
