@@ -9,11 +9,7 @@ import type { AppLanguages } from '@/i18n/resources';
 import { fetchBeatmapsetsSsrPayload } from '@/utils/beatmapsetsSsrServer';
 import { fetchUserPageSsrPayload } from '@/utils/userPageSsr';
 import { fetchBeatmapScoresSsrData, fetchPublicPageSsrData } from '@/utils/publicPageSsr';
-import {
-  createPageMetadata,
-  createStructuredData,
-  isKnownApplicationPath,
-} from '@/utils/seo';
+import { createPageMetadata, createStructuredData, isKnownApplicationPath } from '@/utils/seo';
 import { fetchBeatmapsetSeoData } from '@/utils/seo';
 import { AUTH_SESSION_COOKIE, fetchAuthenticatedUser } from '@/utils/authSessionServer';
 
@@ -24,13 +20,17 @@ interface ApplicationPageProps {
   searchParams: Promise<SearchParams>;
 }
 
+const getAccessToken = cache(async (): Promise<string | undefined> => {
+  const cookieStore = await cookies();
+  return cookieStore.get(AUTH_SESSION_COOKIE)?.value;
+});
+
 const getUserPageData = cache(fetchUserPageSsrPayload);
 const getBeatmapsetsData = cache(fetchBeatmapsetsSsrPayload);
 const getBeatmapsetData = cache(fetchBeatmapsetSeoData);
 const getPublicPageData = cache(fetchPublicPageSsrData);
 
-const getPathname = (slug?: string[]): string =>
-  slug?.length ? `/${slug.map(encodeURIComponent).join('/')}` : '/';
+const getPathname = (slug?: string[]): string => (slug?.length ? `/${slug.map(encodeURIComponent).join('/')}` : '/');
 
 const getSearch = (searchParams: SearchParams): string => {
   const params = new URLSearchParams();
@@ -50,7 +50,7 @@ const getSearch = (searchParams: SearchParams): string => {
 const resolveSeoData = async (pathname: string, search: string, authorization?: string) => {
   const [userPayload, beatmapset] = await Promise.all([
     getUserPageData(`${pathname}${search}`),
-    authorization ? getBeatmapsetData(pathname, authorization) : getBeatmapsetData(pathname),
+    getBeatmapsetData(pathname, authorization),
   ]);
 
   return {
@@ -59,21 +59,27 @@ const resolveSeoData = async (pathname: string, search: string, authorization?: 
   };
 };
 
-export const generateMetadata = async ({
-  params,
-  searchParams,
-}: ApplicationPageProps): Promise<Metadata> => {
-  const [{ lang, slug }, resolvedSearchParams] = await Promise.all([params, searchParams]);
+export const generateMetadata = async ({ params, searchParams }: ApplicationPageProps): Promise<Metadata> => {
+  const [{ lang, slug }, resolvedSearchParams, accessToken] = await Promise.all([
+    params,
+    searchParams,
+    getAccessToken(),
+  ]);
   if (!isSupportedLanguage(lang)) return {};
 
   const pathname = getPathname(slug);
   const search = getSearch(resolvedSearchParams);
-  const seoData = await resolveSeoData(pathname, search);
+  // 与 ApplicationPage 共用同一个 (pathname, accessToken) cache key，避免已登录用户重复拉取 beatmapset
+  const seoData = await resolveSeoData(pathname, search, accessToken);
   return createPageMetadata(lang, pathname, seoData);
 };
 
 const ApplicationPage = async ({ params, searchParams }: ApplicationPageProps) => {
-  const [{ lang, slug }, resolvedSearchParams] = await Promise.all([params, searchParams]);
+  const [{ lang, slug }, resolvedSearchParams, accessToken] = await Promise.all([
+    params,
+    searchParams,
+    getAccessToken(),
+  ]);
   if (!isSupportedLanguage(lang)) notFound();
 
   const language: AppLanguages = lang;
@@ -83,18 +89,16 @@ const ApplicationPage = async ({ params, searchParams }: ApplicationPageProps) =
 
   const search = getSearch(resolvedSearchParams);
   const internalUrl = `${pathname}${search}`;
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get(AUTH_SESSION_COOKIE)?.value;
   const [userPayload, beatmapsetsPayload, seoData, initialUser, publicPage] = await Promise.all([
     getUserPageData(internalUrl),
     getBeatmapsetsData(internalUrl, accessToken),
     resolveSeoData(pathname, search, accessToken),
-    fetchAuthenticatedUser(accessToken),
+    accessToken ? fetchAuthenticatedUser(accessToken) : Promise.resolve(null),
     getPublicPageData(pathname),
   ]);
   const userPage = userPayload && 'user' in userPayload ? userPayload : null;
-  const beatmapsets =
-    beatmapsetsPayload && 'response' in beatmapsetsPayload ? beatmapsetsPayload : null;
+  const beatmapsets = beatmapsetsPayload && 'response' in beatmapsetsPayload ? beatmapsetsPayload : null;
+
   const beatmapPage = await fetchBeatmapScoresSsrData(pathname, seoData.beatmapset ?? null);
 
   return (

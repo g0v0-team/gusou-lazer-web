@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import UnofficialProjectNotice from '../UI/UnofficialProjectNotice';
@@ -6,8 +6,10 @@ import { Toaster } from 'react-hot-toast';
 import { useAuth } from '../../hooks/useAuth';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { MessageCenterProvider } from '@/contexts/MessageCenterContext';
-import MessageCenterOverlay from '../Chat/MessageCenterOverlay';
 import RouteGuard from '../Auth/RouteGuard';
+import Spinner from '../primitives/Spinner';
+
+const MessageCenterOverlay = lazy(() => import('../Chat/MessageCenterOverlay'));
 
 const Layout: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
@@ -26,7 +28,15 @@ const Layout: React.FC = () => {
           <UnofficialProjectNotice />
           <main className={shouldApplyTopPadding ? 'pt-nav' : ''}>
             <RouteGuard>
-              <Outlet />
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[60vh] items-center justify-center">
+                    <Spinner size="lg" className="text-accent" />
+                  </div>
+                }
+              >
+                <Outlet />
+              </Suspense>
             </RouteGuard>
           </main>
           <Toaster
@@ -58,7 +68,11 @@ const Layout: React.FC = () => {
               },
             }}
           />
-          <MessageCenterOverlay />
+          {isAuthenticated && (
+            <Suspense fallback={null}>
+              <MessageCenterOverlay />
+            </Suspense>
+          )}
         </div>
       </MessageCenterProvider>
     </NotificationProvider>
