@@ -57,7 +57,6 @@ export const profilePage = {
         rank: {
           prefix: 'on',
           middle: 'achieved',
-          grade: '',
           rankPrefix: 'rank #',
         },
         rankLost: {
