@@ -1,20 +1,12 @@
 import type { GameMode, UserPageSsrPayload } from '@/types';
 import { API_BASE_URL } from '@/utils/api';
+import { DEFAULT_GAME_MODE_INFOS } from '@/utils/gameModes';
 
 const USER_PAGE_SSR_SCRIPT_ID = '__USER_PAGE_SSR_DATA__';
 const USER_PAGE_SSR_MAX_AGE = 60_000;
 const USER_PAGE_ACTIVITY_LIMIT = 6;
 
-const GAME_MODES: readonly GameMode[] = [
-  'osu',
-  'taiko',
-  'fruits',
-  'mania',
-  'osurx',
-  'osuap',
-  'taikorx',
-  'fruitsrx',
-];
+const GAME_MODES: readonly GameMode[] = DEFAULT_GAME_MODE_INFOS.map((info) => info.name);
 
 interface UserPageSsrErrorPayload {
   route: {
@@ -90,9 +82,7 @@ export const getUserPageSsrMaxAge = (): number => USER_PAGE_SSR_MAX_AGE;
 
 export const getUserPageSsrActivityLimit = (): number => USER_PAGE_ACTIVITY_LIMIT;
 
-export const fetchUserPageSsrPayload = async (
-  url: string
-): Promise<UserPageSsrDocumentPayload | null> => {
+export const fetchUserPageSsrPayload = async (url: string): Promise<UserPageSsrDocumentPayload | null> => {
   const requestUrl = new URL(url, 'http://localhost');
   const userId = normalizeUserPagePath(requestUrl.pathname);
 
@@ -108,9 +98,7 @@ export const fetchUserPageSsrPayload = async (
     const user = await fetchJson<UserPageSsrPayload['user']>(userUrl);
     const recentActivitiesUrl = `${API_BASE_URL}/api/v2/users/${user.id}/recent_activity?limit=${USER_PAGE_ACTIVITY_LIMIT}&offset=0`;
     const recentActivitiesResponse = await fetchJson<unknown>(recentActivitiesUrl);
-    const recentActivities = Array.isArray(recentActivitiesResponse)
-      ? recentActivitiesResponse
-      : [];
+    const recentActivities = Array.isArray(recentActivitiesResponse) ? recentActivitiesResponse : [];
     const scoreMode = mode ?? user.g0v0_playmode ?? 'osu';
     const scoreBase = `${API_BASE_URL}/api/v2/users/${user.id}/scores`;
     const scoreQuery = new URLSearchParams({ mode: scoreMode, limit: '6', offset: '0' });
@@ -150,10 +138,7 @@ export const fetchUserPageSsrPayload = async (
   }
 };
 
-export const injectUserPageSsrPayload = (
-  html: string,
-  payload: UserPageSsrDocumentPayload | null
-): string => {
+export const injectUserPageSsrPayload = (html: string, payload: UserPageSsrDocumentPayload | null): string => {
   if (!payload) return html;
 
   const script = `<script id="${USER_PAGE_SSR_SCRIPT_ID}" type="application/json">${escapeJsonForHtml(payload)}</script>`;

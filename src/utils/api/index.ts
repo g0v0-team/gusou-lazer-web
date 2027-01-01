@@ -5,6 +5,7 @@ export { userAPI, type TOTPStatus, type TOTPCreateStart, type TOTPBackupCodes } 
 export { friendsAPI } from './friends';
 export { handleApiError } from './errors';
 export { rankingsAPI } from './rankings';
+export { gamemodesAPI } from './gamemodes';
 export { teamsAPI } from './teams';
 export { statsAPI } from './stats';
 export { chatAPI } from './chat';

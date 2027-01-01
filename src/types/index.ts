@@ -14,3 +14,4 @@ export * from './preferences';
 export * from './oauth';
 export * from './mods';
 export * from './multiplayer';
+export * from './gamemodes';
