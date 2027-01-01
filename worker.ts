@@ -321,9 +321,25 @@ const worker = {
       });
     }
 
+    // 5. Normalize trailing slashes (except root) to match Next.js default trailingSlash behavior (<1ms)
+    if (
+      pathname.length > 1 &&
+      pathname.endsWith('/') &&
+      (request.method === 'GET' || request.method === 'HEAD')
+    ) {
+      const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+      return new Response(null, {
+        status: 308,
+        headers: {
+          Location: `${redirectOrigin}${normalizedPath}${search}`,
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    }
+
     const localized = stripLanguagePrefix(pathname);
 
-    // 5. Localized shortcuts (/en/home/password-reset, /en/beatmaps) (<1ms)
+    // 6. Localized shortcuts (/en/home/password-reset, /en/beatmaps) (<1ms)
     if (localized) {
       if (localized.stripped === '/home/password-reset') {
         return new Response(null, {
@@ -339,10 +355,24 @@ const worker = {
       }
     }
 
+    // 7. Unlocalized legacy /beatmaps alias -> language-prefixed beatmapsets (<1ms)
+    if (!localized && pathname === '/beatmaps') {
+      const cookies = parseCookies(request.headers.get('cookie'));
+      const lang = pickLanguage(request, cookies);
+      return new Response(null, {
+        status: 307,
+        headers: {
+          Location: `${redirectOrigin}/${lang}/beatmapsets${search}`,
+          ...NO_STORE_HEADERS,
+          Vary: 'Cookie, Accept-Language',
+        },
+      });
+    }
+
     const isMetadata = METADATA_PATHS.has(pathname);
     const isKnownLocalized = localized !== null && isKnownApplicationPath(localized.stripped);
 
-    // 6. Root '/' and unlocalized known paths -> <1ms language redirect
+    // 8. Root '/' and unlocalized known paths -> <1ms language redirect
     if (!isMetadata && !localized && isKnownApplicationPath(pathname)) {
       const cookies = parseCookies(request.headers.get('cookie'));
       const lang = pickLanguage(request, cookies);
@@ -356,7 +386,7 @@ const worker = {
       });
     }
 
-    // 7. Strict route allowlist: unknown paths check static ASSETS or return cheap 404 (<1ms)
+    // 9. Strict route allowlist: unknown paths check static ASSETS or return cheap 404 (<1ms)
     if (!isMetadata && !isKnownLocalized) {
       if ((request.method === 'GET' || request.method === 'HEAD') && env.ASSETS) {
         const asset = await env.ASSETS.fetch(request);
@@ -365,7 +395,7 @@ const worker = {
       return cheapNotFound(request);
     }
 
-    // 8. Cloudflare Edge Cache (caches.default) for anonymous public GET/HEAD requests
+    // 10. Cloudflare Edge Cache (caches.default) for anonymous public GET/HEAD requests
     const cookies = parseCookies(request.headers.get('cookie'));
     const cacheable = canUseEdgeCache(request, cookies, localized?.stripped ?? null);
     const ttl = getPublicCacheTtl(pathname, localized?.stripped ?? null);
@@ -409,7 +439,7 @@ const worker = {
         : finalResponse;
     }
 
-    // 9. Private / authenticated / non-GET requests -> vinext with fail-closed no-store
+    // 11. Private / authenticated / non-GET requests -> vinext with fail-closed no-store
     const rawResponse = await handler.fetch(request, env, ctx);
     return finalizeResponse(rawResponse, false, 0, 'BYPASS');
   },
