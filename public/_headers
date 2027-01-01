@@ -1,0 +1,11 @@
+# CORS for static assets served directly by Cloudflare Static Assets (bypasses the Worker)
+/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Headers: content-type
+  Access-Control-Allow-Methods: DELETE,PUT,POST,GET,OPTIONS
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
