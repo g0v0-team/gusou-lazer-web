@@ -11,34 +11,37 @@ const getBeatmapEndpoint = (pathname: string): string | null => {
   return beatmapMatch?.[1] ? `/api/v2/beatmapsets/lookup?beatmap_id=${beatmapMatch[1]}` : null;
 };
 
-export const fetchBeatmapsetSeoData = async (
-  pathname: string,
-  authorization?: string
-): Promise<Beatmapset | null> => {
+const fetchBeatmapset = (endpoint: string, authorization?: string): Promise<Response> => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'x-api-version': '20250913',
+  };
+  if (authorization) {
+    headers.Authorization = authorization.startsWith('Bearer ') ? authorization : `Bearer ${authorization}`;
+  }
+
+  return fetch(
+    `${SERVER_API_BASE_URL}${endpoint}`,
+    authorization
+      ? { headers, cache: 'no-store', signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS) }
+      : {
+          headers,
+          next: { revalidate: 300 },
+          signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS),
+        }
+  );
+};
+
+export const fetchBeatmapsetSeoData = async (pathname: string, authorization?: string): Promise<Beatmapset | null> => {
   const endpoint = getBeatmapEndpoint(pathname);
   if (!endpoint) return null;
 
   try {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'x-api-version': '20250913',
-    };
-    if (authorization) {
-      headers.Authorization = authorization.startsWith('Bearer ')
-        ? authorization
-        : `Bearer ${authorization}`;
+    let response = await fetchBeatmapset(endpoint, authorization);
+    // 会话 token 可能已过期：401 时匿名重试，避免公开谱面页丢失 SEO 数据
+    if (response.status === 401 && authorization) {
+      response = await fetchBeatmapset(endpoint);
     }
-
-    const response = await fetch(
-      `${SERVER_API_BASE_URL}${endpoint}`,
-      authorization
-        ? { headers, cache: 'no-store', signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS) }
-        : {
-            headers,
-            next: { revalidate: 300 },
-            signal: AbortSignal.timeout(SSR_FETCH_TIMEOUT_MS),
-          }
-    );
     return response.ok ? ((await response.json()) as Beatmapset) : null;
   } catch {
     return null;
